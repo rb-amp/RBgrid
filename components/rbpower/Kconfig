@@ -91,4 +91,17 @@ menu "RBPower Configuration"
         help
             Red status LED (active high). Faults, warnings and events as numbered flash groups.
 
+    config RBGRID_BUS1_DEFAULT_SDA_GPIO
+        int "I2C bus 1 default SDA GPIO (-1 = bus 1 off until its pins are set)"
+        range -1 48
+        default -1
+        help
+            Bus 1 pins a new hub starts with (a fresh config or after a factory reset). -1: bus 1 stays off until
+            its pins are set in the web app or the API. A board with bus-1 sockets sets its pair here, e.g. the
+            RBgrid Mini Hub: SDA 17 / SCL 18. A hub with a saved config keeps its own bus-1 pins.
+    config RBGRID_BUS1_DEFAULT_SCL_GPIO
+        int "I2C bus 1 default SCL GPIO (-1 = bus 1 off until its pins are set)"
+        range -1 48
+        default -1
+
 endmenu # RBPower Configuration
