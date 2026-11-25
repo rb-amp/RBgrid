@@ -2389,8 +2389,8 @@ rbgrid_json_err_t rbgrid_json_parse_rbamp_config(const char* json_str, rbamp_bri
     if (bus1) {
         cJSON* sd = cJSON_GetObjectItem(bus1, "sda");
         cJSON* sc = cJSON_GetObjectItem(bus1, "scl");
-        if (sd && sc && cJSON_IsNumber(sd) && cJSON_IsNumber(sc) && sd->valueint >= 0 && sd->valueint <= 33 &&
-            sc->valueint >= 0 && sc->valueint <= 33 && sd->valueint != sc->valueint) {
+        if (sd && sc && cJSON_IsNumber(sd) && cJSON_IsNumber(sc) && sd->valueint >= 0 && sd->valueint <= 48 &&
+            sc->valueint >= 0 && sc->valueint <= 48 && sd->valueint != sc->valueint) {
             cfg.bus1_sda_p1 = (uint8_t)(sd->valueint + 1);
             cfg.bus1_scl_p1 = (uint8_t)(sc->valueint + 1);
         }
