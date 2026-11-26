@@ -181,12 +181,15 @@ static bool enh_node_is_disabled(const uint8_t *mac)
         if (s_nodes[i].used && memcmp(s_nodes[i].mac, mac, 6) == 0) { n = &s_nodes[i]; break; }
     return n && n->disabled;
 }
-/* A node this hub knows (registry nodes get a slot when ESP-NOW starts; a new pairing adds one). */
+/* A node paired with this hub (in the persisted registry). */
 static bool esp_now_hub_node_known(const uint8_t *mac)
 {
-    for (int i = 0; i < ESPNOW_REG_MAX_NODES; i++)
-        if (s_nodes[i].used && memcmp(s_nodes[i].mac, mac, 6) == 0) return true;
-    return false;
+    espnow_registry_t *reg = malloc(sizeof(*reg));
+    bool found = false;
+    if (reg && esp_now_registry_load(reg))
+        for (int i = 0; i < reg->node_count && !found; i++) found = memcmp(reg->nodes[i].mac, mac, 6) == 0;
+    free(reg);
+    return found;
 }
 
 /* forward decls (used in beacon_task, defined later near the other MQTT/HA helpers) */
