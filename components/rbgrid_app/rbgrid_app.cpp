@@ -212,8 +212,12 @@ static void app_mdns_rename(void)
 {
     char nm[48];
     rbgrid_core_hub_name(nm, sizeof(nm));
+#if CONFIG_RBGRID_IF_MDNS
     esp_err_t e = mdns_service_txt_item_set("_rbgrid", "_tcp", "name", nm);
     ESP_LOGI(TAG, "mDNS name -> '%s': %s", nm, esp_err_to_name(e));
+#else
+    ESP_LOGI(TAG, "hub name -> '%s' (no mDNS announce in this build)", nm);
+#endif
 }
 /** Status-LED probe: what lives above rbpower (modules, ESP-NOW pairing window). */
 static void app_led_probe(rbled_app_state_t *o)
