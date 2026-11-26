@@ -1633,7 +1633,7 @@ static struct {
     mbedtls_sha256_context ctx;
     volatile uint32_t rx_next; volatile uint8_t rx_status; volatile bool rx_accept, rx_ack, rx_result;
     volatile uint8_t result; uint16_t fw_ver; char version[16];
-    int64_t t_start, t_end; uint32_t resends;
+    int64_t t_start, t_end; uint32_t resends, restarts;
     char msg[80];
 } s_nota;
 static TaskHandle_t s_nota_task;
@@ -1703,10 +1703,18 @@ static void nota_task(void *arg)
             s_nota.rx_ack = false;
             esp_now_send(s_nota.mac, fb, sizeof(rbn_ota_block_t) + n);
             for (int w = 0; w < 30 && !s_nota.rx_ack; w++) vTaskDelay(pdMS_TO_TICKS(10));
-            if (s_nota.rx_ack && s_nota.rx_status != RBN_OTA_OK) { nota_fail("node: flash write failed"); break; }
+            if (s_nota.rx_ack && s_nota.rx_status != RBN_OTA_OK) {
+                nota_fail(s_nota.rx_status == RBN_OTA_IMAGE_INVALID ? "not a node firmware image for this chip (the node refused it)" : "node: flash write failed");
+                break;
+            }
             if (s_nota.rx_ack && s_nota.rx_next > off) { s_nota.acked = s_nota.rx_next; tries = 0; continue; }
             s_nota.resends++;
-            if (++tries > 100) { nota_fail("node stopped answering blocks"); break; }
+            if (++tries % 30 == 0) {   /* ~10 s of silence: the node may have restarted — offer again (it restarts from 0) */
+                if (tries > 90) { nota_fail("node stopped answering blocks"); break; }
+                s_nota.rx_accept = false; nota_send_offer();
+                for (int w = 0; w < 50 && !s_nota.rx_accept; w++) vTaskDelay(pdMS_TO_TICKS(100));
+                if (s_nota.rx_accept && s_nota.rx_status == RBN_OTA_OK) { s_nota.acked = s_nota.rx_next; s_nota.restarts++; tries = 0; }
+            }
         }
         if (s_nota.st != NOTA_SENDING) continue;
         /* 3. done → the node verifies the SHA-256 and restarts */
@@ -1724,6 +1732,10 @@ static void nota_task(void *arg)
         s_nota.st = NOTA_WAIT_CONFIRM; s_nota.rx_result = false;
         for (int w = 0; w < 300 && s_nota.st == NOTA_WAIT_CONFIRM; w++) {
             vTaskDelay(pdMS_TO_TICKS(1000));
+            if (s_nota.rx_result && s_nota.result == RBN_OTA_ABORTED) {
+                char m[80]; snprintf(m, sizeof(m), "the new image did not confirm; the node rolled back to %.15s", s_nota.version);
+                nota_fail(m); break;
+            }
             if (s_nota.rx_result && s_nota.result == RBN_OTA_CONFIRMED) {
                 s_nota.st = NOTA_OK; s_nota.t_end = esp_timer_get_time();
                 rbpower_diag_printf("espnow ota %02X:%02X:%02X:%02X:%02X:%02X: node runs %s (%u B in %u s, %u resends)",
@@ -1763,7 +1775,7 @@ static void node_ota_on_recv(const uint8_t *mac, const uint8_t *data, int len)
         s_nota.rx_status = a->status; s_nota.rx_next = a->next_off; s_nota.rx_ack = true;
     } else if (h->msg_type == RBN_MSG_OTA_RESULT && len >= (int)sizeof(rbn_ota_result_t)) {
         const rbn_ota_result_t *r = (const rbn_ota_result_t *)data;
-        if (r->ota_id != s_nota.id && !(r->ota_id == 0 && r->status == RBN_OTA_CONFIRMED)) return;
+        if (r->ota_id != s_nota.id && !(r->ota_id == 0 && (r->status == RBN_OTA_CONFIRMED || r->status == RBN_OTA_ABORTED))) return;
         s_nota.result = r->status; s_nota.fw_ver = r->fw_ver;
         memcpy(s_nota.version, r->version, sizeof(s_nota.version)); s_nota.version[sizeof(s_nota.version) - 1] = 0;
         s_nota.rx_result = true;
@@ -1779,6 +1791,7 @@ void esp_now_hub_node_ota_status(cJSON *root)
     cJSON_AddNumberToObject(o, "size", s_nota.size);
     cJSON_AddNumberToObject(o, "sent", s_nota.st == NOTA_UPLOADING ? 0 : s_nota.acked);
     cJSON_AddNumberToObject(o, "resends", s_nota.resends);
+    if (s_nota.restarts) cJSON_AddNumberToObject(o, "restarts", s_nota.restarts);
     if (s_nota.t_start) cJSON_AddNumberToObject(o, "elapsed_s", (double)(((s_nota.t_end ? s_nota.t_end : esp_timer_get_time()) - s_nota.t_start) / 1000000));
     if (s_nota.version[0]) cJSON_AddStringToObject(o, "node_version", s_nota.version);
     if (s_nota.msg[0]) cJSON_AddStringToObject(o, "message", s_nota.msg);
