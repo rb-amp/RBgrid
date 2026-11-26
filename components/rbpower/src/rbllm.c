@@ -2149,8 +2149,10 @@ static cJSON *t_detect_anomalies(const cJSON *a, rbllm_cx_t *cx)
     if (!c) { cJSON_Delete(r); free(p); return fail(cx, "internal", "out of memory", NULL); }
     char ev[220], h[5];
     int analysed = 0;
+    cJSON *thin = cJSON_CreateArray();   /* points where neither check had enough history */
     for (int i = 0; i < n; i++) {
         if (!sel[i] || late(cx)) continue;
+        int analysed_before = analysed;
         memset(c, 0, sizeof(*c));
         uid_hex(p[i].unit_id, h);
         /* night baseline: this week vs the week before, hours 01–05 local */
@@ -2191,12 +2193,14 @@ static cJSON *t_detect_anomalies(const cJSON *a, rbllm_cx_t *cx)
             }
             analysed++;
         }
+        if (analysed == analysed_before) cJSON_AddItemToArray(thin, cJSON_CreateString(h));
     }
     free(c); free(p);
-    if (late(cx)) { cJSON_Delete(r); return fail(cx, "timeout", "the history read took too long", "Pick fewer channels."); }
+    if (late(cx)) { cJSON_Delete(thin); cJSON_Delete(r); return fail(cx, "timeout", "the history read took too long", "Pick fewer channels."); }
     cJSON_AddNumberToObject(r, "checks_with_enough_data", analysed);
+    cJSON_AddItemToObject(r, "channels_without_enough_history", thin);
     note(cx, "Findings are heuristics over the stored hours and days, not measurements of a fault; say so when you report them.");
-    if (!analysed) { cx->gaps = true; note(cx, "Not enough history yet: the night check needs two full nights (01:00-05:00) in each of the last two weeks, the day check 10 closed days in the last 30."); }
+    if (cJSON_GetArraySize(thin)) { cx->gaps = true; note(cx, "Not enough history yet for the channels in channels_without_enough_history: nothing was checked there, so an empty result says nothing about them. The night check needs two full nights (01:00-05:00) in each of the last two weeks, the day check 10 closed days in the last 30."); }
     cx->as_of = today0;
     return r;
 }
@@ -5064,7 +5068,8 @@ static const rbllm_tool_t TOOLS[] = {
       "When to call: for 'anything unusual?' or 'why is my bill higher'. What it returns: heuristic findings {type: night_baseline_rise | "
       "unusual_day, channel, evidence, confidence} from the stored hours and days. They are hints, not measured faults.",
       "{\"type\":\"object\",\"properties\":{\"channels\":" S_CHANNELS "},\"additionalProperties\":false}",
-      "{\"type\":\"object\",\"properties\":{\"findings\":{\"type\":\"array\"},\"checks_with_enough_data\":{\"type\":\"integer\"}}}",
+      "{\"type\":\"object\",\"properties\":{\"findings\":{\"type\":\"array\"},\"checks_with_enough_data\":{\"type\":\"integer\"},"
+      "\"channels_without_enough_history\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}",
       t_detect_anomalies },
     { "get_regional_context", RBLLM_SCOPE_READ,
       "When to call: when the user asks about dynamic or spot prices for their country. What it returns: the dynamic price sources the "
