@@ -44,6 +44,12 @@ enum {
     RBN_MSG_LATCH_NOW     = 0x32,  ///< hub->node: close the current period now (rbn_latch_now_t)
     RBN_MSG_SET_OUTPUT    = 0x40,  ///< hub->node: command a dimmer/relay output (encrypted unicast)
     RBN_MSG_OUTPUT_STATE  = 0x41,  ///< node->hub: output ACK + applied state (held-until-ACK)
+    RBN_MSG_OTA_OFFER     = 0x50,  ///< hub->node: a firmware image is ready (rbn_ota_offer_t, encrypted unicast)
+    RBN_MSG_OTA_ACCEPT    = 0x51,  ///< node->hub: accept/refuse the offer (rbn_ota_accept_t)
+    RBN_MSG_OTA_BLOCK     = 0x52,  ///< hub->node: one block of the image (rbn_ota_block_t)
+    RBN_MSG_OTA_BLOCK_ACK = 0x53,  ///< node->hub: next expected offset (rbn_ota_ack_t)
+    RBN_MSG_OTA_DONE      = 0x54,  ///< hub->node: all blocks sent; verify and switch (rbn_ota_done_t)
+    RBN_MSG_OTA_RESULT    = 0x55,  ///< node->hub: verify result / new image confirmed after the restart (rbn_ota_result_t)
 };
 
 /** @brief Common 12-byte header (every frame begins with this). */
@@ -319,6 +325,60 @@ typedef struct __attribute__((packed)) {
  * RBN_OUTSTATE_F_FAILSAFE_ACTIVE. The hub MUST re-assert desired outputs at <= RBN_OUTPUT_FAILSAFE_MS/2 to
  * hold a non-failsafe state. Recovery: the next valid SET_OUTPUT clears failsafe. */
 #define RBN_OUTPUT_FAILSAFE_MS 5000
+
+/* ---- Node firmware update over ESP-NOW (Node 2) ----------------------------------------------------------------
+ * Stop-and-wait: the hub sends one block, the node writes it into its passive OTA slot and answers with the next
+ * offset it expects; a lost block or ACK is resent after a timeout. The SHA-256 of the whole image travels in the
+ * offer; the node checks it before it switches. After the restart the new image confirms itself once it hears its
+ * hub (bootloader rollback otherwise) and reports RBN_OTA_CONFIRMED. All frames are encrypted unicast. */
+#define RBN_OTA_BLOCK_MAX 200   ///< data bytes per OTA_BLOCK (header 12 + offset 4 + 200 fits the 250-byte frame)
+enum { RBN_OTA_TARGET_NODE = 1,        ///< the node image of this chip family (same role)
+       RBN_OTA_TARGET_HUB  = 2 };      ///< the hub image (role switch node → hub)
+enum { RBN_OTA_OK = 0, RBN_OTA_BUSY = 1, RBN_OTA_NO_SLOT = 2, RBN_OTA_BAD_SIZE = 3, RBN_OTA_WRITE_ERR = 4,
+       RBN_OTA_HASH_MISMATCH = 5, RBN_OTA_IMAGE_INVALID = 6, RBN_OTA_CONFIRMED = 7, RBN_OTA_ABORTED = 8 };
+/** @brief OTA_OFFER frame. */
+typedef struct __attribute__((packed)) {
+    rbn_hdr_t h;            ///< common header
+    uint32_t  ota_id;       ///< transfer id (echoed in every reply)
+    uint32_t  size;         ///< image size (bytes)
+    uint8_t   sha256[32];   ///< SHA-256 of the image
+    uint16_t  block;        ///< block size the hub uses (<= RBN_OTA_BLOCK_MAX)
+    uint8_t   target;       ///< RBN_OTA_TARGET_*
+} rbn_ota_offer_t;
+/** @brief OTA_ACCEPT frame. */
+typedef struct __attribute__((packed)) {
+    rbn_hdr_t h;            ///< common header
+    uint32_t  ota_id;       ///< the offer this answers
+    uint8_t   status;       ///< RBN_OTA_OK = ready (passive slot erased), else the refusal reason
+    uint32_t  next_off;     ///< offset the node expects first (0)
+} rbn_ota_accept_t;
+/** @brief OTA_BLOCK frame (data length = frame length - sizeof(rbn_ota_block_t)). */
+typedef struct __attribute__((packed)) {
+    rbn_hdr_t h;            ///< common header
+    uint32_t  ota_id;       ///< transfer id
+    uint32_t  off;          ///< offset of data[0] in the image
+    uint8_t   data[];       ///< up to RBN_OTA_BLOCK_MAX bytes
+} rbn_ota_block_t;
+/** @brief OTA_BLOCK_ACK frame. */
+typedef struct __attribute__((packed)) {
+    rbn_hdr_t h;            ///< common header
+    uint32_t  ota_id;       ///< transfer id
+    uint32_t  next_off;     ///< next offset the node expects (= bytes written so far)
+    uint8_t   status;       ///< RBN_OTA_OK, or RBN_OTA_WRITE_ERR (transfer stops)
+} rbn_ota_ack_t;
+/** @brief OTA_DONE frame. */
+typedef struct __attribute__((packed)) {
+    rbn_hdr_t h;            ///< common header
+    uint32_t  ota_id;       ///< transfer id
+} rbn_ota_done_t;
+/** @brief OTA_RESULT frame. */
+typedef struct __attribute__((packed)) {
+    rbn_hdr_t h;            ///< common header
+    uint32_t  ota_id;       ///< transfer id (0 for the post-restart confirmation)
+    uint8_t   status;       ///< RBN_OTA_OK (verified, restarting), RBN_OTA_CONFIRMED, or an error
+    uint16_t  fw_ver;       ///< firmware version of the image now running (after the restart) or about to run
+    char      version[16];  ///< image descriptor version string of the running image
+} rbn_ota_result_t;
 
 /**
  * @brief Fill a frame header with the magic, protocol version and the given fields.

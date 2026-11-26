@@ -43,6 +43,8 @@
 #include "rbfault.h"        /* test builds: lost-ACK simulation */
 #include "rbgrid_config_api.h"   /* live point registration on pairing */
 #include "rbjson.h"              /* rbgrid_ha_discovery_request */
+#include "esp_ota_ops.h"         /* node OTA: the hub keeps the node image in its own passive app slot */
+#include "mbedtls/sha256.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -587,6 +589,7 @@ static void on_send(const uint8_t *mac, esp_now_send_status_t status)
 
 /** Receive callback (Wi-Fi task): validate the header and dispatch by message type. Only copies data into
  *  the unit/period/node tables (under s_units_mux) or sends a short reply; heavy work runs in the tasks. */
+static void node_ota_on_recv(const uint8_t *mac, const uint8_t *data, int len);
 static void on_recv(const esp_now_recv_info_t *info, const uint8_t *data, int len)
 {
     if (len < (int)sizeof(rbn_hdr_t)) return;
@@ -713,6 +716,8 @@ static void on_recv(const esp_now_recv_info_t *info, const uint8_t *data, int le
             r.hub_unix_ms = (uint64_t)tv.tv_sec * 1000ULL + (uint64_t)(tv.tv_usec / 1000);
         }
         esp_now_send(mac, (uint8_t *)&r, sizeof(r));   /* unicast, encrypted to the registered node */
+    } else if (h->msg_type == RBN_MSG_OTA_ACCEPT || h->msg_type == RBN_MSG_OTA_BLOCK_ACK || h->msg_type == RBN_MSG_OTA_RESULT) {
+        node_ota_on_recv(mac, data, len);   /* node firmware update replies */
     } else if (h->msg_type == RBN_MSG_NODE_STATS && len >= (int)sizeof(rbn_node_stats_t)) {
         const rbn_node_stats_t *s = (const rbn_node_stats_t *)data;
         s_stats_recv++;
@@ -1498,6 +1503,7 @@ void esp_now_hub_set_node_disabled(const uint8_t mac[6], bool disabled)
 
 /* Full ESP-NOW status + per-node health + per-channel presence as a malloc'd JSON string (caller frees).
  * Built from the registry (authoritative node/channel list) × runtime health × live unit-present flags. */
+void esp_now_hub_node_ota_status(cJSON *root);
 char *esp_now_hub_status_json(void)
 {
     cJSON *root = cJSON_CreateObject();
@@ -1585,6 +1591,7 @@ char *esp_now_hub_status_json(void)
             cJSON_AddItemToArray(nodes, jn);
         }
     }
+    esp_now_hub_node_ota_status(root);
     char *out = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
     return out;
@@ -1604,4 +1611,175 @@ void esp_now_hub_get_stats(uint8_t *channel, uint32_t *beacons_sent, uint32_t *r
     if (units_created)    *units_created    = s_units_created;
     if (periods_recv)     *periods_recv     = s_periods_recv;
     if (periods_injected) *periods_injected = s_periods_injected;
+}
+
+/* ===== Node firmware update over ESP-NOW (Node 2) =====
+ * The image is uploaded to the hub (POST /api/v1/espnow/ota?mac=…) and kept in the hub's own PASSIVE app slot
+ * (the one a hub update would write next; the otadata is not touched, so the hub keeps booting its running image).
+ * A static task then sends it to the node, stop-and-wait: OFFER → ACCEPT (the node erased its slot) → BLOCK/ACK ...
+ * → DONE → RESULT (verified, the node restarts) → RESULT CONFIRMED from the new image once it hears this hub. */
+typedef enum { NOTA_IDLE, NOTA_UPLOADING, NOTA_OFFER, NOTA_SENDING, NOTA_DONE, NOTA_WAIT_CONFIRM, NOTA_OK, NOTA_FAILED } nota_state_t;
+static const char *nota_state_str(nota_state_t s)
+{
+    static const char *n[] = { "idle", "uploading", "offer", "sending", "verifying", "restarting", "confirmed", "failed" };
+    return (unsigned)s < sizeof(n) / sizeof(n[0]) ? n[s] : "?";
+}
+static struct {
+    volatile nota_state_t st;
+    uint8_t mac[6];
+    const esp_partition_t *part;
+    uint32_t size, written, acked, id;
+    uint8_t sha[32];
+    mbedtls_sha256_context ctx;
+    volatile uint32_t rx_next; volatile uint8_t rx_status; volatile bool rx_accept, rx_ack, rx_result;
+    volatile uint8_t result; uint16_t fw_ver; char version[16];
+    int64_t t_start, t_end; uint32_t resends;
+    char msg[80];
+} s_nota;
+static TaskHandle_t s_nota_task;
+static StackType_t s_nota_stack[4096];
+static StaticTask_t s_nota_tcb;
+
+static void nota_fail(const char *m) { strlcpy(s_nota.msg, m, sizeof(s_nota.msg)); s_nota.st = NOTA_FAILED; s_nota.t_end = esp_timer_get_time();
+    rbpower_diag_printf("FAIL espnow ota %02X:%02X:%02X:%02X:%02X:%02X: %s", s_nota.mac[0], s_nota.mac[1], s_nota.mac[2], s_nota.mac[3], s_nota.mac[4], s_nota.mac[5], m); }
+
+esp_err_t esp_now_hub_node_ota_begin(const uint8_t mac[6], uint32_t size)
+{
+    if (s_nota.st == NOTA_UPLOADING || s_nota.st == NOTA_OFFER || s_nota.st == NOTA_SENDING || s_nota.st == NOTA_DONE ||
+        s_nota.st == NOTA_WAIT_CONFIRM) return ESP_ERR_INVALID_STATE;
+    esp_ota_img_states_t rs; const esp_partition_t *run = esp_ota_get_running_partition();
+    if (run && esp_ota_get_state_partition(run, &rs) == ESP_OK && rs == ESP_OTA_IMG_PENDING_VERIFY)
+        return ESP_ERR_INVALID_STATE;   /* the passive slot is this hub's rollback image until its own update confirms */
+    const esp_partition_t *p = esp_ota_get_next_update_partition(NULL);
+    if (!p || size == 0 || size > p->size) return ESP_ERR_INVALID_SIZE;
+    if (esp_partition_erase_range(p, 0, (size + 4095) & ~4095u) != ESP_OK) return ESP_FAIL;
+    memset(&s_nota, 0, sizeof(s_nota));
+    memcpy(s_nota.mac, mac, 6); s_nota.part = p; s_nota.size = size; s_nota.st = NOTA_UPLOADING;
+    mbedtls_sha256_init(&s_nota.ctx); mbedtls_sha256_starts(&s_nota.ctx, 0);
+    return ESP_OK;
+}
+esp_err_t esp_now_hub_node_ota_write(const void *data, uint32_t len)
+{
+    if (s_nota.st != NOTA_UPLOADING || s_nota.written + len > s_nota.size) return ESP_ERR_INVALID_STATE;
+    esp_err_t e = esp_partition_write(s_nota.part, s_nota.written, data, len);
+    if (e != ESP_OK) { nota_fail("upload: flash write failed"); return e; }
+    mbedtls_sha256_update(&s_nota.ctx, data, len);
+    s_nota.written += len;
+    return ESP_OK;
+}
+static void nota_send_offer(void)
+{
+    rbn_ota_offer_t o; rbn_hdr_init(&o.h, RBN_MSG_OTA_OFFER, s_beacon_seq++, 0);
+    o.ota_id = s_nota.id; o.size = s_nota.size; memcpy(o.sha256, s_nota.sha, 32); o.block = RBN_OTA_BLOCK_MAX; o.target = RBN_OTA_TARGET_NODE;
+    esp_now_send(s_nota.mac, (const uint8_t *)&o, sizeof(o));
+}
+static void nota_task(void *arg)
+{
+    (void)arg;
+    static uint8_t fb[sizeof(rbn_ota_block_t) + RBN_OTA_BLOCK_MAX];
+    for (;;) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        if (s_nota.st != NOTA_OFFER) continue;
+        s_nota.t_start = esp_timer_get_time();
+        /* 1. offer until the node accepts (it erases its slot first: several seconds) */
+        bool ok = false;
+        for (int k = 0; k < 60 && !ok; k++) {
+            s_nota.rx_accept = false; nota_send_offer();
+            for (int w = 0; w < 10 && !s_nota.rx_accept; w++) vTaskDelay(pdMS_TO_TICKS(100));
+            if (s_nota.rx_accept) {
+                if (s_nota.rx_status != RBN_OTA_OK) { char m[48]; snprintf(m, sizeof(m), "node refused the offer (%u)", s_nota.rx_status); nota_fail(m); break; }
+                ok = true;
+            }
+        }
+        if (!ok) { if (s_nota.st != NOTA_FAILED) nota_fail("node did not answer the offer"); continue; }
+        /* 2. blocks, stop-and-wait */
+        s_nota.st = NOTA_SENDING; s_nota.acked = s_nota.rx_next;
+        rbn_ota_block_t *b = (rbn_ota_block_t *)fb;
+        int tries = 0;
+        while (s_nota.acked < s_nota.size && s_nota.st == NOTA_SENDING) {
+            uint32_t off = s_nota.acked, n = s_nota.size - off; if (n > RBN_OTA_BLOCK_MAX) n = RBN_OTA_BLOCK_MAX;
+            rbn_hdr_init(&b->h, RBN_MSG_OTA_BLOCK, s_beacon_seq++, 0); b->ota_id = s_nota.id; b->off = off;
+            if (esp_partition_read(s_nota.part, off, b->data, n) != ESP_OK) { nota_fail("hub: image read failed"); break; }
+            s_nota.rx_ack = false;
+            esp_now_send(s_nota.mac, fb, sizeof(rbn_ota_block_t) + n);
+            for (int w = 0; w < 30 && !s_nota.rx_ack; w++) vTaskDelay(pdMS_TO_TICKS(10));
+            if (s_nota.rx_ack && s_nota.rx_status != RBN_OTA_OK) { nota_fail("node: flash write failed"); break; }
+            if (s_nota.rx_ack && s_nota.rx_next > off) { s_nota.acked = s_nota.rx_next; tries = 0; continue; }
+            s_nota.resends++;
+            if (++tries > 100) { nota_fail("node stopped answering blocks"); break; }
+        }
+        if (s_nota.st != NOTA_SENDING) continue;
+        /* 3. done → the node verifies the SHA-256 and restarts */
+        s_nota.st = NOTA_DONE; ok = false;
+        for (int k = 0; k < 40 && !ok; k++) {
+            s_nota.rx_result = false;
+            rbn_ota_done_t d; rbn_hdr_init(&d.h, RBN_MSG_OTA_DONE, s_beacon_seq++, 0); d.ota_id = s_nota.id;
+            esp_now_send(s_nota.mac, (const uint8_t *)&d, sizeof(d));
+            for (int w = 0; w < 10 && !s_nota.rx_result; w++) vTaskDelay(pdMS_TO_TICKS(100));
+            if (s_nota.rx_result) ok = true;
+        }
+        if (!ok) { nota_fail("node did not report the verify result"); continue; }
+        if (s_nota.result != RBN_OTA_OK) { char m[48]; snprintf(m, sizeof(m), "node refused the image (%u)", s_nota.result); nota_fail(m); continue; }
+        /* 4. wait for the new image to confirm itself (it restarts, finds this hub, pairs back) */
+        s_nota.st = NOTA_WAIT_CONFIRM; s_nota.rx_result = false;
+        for (int w = 0; w < 300 && s_nota.st == NOTA_WAIT_CONFIRM; w++) {
+            vTaskDelay(pdMS_TO_TICKS(1000));
+            if (s_nota.rx_result && s_nota.result == RBN_OTA_CONFIRMED) {
+                s_nota.st = NOTA_OK; s_nota.t_end = esp_timer_get_time();
+                rbpower_diag_printf("espnow ota %02X:%02X:%02X:%02X:%02X:%02X: node runs %s (%u B in %u s, %u resends)",
+                                    s_nota.mac[0], s_nota.mac[1], s_nota.mac[2], s_nota.mac[3], s_nota.mac[4], s_nota.mac[5],
+                                    s_nota.version, (unsigned)s_nota.size, (unsigned)((s_nota.t_end - s_nota.t_start) / 1000000),
+                                    (unsigned)s_nota.resends);
+            }
+        }
+        if (s_nota.st == NOTA_WAIT_CONFIRM) nota_fail("the new node image did not confirm (the node rolls back)");
+    }
+}
+esp_err_t esp_now_hub_node_ota_finish(void)
+{
+    if (s_nota.st != NOTA_UPLOADING) return ESP_ERR_INVALID_STATE;
+    if (s_nota.written != s_nota.size) { nota_fail("upload incomplete"); return ESP_ERR_INVALID_SIZE; }
+    mbedtls_sha256_finish(&s_nota.ctx, s_nota.sha); mbedtls_sha256_free(&s_nota.ctx);
+    s_nota.id = esp_random() | 1u;
+    if (!s_nota_task) s_nota_task = xTaskCreateStatic(nota_task, "enh_nota", sizeof(s_nota_stack), NULL, 4, s_nota_stack, &s_nota_tcb);
+    if (!s_running) { nota_fail("ESP-NOW is not running"); return ESP_ERR_INVALID_STATE; }
+    s_nota.st = NOTA_OFFER;
+    rbpower_diag_printf("espnow ota %02X:%02X:%02X:%02X:%02X:%02X: %u B uploaded, sending",
+                        s_nota.mac[0], s_nota.mac[1], s_nota.mac[2], s_nota.mac[3], s_nota.mac[4], s_nota.mac[5], (unsigned)s_nota.size);
+    xTaskNotifyGive(s_nota_task);
+    return ESP_OK;
+}
+static void node_ota_on_recv(const uint8_t *mac, const uint8_t *data, int len)
+{
+    if (!mac || memcmp(mac, s_nota.mac, 6) != 0) return;
+    const rbn_hdr_t *h = (const rbn_hdr_t *)data;
+    if (h->msg_type == RBN_MSG_OTA_ACCEPT && len >= (int)sizeof(rbn_ota_accept_t)) {
+        const rbn_ota_accept_t *a = (const rbn_ota_accept_t *)data;
+        if (a->ota_id != s_nota.id) return;
+        s_nota.rx_status = a->status; s_nota.rx_next = a->next_off; s_nota.rx_accept = true;
+    } else if (h->msg_type == RBN_MSG_OTA_BLOCK_ACK && len >= (int)sizeof(rbn_ota_ack_t)) {
+        const rbn_ota_ack_t *a = (const rbn_ota_ack_t *)data;
+        if (a->ota_id != s_nota.id) return;
+        s_nota.rx_status = a->status; s_nota.rx_next = a->next_off; s_nota.rx_ack = true;
+    } else if (h->msg_type == RBN_MSG_OTA_RESULT && len >= (int)sizeof(rbn_ota_result_t)) {
+        const rbn_ota_result_t *r = (const rbn_ota_result_t *)data;
+        if (r->ota_id != s_nota.id && !(r->ota_id == 0 && r->status == RBN_OTA_CONFIRMED)) return;
+        s_nota.result = r->status; s_nota.fw_ver = r->fw_ver;
+        memcpy(s_nota.version, r->version, sizeof(s_nota.version)); s_nota.version[sizeof(s_nota.version) - 1] = 0;
+        s_nota.rx_result = true;
+    }
+}
+void esp_now_hub_node_ota_status(cJSON *root)
+{
+    if (s_nota.st == NOTA_IDLE) return;
+    cJSON *o = cJSON_AddObjectToObject(root, "node_ota");
+    char m[18]; snprintf(m, sizeof(m), "%02X:%02X:%02X:%02X:%02X:%02X", s_nota.mac[0], s_nota.mac[1], s_nota.mac[2], s_nota.mac[3], s_nota.mac[4], s_nota.mac[5]);
+    cJSON_AddStringToObject(o, "mac", m);
+    cJSON_AddStringToObject(o, "state", nota_state_str(s_nota.st));
+    cJSON_AddNumberToObject(o, "size", s_nota.size);
+    cJSON_AddNumberToObject(o, "sent", s_nota.st == NOTA_UPLOADING ? 0 : s_nota.acked);
+    cJSON_AddNumberToObject(o, "resends", s_nota.resends);
+    if (s_nota.t_start) cJSON_AddNumberToObject(o, "elapsed_s", (double)(((s_nota.t_end ? s_nota.t_end : esp_timer_get_time()) - s_nota.t_start) / 1000000));
+    if (s_nota.version[0]) cJSON_AddStringToObject(o, "node_version", s_nota.version);
+    if (s_nota.msg[0]) cJSON_AddStringToObject(o, "message", s_nota.msg);
 }

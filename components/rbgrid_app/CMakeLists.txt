@@ -18,6 +18,7 @@ idf_component_register(SRCS ${main_srcs}
                             rbamp
                             esp_driver_i2c
                             rbbench
+                            app_update   # node OTA over ESP-NOW: the image waits in the passive app slot
                             mbedtls
                             joltwallet__littlefs
 

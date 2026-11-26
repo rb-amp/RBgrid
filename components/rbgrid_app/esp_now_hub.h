@@ -182,6 +182,9 @@ void     esp_now_hub_node_counts(int *total, int *online);
  *        online/disabled state, last-seen age (s), sync health and per-channel unit presence.
  * @return malloc'd JSON string that the caller must free(), or NULL on allocation failure.
  */
+esp_err_t esp_now_hub_node_ota_begin(const uint8_t mac[6], uint32_t size);   /* node OTA: erase the hub's passive slot */
+esp_err_t esp_now_hub_node_ota_write(const void *data, uint32_t len);         /* node OTA: append uploaded image bytes */
+esp_err_t esp_now_hub_node_ota_finish(void);                                  /* node OTA: hash it and start sending */
 char    *esp_now_hub_status_json(void);                              /* malloc'd status+health JSON; caller free()s */
 /** @brief (Re)publish the HA "Online" connectivity sensor and current state of every registered node. Call
  *         from the HA discovery task on each MQTT (re)connect; paced at 20 ms per node. */
