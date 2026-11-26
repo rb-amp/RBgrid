@@ -31,11 +31,11 @@ extern "C" {
  * registered as standard config sensor units at boot. */
 /** @brief Maximum number of nodes in the registry. */
 #define ESPNOW_REG_MAX_NODES 6
-/** @brief Maximum number of measurement channels per node. */
-#define ESPNOW_REG_MAX_CH    4
-/** @brief Registry file format version. v2 added node flags; a blob with another version is discarded on load
- *  (the nodes must be paired again). */
-#define ESPNOW_REG_VERSION   2          /* v2 added node flags; an older blob is discarded on load (re-pair) */
+/** @brief Maximum number of measurement channels per node (Node 2: up to 16 inputs; was 4 up to registry v2). */
+#define ESPNOW_REG_MAX_CH    16
+/** @brief Registry file format version. v2 added node flags; v3 = 16 channels per node. A v2 blob is converted on
+ *  load (pairings kept); any other version is discarded (the nodes must be paired again). */
+#define ESPNOW_REG_VERSION   3
 /** @brief espnow_reg_node_t::flags bit 0: node disabled by the user (persists across reboot). */
 #define ESPNOW_REG_FLAG_DISABLED 0x01   /* node->flags bit0: user-disabled (persists across reboot) */
 /** @brief One registered node channel. */

@@ -305,7 +305,27 @@ bool esp_now_registry_load(espnow_registry_t *reg)
     if (littlefs_raw_read(ESPNOW_REG_FILE, reg, sizeof(*reg), &act) != ESP_OK || act < 2) {
         memset(reg, 0, sizeof(*reg)); return false;
     }
-    if (reg->version != ESPNOW_REG_VERSION) {   /* format bump (e.g. v1→v2 node flags) — byte layout changed */
+    if (reg->version == 2) {   /* v2 (≤ 1.3.x): 4 channels per node → convert in place, keep every pairing */
+        typedef struct { uint8_t mac[6]; uint8_t ch_count; espnow_reg_chan_t channels[4]; uint8_t flags; } reg_node_v2_t;
+        typedef struct { uint8_t version; uint8_t node_count; reg_node_v2_t nodes[ESPNOW_REG_MAX_NODES]; } reg_v2_t;
+        reg_v2_t v2;
+        if (act < sizeof(v2)) { memset(reg, 0, sizeof(*reg)); return false; }
+        memcpy(&v2, reg, sizeof(v2));
+        memset(reg, 0, sizeof(*reg));
+        reg->version = ESPNOW_REG_VERSION;
+        reg->node_count = v2.node_count > ESPNOW_REG_MAX_NODES ? ESPNOW_REG_MAX_NODES : v2.node_count;
+        for (int i = 0; i < reg->node_count; i++) {
+            memcpy(reg->nodes[i].mac, v2.nodes[i].mac, 6);
+            reg->nodes[i].ch_count = v2.nodes[i].ch_count > 4 ? 4 : v2.nodes[i].ch_count;
+            memcpy(reg->nodes[i].channels, v2.nodes[i].channels, sizeof(v2.nodes[i].channels));
+            reg->nodes[i].flags = v2.nodes[i].flags;
+        }
+        esp_err_t se = esp_now_registry_save(reg);
+        ESP_LOGW(TAG, "ESP-NOW registry v2 → v3 (%u node(s) kept): %s", reg->node_count, esp_err_to_name(se));
+        rbpower_diag_printf("espnow: node registry converted v2 → v3, %u node(s) kept", reg->node_count);
+        return true;
+    }
+    if (reg->version != ESPNOW_REG_VERSION) {   /* unknown layout — byte layout changed */
         ESP_LOGW(TAG, "ESP-NOW registry format v%u != v%u → discarding; re-pair nodes",
                  reg->version, ESPNOW_REG_VERSION);
         memset(reg, 0, sizeof(*reg)); return false;
@@ -409,6 +429,11 @@ typedef struct {
     uint16_t       node_period;  /* period the node reports */
     uint16_t       fw;           /* node firmware version (0xMMmm) */
 } enh_nodecfg_t;
+/* The ≤ 1.3.x NVS layout of the node settings (4 channels), read once and converted. */
+typedef struct {
+    uint32_t cfg_seq; uint16_t period_s; uint8_t n; rbn_cfg_chan_t chans[4];
+    uint8_t state; uint8_t result; uint16_t node_period; uint16_t fw;
+} enh_nodecfg_v2_t;
 typedef struct { bool used, loaded, dirty; uint8_t mac[6]; enh_nodecfg_t c; } enh_nodecfg_slot_t;
 static enh_nodecfg_slot_t s_ncfg[ESPNOW_REG_MAX_NODES];
 
@@ -423,9 +448,19 @@ static enh_nodecfg_slot_t *ncfg_get(const uint8_t mac[6], bool create)
         nvs_handle_t h; char key[12]; enh_nodecfg_t c; size_t l = sizeof(c);
         ncfg_key(mac, key);
         if (rbgrid_nvs_open("espnow_nc", NVS_READONLY, &h) != ESP_OK) return NULL;
-        esp_err_t e = nvs_get_blob(h, key, &c, &l);
+        static uint8_t raw[sizeof(enh_nodecfg_t)];   /* NVS read path is single-threaded (callers outside s_units_mux) */
+        l = sizeof(raw);
+        esp_err_t e = nvs_get_blob(h, key, raw, &l);
         nvs_close(h);
-        if (e != ESP_OK || l != sizeof(c)) return NULL;
+        if (e != ESP_OK) return NULL;
+        if (l == sizeof(c)) memcpy(&c, raw, sizeof(c));
+        else if (l == sizeof(enh_nodecfg_v2_t)) {   /* ≤ 1.3.x layout (4 channels): convert, keep the node's settings */
+            const enh_nodecfg_v2_t *o = (const enh_nodecfg_v2_t *)raw;
+            memset(&c, 0, sizeof(c));
+            c.cfg_seq = o->cfg_seq; c.period_s = o->period_s; c.n = o->n > 4 ? 4 : o->n;
+            memcpy(c.chans, o->chans, sizeof(o->chans));
+            c.state = o->state; c.result = o->result; c.node_period = o->node_period; c.fw = o->fw;
+        } else return NULL;
         for (int i = 0; i < ESPNOW_REG_MAX_NODES; i++)
             if (!s_ncfg[i].used) { s_ncfg[i].used = true; s_ncfg[i].loaded = true; memcpy(s_ncfg[i].mac, mac, 6); s_ncfg[i].c = c; return &s_ncfg[i]; }
         return NULL;
