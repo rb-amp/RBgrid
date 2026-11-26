@@ -5191,7 +5191,14 @@ static const rbllm_tool_t TOOLS[] = {
       "When to call: when the user has remote metering nodes (ESP-NOW boards far from the hub) or wants to add one. What it returns: "
       "whether remote nodes are on, the pairing window, and each node with its MAC, state, link quality and channels.",
       "{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}",
-      "{\"type\":\"object\"}",
+      "{\"type\":\"object\",\"properties\":{\"running\":{\"type\":\"boolean\"},\"enabled\":{\"type\":\"string\",\"enum\":[\"auto\",\"on\",\"off\"]},"
+      "\"max_nodes\":{\"type\":\"integer\"},\"max_channels_per_node\":{\"type\":\"integer\"},\"channel\":{\"type\":\"integer\",\"description\":\"Wi-Fi channel\"},"
+      "\"pairing_open\":{\"type\":\"boolean\"},\"pairing_left_s\":{\"type\":\"integer\"},\"nodes_total\":{\"type\":\"integer\"},\"nodes_online\":{\"type\":\"integer\"},"
+      "\"nodes\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"mac\":{\"type\":\"string\"},\"online\":{\"type\":\"boolean\"},"
+      "\"disabled\":{\"type\":\"boolean\"},\"last_seen_s\":{\"type\":\"number\"},\"rssi_dbm\":{\"type\":\"number\"},\"fw\":{\"type\":\"string\"},"
+      "\"period_s\":{\"type\":\"integer\"},\"config_state\":{\"type\":\"string\",\"enum\":[\"none\",\"pending\",\"applied\",\"failed\"]},\"channels\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"ch\":{\"type\":\"integer\"},"
+      "\"ct_code\":{\"type\":\"integer\"},\"unit_id\":{\"type\":\"string\"},\"present\":{\"type\":\"boolean\"}}}}}}},"
+      "\"node_ota\":{\"type\":\"object\",\"description\":\"the last node firmware update, if any\"}}}",
       t_list_nodes },
     { "node_action", RBLLM_SCOPE_CONFIG,
       "When to call: to add or manage a remote node. What it does: hub_on / hub_off switch remote nodes on or off; pair opens a pairing "
