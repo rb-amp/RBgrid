@@ -5203,7 +5203,7 @@ static const rbllm_tool_t TOOLS[] = {
       "\"max_nodes\":{\"type\":\"integer\"},\"max_channels_per_node\":{\"type\":\"integer\"},\"channel\":{\"type\":\"integer\",\"description\":\"Wi-Fi channel\"},"
       "\"pairing_open\":{\"type\":\"boolean\"},\"pairing_left_s\":{\"type\":\"integer\"},\"nodes_total\":{\"type\":\"integer\"},\"nodes_online\":{\"type\":\"integer\"},"
       "\"nodes\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"mac\":{\"type\":\"string\"},\"online\":{\"type\":\"boolean\"},"
-      "\"disabled\":{\"type\":\"boolean\"},\"last_seen_s\":{\"type\":\"number\"},\"rssi_dbm\":{\"type\":\"number\"},\"fw\":{\"type\":\"string\"},"
+      "\"disabled\":{\"type\":\"boolean\"},\"last_seen_s\":{\"type\":\"number\"},\"rssi_dbm\":{\"type\":\"number\"},\"fw\":{\"type\":\"string\"},\"version\":{\"type\":\"string\",\"description\":\"the node image version\"},\"chip\":{\"type\":\"string\",\"description\":\"esp32 or esp32s3: which node image it takes\"},"
       "\"period_s\":{\"type\":\"integer\"},\"config_state\":{\"type\":\"string\",\"enum\":[\"none\",\"pending\",\"applied\",\"failed\"]},\"channels\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"ch\":{\"type\":\"integer\"},"
       "\"ct_code\":{\"type\":\"integer\"},\"unit_id\":{\"type\":\"string\"},\"present\":{\"type\":\"boolean\"}}}}}}},"
       "\"node_ota\":{\"type\":\"object\",\"description\":\"the last node firmware update, if any\"}}}",

@@ -207,6 +207,15 @@ typedef struct __attribute__((packed)) {
     float     skew_ppm;         ///< node clock skew against the hub (ppm)
 } rbn_node_stats_t;
 
+/** @brief NODE_STATS with the node's identity appended (Node 2 and later), for the firmware update: the hub shows
+ * which image a node needs. Older nodes send the frame without the tail; older hubs read only the base. */
+typedef struct __attribute__((packed)) {
+    rbn_node_stats_t s;         ///< the base frame
+    uint16_t  fw_ver;           ///< node firmware version (0xMMmm)
+    uint8_t   chip;             ///< esp_chip_model_t of the node: 1 = ESP32, 9 = ESP32-S3
+    char      version[16];      ///< image descriptor version string (NUL-padded)
+} rbn_node_stats2_t;
+
 /** @brief 0x03 PERIOD record (one per channel — a finished, on-node-integrated period for billing). */
 typedef struct __attribute__((packed)) {
     uint8_t  channel_id;     ///< node flat channel_id

@@ -149,6 +149,7 @@ typedef struct {
     /* link loss over a sliding window: snapshot of (max_beacon_id, beacons_recv) ≥ 60 s ago */
     uint32_t w_max0, w_recv0; int64_t w_t0;
     float    loss_win;                             /* % lost beacons in the last window; < 0 = no window yet */
+    uint16_t fw;  uint8_t chip;  char version[16]; /* NODE_STATS identity tail (Node 2+): firmware and chip */
 } enh_node_t;
 /** @var enh_node_t::used
  *  Slot in use.  @var enh_node_t::online
@@ -772,6 +773,11 @@ static void on_recv(const esp_now_recv_info_t *info, const uint8_t *data, int le
         s_last_node_sd = s->resid_sd_us; s_last_node_skew = s->skew_ppm; s_last_node_fits = s->fits;
         portENTER_CRITICAL(&s_units_mux);            /* store per-node sync health for /api/v1/espnow */
         enh_node_t *nd = enh_node_slot(mac);
+        if (nd && len >= (int)sizeof(rbn_node_stats2_t)) {   /* identity tail: which node image this node takes */
+            const rbn_node_stats2_t *s2 = (const rbn_node_stats2_t *)data;
+            nd->fw = s2->fw_ver; nd->chip = s2->chip;
+            memcpy(nd->version, s2->version, sizeof(nd->version)); nd->version[sizeof(nd->version) - 1] = 0;
+        }
         if (nd) { nd->last_stats_us = esp_timer_get_time(); nd->resid_sd = s->resid_sd_us;
                   nd->resid_maxabs = s->resid_maxabs_us; nd->skew_ppm = s->skew_ppm; nd->fits = s->fits;
                   nd->beacons_recv = s->beacons_recv; nd->max_beacon_id = s->max_beacon_id;
@@ -1620,6 +1626,12 @@ char *esp_now_hub_status_json(void)
                         cJSON_AddItemToArray(cc, o);
                     }
                 }
+            }
+            if (have && hs.fw) {   /* the node's own report (NODE_STATS tail): what a firmware update needs to match */
+                char fv[12]; snprintf(fv, sizeof(fv), "%u.%u", (unsigned)(hs.fw >> 8), (unsigned)(hs.fw & 0xFF));
+                cJSON_DeleteItemFromObject(jn, "fw"); cJSON_AddStringToObject(jn, "fw", fv);
+                if (hs.version[0]) cJSON_AddStringToObject(jn, "version", hs.version);
+                cJSON_AddStringToObject(jn, "chip", hs.chip == 1 ? "esp32" : hs.chip == 9 ? "esp32s3" : hs.chip == 5 ? "esp32c3" : "other");
             }
             if (have) {
                 cJSON *sync = cJSON_AddObjectToObject(jn, "sync");
