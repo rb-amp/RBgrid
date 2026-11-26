@@ -447,7 +447,11 @@ char *rbgrid_build_schema_json(void)
     cJSON_AddBoolToObject(cap, "adcUnboundDiscovery", false);   // known gap: /api/v1/sensors lists i2c-unbound only
     cJSON_AddBoolToObject(cap, "historyTimeRange", true);
     cJSON_AddBoolToObject(cap, "auth", true);
+    #if CONFIG_ESP_HTTPS_SERVER_ENABLE
     cJSON_AddBoolToObject(cap, "https", true);
+#else
+    cJSON_AddBoolToObject(cap, "https", false);   /* the hub serves plain HTTP; the flag said true since v1.1.0 */
+#endif
     cJSON_AddBoolToObject(cap, "provisioning", true);
     cJSON_AddBoolToObject(cap, "configBackup", true);
     cJSON_AddBoolToObject(cap, "inputAggregate", true);   /* history/economics ?unit=input: the grid input summed over its points (1.1.6) */
