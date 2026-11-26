@@ -1233,7 +1233,8 @@ int rbgrid_config_bind_unit(const rbgrid_create_unit_req_t* req, rbpower_unit_id
         rbamp_bridge_config_t fleet;
         uint8_t ct_code = 0;
         bool found = false;
-        if (rbgrid_storage_load_rbamp(&fleet) == ESP_OK &&
+        esp_err_t fl = rbgrid_storage_load_rbamp(&fleet);
+        if (fl == ESP_OK &&
             req->module < fleet.module_count && req->module < RBAMP_MAX_MODULES) {
             const rbamp_module_cfg_t* fm = &fleet.modules[req->module];
             if (fm->bus != req->bus)
@@ -1245,6 +1246,9 @@ int rbgrid_config_bind_unit(const rbgrid_create_unit_req_t* req, rbpower_unit_id
         }
         if (!found) {
             ESP_LOGE(TAG, "bind: i2c sensor (mod %u ch %u) not found in fleet", req->module, req->ch);
+            rbpower_diag_printf("FAIL bind: module %u ch %u not in the saved fleet (load %s, %u modules, %u entries)",
+                                req->module, req->ch, esp_err_to_name(fl), fl == ESP_OK ? (unsigned)fleet.module_count : 0u,
+                                (fl == ESP_OK && req->module < fleet.module_count) ? (unsigned)fleet.modules[req->module].entry_count : 0u);
             return RBGRID_CONFIG_ERR_INVALID_PARAM;
         }
         rbsensor_type_t st = rbamp_ct_code_to_sensor_type(ct_code);
@@ -1299,7 +1303,10 @@ int rbgrid_config_bind_unit(const rbgrid_create_unit_req_t* req, rbpower_unit_id
     rbpower_err_t rc = rbpower_home_create_unit(&u);
     if (rc == RBPOWER_ERR_INVALID_STATE) return RBGRID_CONFIG_ERR_DUPLICATE_SENSOR;  /* already bound */
     if (rc == RBPOWER_ERR_NO_MEMORY)     return RBGRID_CONFIG_ERR_NO_MEMORY;
-    if (rc != RBPOWER_OK)                return RBGRID_CONFIG_ERR_INVALID_PARAM;
+    if (rc != RBPOWER_OK) {
+        rbpower_diag_printf("FAIL bind: the core refused point '%s' on module %u ch %u (rc %d)", u.point, req->module, req->ch, (int)rc);
+        return RBGRID_CONFIG_ERR_INVALID_PARAM;
+    }
 
     ESP_LOGI(TAG, "bind: created unit 0x%04X point='%s' '%s' (%.0fA, role=%d stat=%d)",
              (unsigned)uid, u.point, u.name, rated, (int)u.role, (int)u.stat_class);

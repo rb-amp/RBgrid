@@ -3400,6 +3400,7 @@ static rbpower_extended_config_t* app_core_init(void)
     rbpower_err_t power_err = rbpower_init_extended(extended_config);
     if (power_err != RBPOWER_OK) {
         ESP_LOGE("MAIN", "Failed to initialize extended rbpower: %d", power_err);
+        rbpower_diag_printf("FAIL core init: extended init %d", (int)power_err);
         ESP_LOGW("MAIN", "Continuing with limited functionality");
     }
 
