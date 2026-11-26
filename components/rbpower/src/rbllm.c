@@ -2196,7 +2196,7 @@ static cJSON *t_detect_anomalies(const cJSON *a, rbllm_cx_t *cx)
     if (late(cx)) { cJSON_Delete(r); return fail(cx, "timeout", "the history read took too long", "Pick fewer channels."); }
     cJSON_AddNumberToObject(r, "checks_with_enough_data", analysed);
     note(cx, "Findings are heuristics over the stored hours and days, not measurements of a fault; say so when you report them.");
-    if (!analysed) { cx->gaps = true; note(cx, "Not enough history yet: the night check needs 14 days of hours, the day check 10 closed days."); }
+    if (!analysed) { cx->gaps = true; note(cx, "Not enough history yet: the night check needs two full nights (01:00-05:00) in each of the last two weeks, the day check 10 closed days in the last 30."); }
     cx->as_of = today0;
     return r;
 }
