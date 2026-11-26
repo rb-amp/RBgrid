@@ -1940,7 +1940,7 @@ static int enh_ota_from_url(const cJSON *req, const uint8_t mac[6], char *out, s
     }
     rbpower_diag_printf("espnow ota %02X:%02X:%02X:%02X:%02X:%02X: downloading the node image", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     snprintf(out, cap, "{\"ok\":true,\"state\":\"downloading\"}");
-    return 202;
+    return 200;   /* started; the outcome is in node_ota */
 }
 
 static void node_ota_on_recv(const uint8_t *mac, const uint8_t *data, int len)

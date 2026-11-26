@@ -2226,7 +2226,7 @@ static esp_err_t espnow_http_post(httpd_req_t *req)
         httpd_resp_send(req, NULL, 0); return ESP_OK;
     }
     if (!rbwebserver_api_check_auth(req)) return ESP_FAIL;   /* 401 already sent */
-    char body[256] = {0};
+    char body[768] = {0};   /* action ota carries a url of up to 255 characters */
     int rl = req->content_len < (int)sizeof(body) - 1 ? req->content_len : (int)sizeof(body) - 1;
     if (rl > 0 && httpd_req_recv(req, body, rl) <= 0) { httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "body"); return ESP_FAIL; }
     cJSON *j = cJSON_Parse(body);
