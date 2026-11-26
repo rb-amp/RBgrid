@@ -185,6 +185,7 @@ void     esp_now_hub_node_counts(int *total, int *online);
 esp_err_t esp_now_hub_node_ota_begin(const uint8_t mac[6], uint32_t size);   /* node OTA: erase the hub's passive slot */
 esp_err_t esp_now_hub_node_ota_write(const void *data, uint32_t len);         /* node OTA: append uploaded image bytes */
 esp_err_t esp_now_hub_node_ota_finish(void);                                  /* node OTA: hash it and start sending */
+void      esp_now_hub_hub_ota_state(bool active);   /* the hub's own update starts/ends: a node transfer using the passive slot stops */
 char    *esp_now_hub_status_json(void);                              /* malloc'd status+health JSON; caller free()s */
 /** @brief (Re)publish the HA "Online" connectivity sensor and current state of every registered node. Call
  *         from the HA discovery task on each MQTT (re)connect; paced at 20 ms per node. */

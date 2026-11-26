@@ -45,6 +45,9 @@
 #include "rbjson.h"              /* rbgrid_ha_discovery_request */
 #include "esp_ota_ops.h"         /* node OTA: the hub keeps the node image in its own passive app slot */
 #include "mbedtls/sha256.h"
+#include "esp_http_client.h"      /* node OTA: the hub fetches the node image from a URL (HA, ESPHome: no upload path) */
+#include "esp_crt_bundle.h"
+#include "esp_heap_caps.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -177,6 +180,13 @@ static bool enh_node_is_disabled(const uint8_t *mac)
     for (int i = 0; i < ESPNOW_REG_MAX_NODES; i++)
         if (s_nodes[i].used && memcmp(s_nodes[i].mac, mac, 6) == 0) { n = &s_nodes[i]; break; }
     return n && n->disabled;
+}
+/* A node this hub knows (registry nodes get a slot when ESP-NOW starts; a new pairing adds one). */
+static bool esp_now_hub_node_known(const uint8_t *mac)
+{
+    for (int i = 0; i < ESPNOW_REG_MAX_NODES; i++)
+        if (s_nodes[i].used && memcmp(s_nodes[i].mac, mac, 6) == 0) return true;
+    return false;
 }
 
 /* forward decls (used in beacon_task, defined later near the other MQTT/HA helpers) */
@@ -1336,6 +1346,8 @@ static bool enh_parse_mac(const char *s, uint8_t mac[6])
                  sscanf(s, "%2hhx%2hhx%2hhx%2hhx%2hhx%2hhx", &mac[0],&mac[1],&mac[2],&mac[3],&mac[4],&mac[5]) == 6);
 }
 
+static int enh_ota_from_url(const cJSON *req, const uint8_t mac[6], char *out, size_t cap);   /* node OTA, below */
+
 /* One implementation of the node actions for HTTP (POST /api/v1/espnow) and MQTT (cmd set espnow). @p req is the
  * request object {action, mac?, seconds?, channels?}. Returns a malloc'd JSON reply; *status = HTTP status. */
 char *esp_now_hub_action(const cJSON *req, int *status)
@@ -1375,6 +1387,8 @@ char *esp_now_hub_action(const cJSON *req, int *status)
     } else if (!strcmp(action, "latch")) {
         if (!esp_now_hub_running()) ENH_ERR(409, "{\"ok\":false,\"error\":\"ESPNOW_OFF\"}");
         else snprintf(out, sizeof(out), "{\"ok\":true,\"latched\":%u}", (unsigned)esp_now_hub_latch_all(0));
+    } else if (!strcmp(action, "ota") && have_mac) {
+        st = enh_ota_from_url(req, mac, out, sizeof(out));
     } else if (!strcmp(action, "remove") && have_mac) {
         snprintf(out, sizeof(out), "{\"ok\":true,\"removed_units\":%u}", (unsigned)esp_now_hub_delnode_cascade(mac));
     } else if ((!strcmp(action, "disable") || !strcmp(action, "enable")) && have_mac) {
@@ -1442,7 +1456,7 @@ char *esp_now_hub_action(const cJSON *req, int *status)
             }
         }
     } else {
-        ENH_ERR(400, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"action = hub_on|hub_off|pair|pair_cancel|latch|remove|disable|enable|add|configure (+ mac)\"}");
+        ENH_ERR(400, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"action = hub_on|hub_off|pair|pair_cancel|latch|remove|disable|enable|add|configure|ota (+ mac)\"}");
     }
 #undef ENH_ERR
     if (status) *status = st;
@@ -1649,14 +1663,17 @@ void esp_now_hub_get_stats(uint8_t *channel, uint32_t *beacons_sent, uint32_t *r
 }
 
 /* ===== Node firmware update over ESP-NOW (Node 2) =====
- * The image is uploaded to the hub (POST /api/v1/espnow/ota?mac=…) and kept in the hub's own PASSIVE app slot
+ * The image reaches the hub by an upload (POST /api/v1/espnow/ota?mac=…) or by a download the hub makes itself
+ * (action "ota" with a url: HA and the ESPHome build have no upload path). It is kept in the hub's own PASSIVE app slot
  * (the one a hub update would write next; the otadata is not touched, so the hub keeps booting its running image).
  * A static task then sends it to the node, stop-and-wait: OFFER → ACCEPT (the node erased its slot) → BLOCK/ACK ...
  * → DONE → RESULT (verified, the node restarts) → RESULT CONFIRMED from the new image once it hears this hub. */
-typedef enum { NOTA_IDLE, NOTA_UPLOADING, NOTA_OFFER, NOTA_SENDING, NOTA_DONE, NOTA_WAIT_CONFIRM, NOTA_OK, NOTA_FAILED } nota_state_t;
+typedef enum { NOTA_IDLE, NOTA_UPLOADING, NOTA_OFFER, NOTA_SENDING, NOTA_DONE, NOTA_WAIT_CONFIRM, NOTA_OK, NOTA_FAILED,
+               NOTA_CONNECTING } nota_state_t;
 static const char *nota_state_str(nota_state_t s)
 {
-    static const char *n[] = { "idle", "uploading", "offer", "sending", "verifying", "restarting", "confirmed", "failed" };
+    static const char *n[] = { "idle", "uploading", "offer", "sending", "verifying", "restarting", "confirmed", "failed",
+                              "downloading" };
     return (unsigned)s < sizeof(n) / sizeof(n[0]) ? n[s] : "?";
 }
 static struct {
@@ -1670,7 +1687,10 @@ static struct {
     volatile uint8_t result; uint16_t fw_ver; char version[16];
     int64_t t_start, t_end; uint32_t resends, restarts;
     char msg[80];
+    bool from_url, have_want; uint8_t want[32];   /* download: the image came from a URL; optional expected sha256 */
 } s_nota;
+static char s_nota_url[256];                       /* download source (kept out of s_nota: the prepare step clears that) */
+static volatile bool s_hub_ota_active;             /* the hub's OWN update writes the same passive slot */
 static TaskHandle_t s_nota_task;
 static StackType_t s_nota_stack[4096];
 static StaticTask_t s_nota_tcb;
@@ -1678,20 +1698,34 @@ static StaticTask_t s_nota_tcb;
 static void nota_fail(const char *m) { strlcpy(s_nota.msg, m, sizeof(s_nota.msg)); s_nota.st = NOTA_FAILED; s_nota.t_end = esp_timer_get_time();
     rbpower_diag_printf("FAIL espnow ota %02X:%02X:%02X:%02X:%02X:%02X: %s", s_nota.mac[0], s_nota.mac[1], s_nota.mac[2], s_nota.mac[3], s_nota.mac[4], s_nota.mac[5], m); }
 
-esp_err_t esp_now_hub_node_ota_begin(const uint8_t mac[6], uint32_t size)
+/* The hub still reads (or is about to write) the image in its passive slot. */
+static bool nota_uses_slot(void)
 {
-    if (s_nota.st == NOTA_UPLOADING || s_nota.st == NOTA_OFFER || s_nota.st == NOTA_SENDING || s_nota.st == NOTA_DONE ||
-        s_nota.st == NOTA_WAIT_CONFIRM) return ESP_ERR_INVALID_STATE;
+    nota_state_t st = s_nota.st;
+    return st == NOTA_CONNECTING || st == NOTA_UPLOADING || st == NOTA_OFFER || st == NOTA_SENDING;
+}
+static bool nota_busy(void) { return nota_uses_slot() || s_nota.st == NOTA_DONE || s_nota.st == NOTA_WAIT_CONFIRM; }
+static bool hub_own_update_running(void) { return s_hub_ota_active || rbwebserver_ota_in_progress(); }
+
+/* Erase the passive slot for @p size bytes and reset the transfer state (state → uploading). */
+static esp_err_t nota_prepare(const uint8_t mac[6], uint32_t size)
+{
     esp_ota_img_states_t rs; const esp_partition_t *run = esp_ota_get_running_partition();
     if (run && esp_ota_get_state_partition(run, &rs) == ESP_OK && rs == ESP_OTA_IMG_PENDING_VERIFY)
         return ESP_ERR_INVALID_STATE;   /* the passive slot is this hub's rollback image until its own update confirms */
+    if (hub_own_update_running()) return ESP_ERR_INVALID_STATE;
     const esp_partition_t *p = esp_ota_get_next_update_partition(NULL);
-    if (!p || size == 0 || size > p->size) return ESP_ERR_INVALID_SIZE;
+    if (!p || p == run || size == 0 || size > p->size) return ESP_ERR_INVALID_SIZE;
     if (esp_partition_erase_range(p, 0, (size + 4095) & ~4095u) != ESP_OK) return ESP_FAIL;
     memset(&s_nota, 0, sizeof(s_nota));
     memcpy(s_nota.mac, mac, 6); s_nota.part = p; s_nota.size = size; s_nota.st = NOTA_UPLOADING;
     mbedtls_sha256_init(&s_nota.ctx); mbedtls_sha256_starts(&s_nota.ctx, 0);
     return ESP_OK;
+}
+esp_err_t esp_now_hub_node_ota_begin(const uint8_t mac[6], uint32_t size)
+{
+    if (nota_busy()) return ESP_ERR_INVALID_STATE;
+    return nota_prepare(mac, size);
 }
 esp_err_t esp_now_hub_node_ota_write(const void *data, uint32_t len)
 {
@@ -1718,7 +1752,7 @@ static void nota_task(void *arg)
         s_nota.t_start = esp_timer_get_time();
         /* 1. offer until the node accepts (it erases its slot first: several seconds) */
         bool ok = false;
-        for (int k = 0; k < 60 && !ok; k++) {
+        for (int k = 0; k < 60 && !ok && s_nota.st == NOTA_OFFER; k++) {
             s_nota.rx_accept = false; nota_send_offer();
             for (int w = 0; w < 10 && !s_nota.rx_accept; w++) vTaskDelay(pdMS_TO_TICKS(100));
             if (s_nota.rx_accept) {
@@ -1726,7 +1760,8 @@ static void nota_task(void *arg)
                 ok = true;
             }
         }
-        if (!ok) { if (s_nota.st != NOTA_FAILED) nota_fail("node did not answer the offer"); continue; }
+        if (s_nota.st != NOTA_OFFER) continue;   /* aborted (the hub's own update started) */
+        if (!ok) { nota_fail("node did not answer the offer"); continue; }
         /* 2. blocks, stop-and-wait */
         s_nota.st = NOTA_SENDING; s_nota.acked = s_nota.rx_next;
         rbn_ota_block_t *b = (rbn_ota_block_t *)fb;
@@ -1761,6 +1796,7 @@ static void nota_task(void *arg)
             for (int w = 0; w < 10 && !s_nota.rx_result; w++) vTaskDelay(pdMS_TO_TICKS(100));
             if (s_nota.rx_result) ok = true;
         }
+        if (s_nota.st != NOTA_DONE) continue;
         if (!ok) { nota_fail("node did not report the verify result"); continue; }
         if (s_nota.result != RBN_OTA_OK) { char m[48]; snprintf(m, sizeof(m), "node refused the image (%u)", s_nota.result); nota_fail(m); continue; }
         /* 4. wait for the new image to confirm itself (it restarts, finds this hub, pairs back) */
@@ -1787,6 +1823,9 @@ esp_err_t esp_now_hub_node_ota_finish(void)
     if (s_nota.st != NOTA_UPLOADING) return ESP_ERR_INVALID_STATE;
     if (s_nota.written != s_nota.size) { nota_fail("upload incomplete"); return ESP_ERR_INVALID_SIZE; }
     mbedtls_sha256_finish(&s_nota.ctx, s_nota.sha); mbedtls_sha256_free(&s_nota.ctx);
+    if (s_nota.have_want && memcmp(s_nota.want, s_nota.sha, 32) != 0) {
+        nota_fail("download: the image does not match the given sha256"); return ESP_ERR_INVALID_CRC;
+    }
     s_nota.id = esp_random() | 1u;
     if (!s_nota_task) s_nota_task = xTaskCreateStatic(nota_task, "enh_nota", sizeof(s_nota_stack), NULL, 4, s_nota_stack, &s_nota_tcb);
     if (!s_running) { nota_fail("ESP-NOW is not running"); return ESP_ERR_INVALID_STATE; }
@@ -1796,6 +1835,111 @@ esp_err_t esp_now_hub_node_ota_finish(void)
     xTaskNotifyGive(s_nota_task);
     return ESP_OK;
 }
+/* Download task (created per download, its stack freed after): fetch the node image from s_nota_url into the passive
+ * slot, then hand over to the send task. TLS needs its stack and internal RAM only for these seconds. */
+static void nota_download_task(void *arg)
+{
+    (void)arg;
+    uint8_t mac[6]; memcpy(mac, s_nota.mac, 6);
+    bool have_want = s_nota.have_want; uint8_t want[32]; memcpy(want, s_nota.want, 32);
+    char m[96];
+    uint8_t *buf = heap_caps_malloc(2048, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    esp_http_client_config_t cfg = {
+        .url = s_nota_url, .timeout_ms = 15000, .crt_bundle_attach = esp_crt_bundle_attach,
+        .buffer_size = 4096, .buffer_size_tx = 2048,   /* release-asset redirects carry long signed URLs */
+        .user_agent = "RBgrid-hub", .max_redirection_count = 5,
+    };
+    esp_http_client_handle_t h = buf ? esp_http_client_init(&cfg) : NULL;
+    if (!h) { nota_fail("download: not enough memory"); goto out; }
+    int status = 0; int64_t len = 0;
+    for (int r = 0; r < 6; r++) {
+        esp_err_t oe = esp_http_client_open(h, 0);
+        if (oe != ESP_OK) { snprintf(m, sizeof(m), "download: cannot connect (%s)", esp_err_to_name(oe)); nota_fail(m); goto out; }
+        len = esp_http_client_fetch_headers(h);
+        status = esp_http_client_get_status_code(h);
+        if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
+            esp_http_client_set_redirection(h); esp_http_client_close(h); continue;
+        }
+        break;
+    }
+    if (s_nota.st != NOTA_CONNECTING) goto out;   /* aborted meanwhile */
+    if (status != 200) { snprintf(m, sizeof(m), "download: the server answered HTTP %d", status); nota_fail(m); goto out; }
+    if (len <= 0) { nota_fail("download: the server did not send the image size"); goto out; }
+    esp_err_t pe = nota_prepare(mac, (uint32_t)len);
+    if (pe != ESP_OK) {
+        nota_fail(pe == ESP_ERR_INVALID_SIZE ? "download: the image is larger than the hub's update slot"
+                : pe == ESP_ERR_INVALID_STATE ? "the hub's own update is running or not confirmed yet; try again in a minute"
+                : "hub: erasing the update slot failed");
+        goto out;
+    }
+    s_nota.from_url = true; s_nota.have_want = have_want; memcpy(s_nota.want, want, 32);
+    while (s_nota.written < s_nota.size) {
+        if (s_nota.st != NOTA_UPLOADING) goto out;   /* aborted */
+        int n = esp_http_client_read(h, (char *)buf, 2048);
+        if (n <= 0) { snprintf(m, sizeof(m), "download: connection dropped at %u of %u B", (unsigned)s_nota.written, (unsigned)s_nota.size); nota_fail(m); goto out; }
+        if (s_nota.written == 0 && buf[0] != 0xE9) { nota_fail("download: not a firmware image"); goto out; }
+        if (s_nota.written + (uint32_t)n > s_nota.size) { nota_fail("download: more data than the announced size"); goto out; }
+        if (esp_now_hub_node_ota_write(buf, (uint32_t)n) != ESP_OK) { if (s_nota.st != NOTA_FAILED) nota_fail("download: write failed"); goto out; }
+    }
+    esp_http_client_close(h); esp_http_client_cleanup(h); h = NULL;
+    esp_now_hub_node_ota_finish();
+out:
+    if (h) { esp_http_client_close(h); esp_http_client_cleanup(h); }
+    free(buf);
+    vTaskDelete(NULL);
+}
+
+/* The hub's own firmware update starts (HTTP upload or ESPHome OTA) or ends: it writes the same passive slot, so a
+ * node transfer still using the slot stops (the node keeps its running image; the update can be started again). */
+void esp_now_hub_hub_ota_state(bool active)
+{
+    s_hub_ota_active = active;
+    if (active && nota_uses_slot()) nota_fail("stopped: the hub's own firmware update started");
+}
+/* rbpower's HTTP OTA calls this (weak there) before it writes the slot. */
+void rbgrid_hub_ota_starting(void) { if (nota_uses_slot()) nota_fail("stopped: the hub's own firmware update started"); }
+
+static int hexval(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
+
+/* action "ota": {mac, url, sha256?} — the hub downloads the image and sends it to that paired node. Progress and
+ * the outcome: node_ota in the ESP-NOW status. */
+static int enh_ota_from_url(const cJSON *req, const uint8_t mac[6], char *out, size_t cap)
+{
+    const cJSON *ju = cJSON_GetObjectItem(req, "url"), *jh = cJSON_GetObjectItem(req, "sha256");
+    const char *url = cJSON_IsString(ju) ? ju->valuestring : "";
+    if (strncmp(url, "http://", 7) != 0 && strncmp(url, "https://", 8) != 0) {
+        snprintf(out, cap, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"url: http:// or https:// address of the node image\"}"); return 400;
+    }
+    if (strlen(url) >= sizeof(s_nota_url)) { snprintf(out, cap, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"url longer than 255 characters\"}"); return 400; }
+    uint8_t want[32]; bool have_want = false;
+    if (jh && !cJSON_IsNull(jh)) {
+        const char *hx = cJSON_IsString(jh) ? jh->valuestring : "";
+        bool okh = strlen(hx) == 64;
+        for (int i = 0; okh && i < 32; i++) { int a = hexval(hx[2 * i]), b = hexval(hx[2 * i + 1]); okh = a >= 0 && b >= 0; want[i] = (uint8_t)(a << 4 | b); }
+        if (!okh) { snprintf(out, cap, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"sha256: 64 hex digits\"}"); return 400; }
+        have_want = true;
+    }
+    if (!esp_now_hub_running()) { snprintf(out, cap, "{\"ok\":false,\"error\":\"ESPNOW_OFF\"}"); return 409; }
+    if (!esp_now_hub_node_known(mac)) { snprintf(out, cap, "{\"ok\":false,\"error\":\"NOT_FOUND\",\"message\":\"no paired node with this mac\"}"); return 404; }
+    if (nota_busy()) { snprintf(out, cap, "{\"ok\":false,\"error\":\"BUSY\",\"message\":\"a node update is running\"}"); return 409; }
+    if (hub_own_update_running()) { snprintf(out, cap, "{\"ok\":false,\"error\":\"BUSY\",\"message\":\"the hub's own update is running\"}"); return 409; }
+    esp_ota_img_states_t rs; const esp_partition_t *run = esp_ota_get_running_partition();
+    if (run && esp_ota_get_state_partition(run, &rs) == ESP_OK && rs == ESP_OTA_IMG_PENDING_VERIFY) {
+        snprintf(out, cap, "{\"ok\":false,\"error\":\"BUSY\",\"message\":\"the hub's own update is not confirmed yet; try again in a minute\"}"); return 409;
+    }
+    memset(&s_nota, 0, sizeof(s_nota));
+    memcpy(s_nota.mac, mac, 6); s_nota.have_want = have_want; memcpy(s_nota.want, want, 32); s_nota.from_url = true;
+    strlcpy(s_nota_url, url, sizeof(s_nota_url));
+    s_nota.st = NOTA_CONNECTING;
+    if (xTaskCreatePinnedToCore(nota_download_task, "enh_notadl", 8192, NULL, 3, NULL, tskNO_AFFINITY) != pdPASS) {
+        nota_fail("download: not enough memory to start");
+        snprintf(out, cap, "{\"ok\":false,\"error\":\"NO_MEMORY\"}"); return 503;
+    }
+    rbpower_diag_printf("espnow ota %02X:%02X:%02X:%02X:%02X:%02X: downloading the node image", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    snprintf(out, cap, "{\"ok\":true,\"state\":\"downloading\"}");
+    return 202;
+}
+
 static void node_ota_on_recv(const uint8_t *mac, const uint8_t *data, int len)
 {
     if (!mac || memcmp(mac, s_nota.mac, 6) != 0) return;
@@ -1822,8 +1966,9 @@ void esp_now_hub_node_ota_status(cJSON *root)
     cJSON *o = cJSON_AddObjectToObject(root, "node_ota");
     char m[18]; snprintf(m, sizeof(m), "%02X:%02X:%02X:%02X:%02X:%02X", s_nota.mac[0], s_nota.mac[1], s_nota.mac[2], s_nota.mac[3], s_nota.mac[4], s_nota.mac[5]);
     cJSON_AddStringToObject(o, "mac", m);
-    cJSON_AddStringToObject(o, "state", nota_state_str(s_nota.st));
+    cJSON_AddStringToObject(o, "state", (s_nota.st == NOTA_UPLOADING && s_nota.from_url) ? "downloading" : nota_state_str(s_nota.st));
     cJSON_AddNumberToObject(o, "size", s_nota.size);
+    if (s_nota.st == NOTA_UPLOADING || s_nota.st == NOTA_CONNECTING) cJSON_AddNumberToObject(o, "received", s_nota.written);
     cJSON_AddNumberToObject(o, "sent", s_nota.st == NOTA_UPLOADING ? 0 : s_nota.acked);
     cJSON_AddNumberToObject(o, "resends", s_nota.resends);
     if (s_nota.restarts) cJSON_AddNumberToObject(o, "restarts", s_nota.restarts);

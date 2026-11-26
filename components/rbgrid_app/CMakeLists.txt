@@ -20,6 +20,7 @@ idf_component_register(SRCS ${main_srcs}
                             rbbench
                             app_update   # node OTA over ESP-NOW: the image waits in the passive app slot
                             mbedtls
+                            esp_http_client   # node OTA: the hub downloads the node image from a URL
                             joltwallet__littlefs
 
 )

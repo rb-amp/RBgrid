@@ -4809,12 +4809,14 @@ static cJSON *t_list_nodes(const cJSON *a, rbllm_cx_t *cx)
 static cJSON *t_node_action(const cJSON *a, rbllm_cx_t *cx)
 {
     const char *act = cJSON_GetStringValue(cJSON_GetObjectItem(a, "action"));
-    static const char *const OK[] = { "hub_on", "hub_off", "pair", "pair_cancel", "remove", "disable", "enable", "configure" };
+    static const char *const OK[] = { "hub_on", "hub_off", "pair", "pair_cancel", "remove", "disable", "enable", "configure", "ota" };
     bool known = false;
     for (size_t i = 0; i < sizeof(OK) / sizeof(OK[0]); i++) if (act && !strcmp(act, OK[i])) known = true;
-    if (!known) return fail(cx, "invalid_args", "action: hub_on, hub_off, pair, pair_cancel, remove, disable, enable or configure", NULL);
-    bool needs_mac = !strcmp(act, "remove") || !strcmp(act, "disable") || !strcmp(act, "enable") || !strcmp(act, "configure");
+    if (!known) return fail(cx, "invalid_args", "action: hub_on, hub_off, pair, pair_cancel, remove, disable, enable, configure or ota", NULL);
+    bool needs_mac = !strcmp(act, "remove") || !strcmp(act, "disable") || !strcmp(act, "enable") || !strcmp(act, "configure") || !strcmp(act, "ota");
     if (needs_mac && !cJSON_GetStringValue(cJSON_GetObjectItem(a, "mac"))) return fail(cx, "invalid_args", "mac: the node's MAC from list_nodes", NULL);
+    if (!strcmp(act, "ota") && !cJSON_GetStringValue(cJSON_GetObjectItem(a, "url")))
+        return fail(cx, "invalid_args", "url: the http(s) address of the node firmware image", NULL);
     cJSON *ack = core_cmd("set", "espnow", a);
     char m[160];
     bool ok = core_ok(ack, m, sizeof(m));
@@ -4826,6 +4828,7 @@ static cJSON *t_node_action(const cJSON *a, rbllm_cx_t *cx)
     cJSON_AddBoolToObject(r, "done", true);
     cJSON_AddStringToObject(r, "action", act);
     if (rep) cJSON_AddItemToObject(r, "reply", rep);
+    if (!strcmp(act, "ota")) note(cx, "The hub downloads the image and sends it to the node (about a minute for 800 KB); list_nodes shows the progress in node_ota.");
     if (!strcmp(act, "pair")) note(cx, "The hub accepts a new node while the window is open: ask the user to power the node now; list_nodes shows it once paired.");
     cx->as_of = now_s();
     return r;
@@ -5208,9 +5211,9 @@ static const rbllm_tool_t TOOLS[] = {
     { "node_action", RBLLM_SCOPE_CONFIG,
       "When to call: to add or manage a remote node. What it does: hub_on / hub_off switch remote nodes on or off; pair opens a pairing "
       "window (seconds) for a new node, pair_cancel closes it; remove, disable, enable act on one node (mac); configure sets a node's "
-      "channels and period_s.",
-      "{\"type\":\"object\",\"properties\":{\"action\":{\"type\":\"string\",\"enum\":[\"hub_on\",\"hub_off\",\"pair\",\"pair_cancel\",\"remove\",\"disable\",\"enable\",\"configure\"]},"
-      "\"mac\":{\"type\":\"string\"},\"seconds\":{\"type\":\"integer\",\"minimum\":10,\"maximum\":600},\"channels\":{\"type\":\"array\"},\"period_s\":{\"type\":\"integer\"}},\"required\":[\"action\"],\"additionalProperties\":false}",
+      "channels and period_s; ota updates one node's firmware: the hub downloads the image from url (optional sha256 checks it) and sends it to the node.",
+      "{\"type\":\"object\",\"properties\":{\"action\":{\"type\":\"string\",\"enum\":[\"hub_on\",\"hub_off\",\"pair\",\"pair_cancel\",\"remove\",\"disable\",\"enable\",\"configure\",\"ota\"]},"
+      "\"mac\":{\"type\":\"string\"},\"url\":{\"type\":\"string\",\"description\":\"ota: http(s) address of the node image\"},\"sha256\":{\"type\":\"string\",\"description\":\"ota: expected image hash, 64 hex digits\"},\"seconds\":{\"type\":\"integer\",\"minimum\":10,\"maximum\":600},\"channels\":{\"type\":\"array\"},\"period_s\":{\"type\":\"integer\"}},\"required\":[\"action\"],\"additionalProperties\":false}",
       "{\"type\":\"object\",\"properties\":{\"done\":{\"type\":\"boolean\"},\"reply\":{\"type\":\"object\"}}}",
       t_node_action },
     { "set_prices", RBLLM_SCOPE_CONFIG,
