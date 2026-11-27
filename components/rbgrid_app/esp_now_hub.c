@@ -49,6 +49,7 @@
 #include "esp_crt_bundle.h"
 #include "esp_heap_caps.h"
 #include <string.h>
+#include <stddef.h>   /* offsetof */
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -639,6 +640,7 @@ static void on_send(const uint8_t *mac, esp_now_send_status_t status)
 /** Receive callback (Wi-Fi task): validate the header and dispatch by message type. Only copies data into
  *  the unit/period/node tables (under s_units_mux) or sends a short reply; heavy work runs in the tasks. */
 static void node_ota_on_recv(const uint8_t *mac, const uint8_t *data, int len);
+static void node_module_on_recv(const uint8_t *mac, const uint8_t *data, int len);
 static void on_recv(const esp_now_recv_info_t *info, const uint8_t *data, int len)
 {
     if (len < (int)sizeof(rbn_hdr_t)) return;
@@ -767,6 +769,8 @@ static void on_recv(const esp_now_recv_info_t *info, const uint8_t *data, int le
         esp_now_send(mac, (uint8_t *)&r, sizeof(r));   /* unicast, encrypted to the registered node */
     } else if (h->msg_type == RBN_MSG_OTA_ACCEPT || h->msg_type == RBN_MSG_OTA_BLOCK_ACK || h->msg_type == RBN_MSG_OTA_RESULT) {
         node_ota_on_recv(mac, data, len);   /* node firmware update replies */
+    } else if (h->msg_type == RBN_MSG_MODULE_RESULT && len >= (int)offsetof(rbn_module_result_t, dev)) {
+        node_module_on_recv(mac, data, len);   /* node bus scan / module address change result */
     } else if (h->msg_type == RBN_MSG_NODE_STATS && len >= (int)sizeof(rbn_node_stats_t)) {
         const rbn_node_stats_t *s = (const rbn_node_stats_t *)data;
         s_stats_recv++;
@@ -1356,6 +1360,7 @@ static bool enh_parse_mac(const char *s, uint8_t mac[6])
 }
 
 static int enh_ota_from_url(const cJSON *req, const uint8_t mac[6], char *out, size_t cap);   /* node OTA, below */
+static int enh_module_cmd(const cJSON *req, const uint8_t mac[6], char *out, size_t cap);     /* node modules, below */
 
 /* One implementation of the node actions for HTTP (POST /api/v1/espnow) and MQTT (cmd set espnow). @p req is the
  * request object {action, mac?, seconds?, channels?}. Returns a malloc'd JSON reply; *status = HTTP status. */
@@ -1396,6 +1401,8 @@ char *esp_now_hub_action(const cJSON *req, int *status)
     } else if (!strcmp(action, "latch")) {
         if (!esp_now_hub_running()) ENH_ERR(409, "{\"ok\":false,\"error\":\"ESPNOW_OFF\"}");
         else snprintf(out, sizeof(out), "{\"ok\":true,\"latched\":%u}", (unsigned)esp_now_hub_latch_all(0));
+    } else if (!strcmp(action, "module") && have_mac) {
+        st = enh_module_cmd(req, mac, out, sizeof(out));
     } else if (!strcmp(action, "ota") && have_mac) {
         st = enh_ota_from_url(req, mac, out, sizeof(out));
     } else if (!strcmp(action, "remove") && have_mac) {
@@ -1465,7 +1472,7 @@ char *esp_now_hub_action(const cJSON *req, int *status)
             }
         }
     } else {
-        ENH_ERR(400, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"action = hub_on|hub_off|pair|pair_cancel|latch|remove|disable|enable|add|configure|ota (+ mac)\"}");
+        ENH_ERR(400, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"action = hub_on|hub_off|pair|pair_cancel|latch|remove|disable|enable|add|configure|ota|module (+ mac)\"}");
     }
 #undef ENH_ERR
     if (status) *status = st;
@@ -1562,6 +1569,7 @@ void esp_now_hub_set_node_disabled(const uint8_t mac[6], bool disabled)
 /* Full ESP-NOW status + per-node health + per-channel presence as a malloc'd JSON string (caller frees).
  * Built from the registry (authoritative node/channel list) × runtime health × live unit-present flags. */
 void esp_now_hub_node_ota_status(cJSON *root);
+static void esp_now_hub_node_module_status(cJSON *root);
 char *esp_now_hub_status_json(void)
 {
     cJSON *root = cJSON_CreateObject();
@@ -1656,6 +1664,7 @@ char *esp_now_hub_status_json(void)
         }
     }
     esp_now_hub_node_ota_status(root);
+    esp_now_hub_node_module_status(root);
     char *out = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
     return out;
@@ -1953,6 +1962,91 @@ static int enh_ota_from_url(const cJSON *req, const uint8_t mac[6], char *out, s
     rbpower_diag_printf("espnow ota %02X:%02X:%02X:%02X:%02X:%02X: downloading the node image", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     snprintf(out, cap, "{\"ok\":true,\"state\":\"downloading\"}");
     return 200;   /* started; the outcome is in node_ota */
+}
+
+
+/* ===== Node modules: bus scan and module address change, done by the node (MODULE_CMD → MODULE_RESULT) =====
+ * The hub has no I2C access to a node's modules. One command at a time; the result shows in node_module. */
+static struct {
+    uint8_t mac[6]; uint32_t id; uint8_t op, from, to;
+    volatile bool done; uint8_t status, restarting, n;
+    rbn_module_dev_t dev[RBN_MOD_DEV_MAX];
+    int64_t t_sent;
+} s_mcmd;
+static int enh_addr_arg(const cJSON *j)
+{
+    if (cJSON_IsNumber(j)) return (int)j->valuedouble;
+    if (cJSON_IsString(j)) return (int)strtol(j->valuestring, NULL, 0);   /* "0x53" or "83" */
+    return -1;
+}
+static int enh_module_cmd(const cJSON *req, const uint8_t mac[6], char *out, size_t cap)
+{
+    const char *op = cJSON_GetStringValue(cJSON_GetObjectItem(req, "op"));
+    int from = enh_addr_arg(cJSON_GetObjectItem(req, "from")), to = enh_addr_arg(cJSON_GetObjectItem(req, "to"));
+    uint8_t o = op && !strcmp(op, "scan") ? RBN_MOD_OP_SCAN : op && !strcmp(op, "address") ? RBN_MOD_OP_ADDRESS : 0;
+    if (!o) { snprintf(out, cap, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"op: scan or address\"}"); return 400; }
+    if (o == RBN_MOD_OP_ADDRESS && (from < 0x08 || from > 0x77 || to < 0x08 || to > 0x77 || from == to)) {
+        snprintf(out, cap, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"from, to: module addresses 0x08-0x77 (to differs from from)\"}"); return 400;
+    }
+    if (!esp_now_hub_running()) { snprintf(out, cap, "{\"ok\":false,\"error\":\"ESPNOW_OFF\"}"); return 409; }
+    if (!esp_now_hub_node_known(mac)) { snprintf(out, cap, "{\"ok\":false,\"error\":\"NOT_FOUND\",\"message\":\"no paired node with this mac\"}"); return 404; }
+    if (s_mcmd.t_sent && !s_mcmd.done && esp_timer_get_time() - s_mcmd.t_sent < 15000000) {
+        snprintf(out, cap, "{\"ok\":false,\"error\":\"BUSY\",\"message\":\"a node module command is running\"}"); return 409;
+    }
+    memset(&s_mcmd, 0, sizeof(s_mcmd));
+    memcpy(s_mcmd.mac, mac, 6); s_mcmd.id = esp_random() | 1u; s_mcmd.op = o;
+    s_mcmd.from = (uint8_t)(from > 0 ? from : 0); s_mcmd.to = (uint8_t)(to > 0 ? to : 0);
+    rbn_module_cmd_t c; memset(&c, 0, sizeof(c));
+    rbn_hdr_init(&c.h, RBN_MSG_MODULE_CMD, s_beacon_seq++, 0);
+    c.cmd_id = s_mcmd.id; c.op = o; c.from_addr = s_mcmd.from; c.to_addr = s_mcmd.to;
+    s_mcmd.t_sent = esp_timer_get_time();
+    esp_err_t e = esp_now_send(mac, (const uint8_t *)&c, sizeof(c));
+    if (e != ESP_OK) { s_mcmd.t_sent = 0; snprintf(out, cap, "{\"ok\":false,\"error\":\"SEND_FAILED\",\"message\":\"%s\"}", esp_err_to_name(e)); return 503; }
+    if (o == RBN_MOD_OP_ADDRESS)
+        rbpower_diag_printf("espnow node %02X:..:%02X: module address 0x%02X -> 0x%02X requested", mac[0], mac[5], s_mcmd.from, s_mcmd.to);
+    snprintf(out, cap, "{\"ok\":true,\"state\":\"sent\"}");
+    return 200;   /* the outcome is in node_module */
+}
+static void node_module_on_recv(const uint8_t *mac, const uint8_t *data, int len)
+{
+    const rbn_module_result_t *r = (const rbn_module_result_t *)data;
+    if (!mac || memcmp(mac, s_mcmd.mac, 6) != 0 || r->cmd_id != s_mcmd.id || s_mcmd.done) return;
+    uint8_t n = r->n > RBN_MOD_DEV_MAX ? RBN_MOD_DEV_MAX : r->n;
+    if (len < (int)(offsetof(rbn_module_result_t, dev) + n * sizeof(rbn_module_dev_t))) return;
+    s_mcmd.status = r->status; s_mcmd.restarting = r->restarting; s_mcmd.n = n;
+    memcpy(s_mcmd.dev, r->dev, n * sizeof(rbn_module_dev_t));
+    s_mcmd.done = true;
+    if (r->op == RBN_MOD_OP_ADDRESS)
+        rbpower_diag_printf("%sespnow node %02X:..:%02X: module address 0x%02X -> 0x%02X %s%s", r->status == RBN_MOD_OK ? "" : "FAIL ",
+                            mac[0], mac[5], s_mcmd.from, s_mcmd.to, r->status == RBN_MOD_OK ? "done" : "failed",
+                            r->restarting ? " (node restarts to take its modules)" : "");
+}
+static void esp_now_hub_node_module_status(cJSON *root)
+{
+    if (!s_mcmd.t_sent) return;
+    static const char *const ST[] = { "ok", "no module answers at the old address", "the new address is already taken",
+                                      "the module refused the change", "the module did not answer at the new address with the same UID",
+                                      "bad arguments", "busy" };
+    cJSON *o = cJSON_AddObjectToObject(root, "node_module");
+    char m[18]; snprintf(m, sizeof(m), "%02X:%02X:%02X:%02X:%02X:%02X", s_mcmd.mac[0], s_mcmd.mac[1], s_mcmd.mac[2], s_mcmd.mac[3], s_mcmd.mac[4], s_mcmd.mac[5]);
+    cJSON_AddStringToObject(o, "mac", m);
+    cJSON_AddStringToObject(o, "op", s_mcmd.op == RBN_MOD_OP_SCAN ? "scan" : "address");
+    if (s_mcmd.op == RBN_MOD_OP_ADDRESS) { cJSON_AddNumberToObject(o, "from", s_mcmd.from); cJSON_AddNumberToObject(o, "to", s_mcmd.to); }
+    bool late = !s_mcmd.done && esp_timer_get_time() - s_mcmd.t_sent > 15000000;
+    cJSON_AddStringToObject(o, "state", s_mcmd.done ? "done" : late ? "no answer" : "waiting");
+    if (s_mcmd.done) {
+        cJSON_AddBoolToObject(o, "ok", s_mcmd.status == RBN_MOD_OK);
+        cJSON_AddStringToObject(o, "message", s_mcmd.status < sizeof(ST) / sizeof(ST[0]) ? ST[s_mcmd.status] : "error");
+        if (s_mcmd.restarting) cJSON_AddBoolToObject(o, "node_restarting", true);
+        cJSON *a = cJSON_AddArrayToObject(o, "devices");
+        for (int i = 0; i < s_mcmd.n; i++) {
+            cJSON *d = cJSON_CreateObject(); char hx[6]; snprintf(hx, sizeof(hx), "0x%02X", s_mcmd.dev[i].addr);
+            cJSON_AddNumberToObject(d, "addr", s_mcmd.dev[i].addr); cJSON_AddStringToObject(d, "addr_hex", hx);
+            cJSON_AddStringToObject(d, "kind", s_mcmd.dev[i].kind == RBN_MOD_KIND_STD ? "rbamp_std" : s_mcmd.dev[i].kind == RBN_MOD_KIND_BASIC ? "rbamp_basic" : "other");
+            if (s_mcmd.dev[i].n_i) cJSON_AddNumberToObject(d, "inputs", s_mcmd.dev[i].n_i);
+            cJSON_AddItemToArray(a, d);
+        }
+    }
 }
 
 static void node_ota_on_recv(const uint8_t *mac, const uint8_t *data, int len)

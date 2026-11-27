@@ -50,6 +50,8 @@ enum {
     RBN_MSG_OTA_BLOCK_ACK = 0x53,  ///< node->hub: next expected offset (rbn_ota_ack_t)
     RBN_MSG_OTA_DONE      = 0x54,  ///< hub->node: all blocks sent; verify and switch (rbn_ota_done_t)
     RBN_MSG_OTA_RESULT    = 0x55,  ///< node->hub: verify result / new image confirmed after the restart (rbn_ota_result_t)
+    RBN_MSG_MODULE_CMD    = 0x60,  ///< hub->node: scan the node's I2C bus / change a module's address (rbn_module_cmd_t)
+    RBN_MSG_MODULE_RESULT = 0x61,  ///< node->hub: result of a MODULE_CMD (rbn_module_result_t)
 };
 
 /** @brief Common 12-byte header (every frame begins with this). */
@@ -388,6 +390,40 @@ typedef struct __attribute__((packed)) {
     uint16_t  fw_ver;       ///< firmware version of the image now running (after the restart) or about to run
     char      version[16];  ///< image descriptor version string of the running image
 } rbn_ota_result_t;
+
+/* ===== Node modules (Node 2): bus scan and module address change, done by the node itself ===== */
+enum { RBN_MOD_OP_SCAN = 1, RBN_MOD_OP_ADDRESS = 2 };
+/** @brief MODULE_RESULT status. */
+enum { RBN_MOD_OK = 0, RBN_MOD_NOT_FOUND = 1, RBN_MOD_TAKEN = 2, RBN_MOD_FAILED = 3, RBN_MOD_NOT_CONFIRMED = 4,
+       RBN_MOD_BAD_ARG = 5, RBN_MOD_BUSY = 6 };
+/** @brief Device kind in a scan. */
+enum { RBN_MOD_KIND_OTHER = 0, RBN_MOD_KIND_BASIC = 1, RBN_MOD_KIND_STD = 2 };
+/** @brief MODULE_CMD (hub->node, encrypted unicast). */
+typedef struct __attribute__((packed)) {
+    rbn_hdr_t h;            ///< common header
+    uint32_t  cmd_id;       ///< echoed in the result
+    uint8_t   op;           ///< RBN_MOD_OP_*
+    uint8_t   from_addr;    ///< ADDRESS: the module's current address
+    uint8_t   to_addr;      ///< ADDRESS: the new address (0x08-0x77)
+} rbn_module_cmd_t;
+/** @brief One device found by a scan. */
+typedef struct __attribute__((packed)) {
+    uint8_t addr;           ///< 7-bit address
+    uint8_t kind;           ///< RBN_MOD_KIND_*
+    uint8_t n_i;            ///< current inputs (rbAmp), 0 otherwise
+} rbn_module_dev_t;
+#define RBN_MOD_DEV_MAX 16
+/** @brief MODULE_RESULT (node->hub, encrypted unicast). After an address change inside 0x50-0x57 the node restarts
+ * to take the module set again. */
+typedef struct __attribute__((packed)) {
+    rbn_hdr_t h;            ///< common header
+    uint32_t  cmd_id;       ///< the MODULE_CMD this answers
+    uint8_t   op;           ///< RBN_MOD_OP_*
+    uint8_t   status;       ///< RBN_MOD_*
+    uint8_t   restarting;   ///< 1 = the node restarts now to take the new module set
+    uint8_t   n;            ///< devices in dev[]
+    rbn_module_dev_t dev[RBN_MOD_DEV_MAX];   ///< SCAN: what answers on the bus; ADDRESS: the module at its new address
+} rbn_module_result_t;
 
 /**
  * @brief Fill a frame header with the magic, protocol version and the given fields.
