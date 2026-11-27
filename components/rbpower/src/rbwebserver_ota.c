@@ -66,10 +66,12 @@ static esp_err_t ota_upload(httpd_req_t *req);
  * OTA flash writes under a shared lock (the ESP-NOW period inject: home lock → hour image NVS commit) hold off. */
 static volatile bool s_ota_busy = false;
 bool rbwebserver_ota_in_progress(void) { return s_ota_busy; }
+/* rbgrid_app: a node firmware transfer that still uses the passive slot stops before this upload writes it. */
+void rbgrid_hub_ota_starting(void) __attribute__((weak));
 
 esp_err_t rbwebserver_api_ota_handler(httpd_req_t *req)
 {
-    if (req->method == HTTP_POST) { s_ota_busy = true; rbled_process(RBLED_PROC_OTA, true); }
+    if (req->method == HTTP_POST) { s_ota_busy = true; rbled_process(RBLED_PROC_OTA, true); if (rbgrid_hub_ota_starting) rbgrid_hub_ota_starting(); }
     esp_err_t r = ota_upload(req);
     s_ota_busy = false;
     rbled_process(RBLED_PROC_OTA, false);   /* a successful upload restarts inside ota_upload; this runs on every failure path */

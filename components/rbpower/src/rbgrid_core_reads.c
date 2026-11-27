@@ -447,7 +447,11 @@ char *rbgrid_build_schema_json(void)
     cJSON_AddBoolToObject(cap, "adcUnboundDiscovery", false);   // known gap: /api/v1/sensors lists i2c-unbound only
     cJSON_AddBoolToObject(cap, "historyTimeRange", true);
     cJSON_AddBoolToObject(cap, "auth", true);
+    #if CONFIG_ESP_HTTPS_SERVER_ENABLE
     cJSON_AddBoolToObject(cap, "https", true);
+#else
+    cJSON_AddBoolToObject(cap, "https", false);   /* the hub serves plain HTTP; the flag said true since v1.1.0 */
+#endif
     cJSON_AddBoolToObject(cap, "provisioning", true);
     cJSON_AddBoolToObject(cap, "configBackup", true);
     cJSON_AddBoolToObject(cap, "inputAggregate", true);   /* history/economics ?unit=input: the grid input summed over its points (1.1.6) */
@@ -565,6 +569,7 @@ char *rbgrid_build_schema_json(void)
         { "/api/v1/summary",            "GET",      "composite", false, false, "unit,period,from,to" },
         { "/api/v1/export.csv",         "GET",      "1-csv",     false, false, "unit,period,type,from,to" },
         { "/api/v1/espnow",             "GET,POST", "composite", true,  false, "action(pair|add|remove|disable|enable|latch),mac,seconds,channels" },
+        { "/api/v1/espnow/ota",         "POST",     "composite", true,  false, "mac (query); body = node firmware image; progress in GET /api/v1/espnow node_ota" },
         { "/api/v1/units",              "POST",     "n/a",       true,  false, "sensor,name,role,stat_class,point,reuse" },
         { "/api/v1/units/{hex}",        "POST,DELETE","n/a",     true,  false, "name,short_name,phase,rated_power_w,max_current_a,role,group_id,role_trunk,invert_sign,charge_threshold_w,idle_timeout_min,ct_code (POST=params patch; invert_sign + ct_code apply live; ct_code = enums.ct_model, rbAmp current channels; EV overrides 0 = system.ev)" },
         { "/api/v1/units/{hex}/rebind", "POST",     "n/a",       true,  false, "module,ch" },

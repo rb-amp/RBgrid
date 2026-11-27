@@ -296,6 +296,7 @@ rbpower_err_t rbpower_init_extended(const rbpower_extended_config_t *extended_co
     if (err != RBPOWER_OK)
     {
         ESP_LOGE("RBPOWER-INIT", "Failed to initialize rbpower base: %d", err);
+        rbpower_diag_printf("FAIL core init: base init %d — points cannot be created until a restart", (int)err);
         return err;
     }
 
@@ -382,12 +383,15 @@ rbpower_err_t rbpower_init_extended(const rbpower_extended_config_t *extended_co
         }
 
     // 3. Then initialize home network if enabled
+    if (!extended_config->enable_home_network)
+        rbpower_diag_printf("FAIL core init: home network disabled in the config — points cannot be created");
     if (extended_config->enable_home_network)
     {
         err = rbpower_home_init(extended_config);
         if (err != RBPOWER_OK)
         {
             ESP_LOGE("RBPOWER-INIT", "Failed to initialize home network: %d", err);
+            rbpower_diag_printf("FAIL core init: home network %d — points cannot be created until a restart", (int)err);
             // Don't stop rbpower on rbhome error
             return err;
         }

@@ -212,8 +212,12 @@ static void app_mdns_rename(void)
 {
     char nm[48];
     rbgrid_core_hub_name(nm, sizeof(nm));
+#if CONFIG_RBGRID_IF_MDNS
     esp_err_t e = mdns_service_txt_item_set("_rbgrid", "_tcp", "name", nm);
     ESP_LOGI(TAG, "mDNS name -> '%s': %s", nm, esp_err_to_name(e));
+#else
+    ESP_LOGI(TAG, "hub name -> '%s' (no mDNS announce in this build)", nm);
+#endif
 }
 /** Status-LED probe: what lives above rbpower (modules, ESP-NOW pairing window). */
 static void app_led_probe(rbled_app_state_t *o)
@@ -2222,7 +2226,7 @@ static esp_err_t espnow_http_post(httpd_req_t *req)
         httpd_resp_send(req, NULL, 0); return ESP_OK;
     }
     if (!rbwebserver_api_check_auth(req)) return ESP_FAIL;   /* 401 already sent */
-    char body[256] = {0};
+    char body[768] = {0};   /* action ota carries a url of up to 255 characters */
     int rl = req->content_len < (int)sizeof(body) - 1 ? req->content_len : (int)sizeof(body) - 1;
     if (rl > 0 && httpd_req_recv(req, body, rl) <= 0) { httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "body"); return ESP_FAIL; }
     cJSON *j = cJSON_Parse(body);
@@ -2238,6 +2242,42 @@ static esp_err_t espnow_http_post(httpd_req_t *req)
     }
     httpd_resp_send(req, out ? out : "{\"ok\":false}", HTTPD_RESP_USE_STRLEN);
     free(out);
+    return ESP_OK;
+}
+
+/** POST /api/v1/espnow/ota?mac=AA:BB:CC:DD:EE:FF  body = node firmware image (raw .bin), admin token.
+ *  The hub stores the image in its passive app slot and sends it to that paired node over ESP-NOW; progress in
+ *  GET /api/v1/espnow → node_ota. */
+static esp_err_t espnow_ota_http_post(httpd_req_t *req)
+{
+    add_cors_headers(req);
+    if (!rbwebserver_api_check_auth(req)) return ESP_FAIL;
+    char q[64] = {0}, ms[24] = {0}; uint8_t mac[6]; unsigned v[6];
+    if (httpd_req_get_url_query_str(req, q, sizeof(q)) != ESP_OK || httpd_query_key_value(q, "mac", ms, sizeof(ms)) != ESP_OK ||
+        sscanf(ms, "%2x:%2x:%2x:%2x:%2x:%2x", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]) != 6) {
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "mac=AA:BB:CC:DD:EE:FF"); return ESP_FAIL;
+    }
+    for (int i = 0; i < 6; i++) mac[i] = (uint8_t)v[i];
+    if (req->content_len <= 0) { httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "image"); return ESP_FAIL; }
+    esp_err_t e = esp_now_hub_node_ota_begin(mac, (uint32_t)req->content_len);
+    if (e != ESP_OK) {
+        httpd_resp_set_status(req, "409 Conflict"); httpd_resp_set_type(req, "application/json");
+        httpd_resp_sendstr(req, e == ESP_ERR_INVALID_STATE ? "{\"ok\":false,\"error\":\"BUSY\",\"message\":\"a node update runs, or this hub's own update is not confirmed yet\"}"
+                                                         : "{\"ok\":false,\"error\":\"BAD_IMAGE\",\"message\":\"image size\"}");
+        return ESP_OK;
+    }
+    static char buf[2048];
+    int left = req->content_len;
+    while (left > 0) {
+        int r = httpd_req_recv(req, buf, left < (int)sizeof(buf) ? left : (int)sizeof(buf));
+        if (r == HTTPD_SOCK_ERR_TIMEOUT) continue;
+        if (r <= 0 || esp_now_hub_node_ota_write(buf, (uint32_t)r) != ESP_OK) { httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "upload"); return ESP_FAIL; }
+        left -= r;
+    }
+    e = esp_now_hub_node_ota_finish();
+    httpd_resp_set_type(req, "application/json");
+    if (e != ESP_OK) { httpd_resp_set_status(req, "409 Conflict"); httpd_resp_sendstr(req, "{\"ok\":false,\"error\":\"NOT_STARTED\",\"message\":\"see GET /api/v1/espnow node_ota\"}"); return ESP_OK; }
+    httpd_resp_sendstr(req, "{\"ok\":true,\"state\":\"sending\"}");
     return ESP_OK;
 }
 
@@ -2291,6 +2331,8 @@ static void register_espnow_http(void)
      * the CORS OPTIONS wildcard turns them into mystery 405s. */
     esp_err_t eg = httpd_register_uri_handler(srv, &g);
     esp_err_t ep = httpd_register_uri_handler(srv, &p);
+    httpd_uri_t po = { .uri = "/api/v1/espnow/ota", .method = HTTP_POST, .handler = espnow_ota_http_post, .user_ctx = NULL };
+    if (httpd_register_uri_handler(srv, &po) != ESP_OK) ESP_LOGE(TAG, "espnow ota URI registration FAILED");
     /* CORS preflight: the server's wildcard OPTIONS handler (an exact OPTIONS here was refused as HANDLER_EXISTS) */
     httpd_uri_t prov = { .uri = "/api/system/provisioning", .method = HTTP_GET, .handler = provisioning_http_get, .user_ctx = NULL };
     esp_err_t ev = httpd_register_uri_handler(srv, &prov);
@@ -3362,6 +3404,7 @@ static rbpower_extended_config_t* app_core_init(void)
     rbpower_err_t power_err = rbpower_init_extended(extended_config);
     if (power_err != RBPOWER_OK) {
         ESP_LOGE("MAIN", "Failed to initialize extended rbpower: %d", power_err);
+        rbpower_diag_printf("FAIL core init: extended init %d", (int)power_err);
         ESP_LOGW("MAIN", "Continuing with limited functionality");
     }
 
