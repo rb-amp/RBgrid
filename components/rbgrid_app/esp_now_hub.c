@@ -2107,6 +2107,7 @@ static int enh_ota_from_url(const cJSON *req, const uint8_t mac[6], char *out, s
  * knows are never touched: a point the user deleted is not created again. The work runs in a short task (flash). */
 typedef struct { uint8_t mac[6]; uint8_t n; espnow_reg_chan_t ch[ESPNOW_REG_MAX_CH]; } enh_chan_job_t;
 static volatile bool s_chan_job_busy;
+static bool s_chl_dropped;   /* the CHAN_LIST task dropped entries: save the registry even with nothing added */
 static void enh_chan_list_task(void *arg)
 {
     enh_chan_job_t *j = (enh_chan_job_t *)arg;
@@ -2116,21 +2117,49 @@ static void enh_chan_list_task(void *arg)
         for (int i = 0; i < reg->node_count; i++) {
             espnow_reg_node_t *rn = &reg->nodes[i];
             if (memcmp(rn->mac, j->mac, 6) != 0) continue;
+            uint8_t want = 0;   /* inputs the node reports that the entry lacks */
             for (int k = 0; k < j->n; k++) {
                 bool have = false;
                 for (int c = 0; c < rn->ch_count && !have; c++) have = rn->channels[c].ch == j->ch[k].ch;
-                if (!have && rn->ch_count < ESPNOW_REG_MAX_CH) { rn->channels[rn->ch_count++] = j->ch[k]; add[na++] = j->ch[k]; }
+                if (!have) want++;
             }
+            if (want > ESPNOW_REG_MAX_CH - rn->ch_count) {
+                /* no room: free the entries of inputs the node no longer reports and whose point is gone (deleted by the
+                 * user: a module removed or replaced) — never an input with a point, never one the node still has */
+                uint8_t w = 0, freed = 0;
+                for (int c = 0; c < rn->ch_count; c++) {
+                    bool reported = false;
+                    for (int k = 0; k < j->n && !reported; k++) reported = j->ch[k].ch == rn->channels[c].ch;
+                    bool has_point = rbpower_home_get_unit_definition(rbgrid_create_espnow_unit_id(j->mac, rn->channels[c].ch)) != NULL;
+                    if (reported || has_point) rn->channels[w++] = rn->channels[c]; else freed++;
+                }
+                rn->ch_count = w;
+                if (freed) s_chl_dropped = true;
+                if (freed) rbpower_diag_printf("espnow: node %02X:%02X:%02X:%02X:%02X:%02X — %u input(s) of removed modules dropped (their points were deleted)",
+                                               j->mac[0], j->mac[1], j->mac[2], j->mac[3], j->mac[4], j->mac[5], freed);
+            }
+            uint8_t no_room = 0;
+            for (int k = 0; k < j->n; k++) {
+                bool have = false;
+                for (int c = 0; c < rn->ch_count && !have; c++) have = rn->channels[c].ch == j->ch[k].ch;
+                if (have) continue;
+                if (rn->ch_count < ESPNOW_REG_MAX_CH) { rn->channels[rn->ch_count++] = j->ch[k]; add[na++] = j->ch[k]; }
+                else no_room++;
+            }
+            if (no_room)
+                rbpower_diag_printf("FAIL espnow: node %02X:%02X:%02X:%02X:%02X:%02X has %u input(s) with no room (%u per node): delete the points of modules removed from the node",
+                                    j->mac[0], j->mac[1], j->mac[2], j->mac[3], j->mac[4], j->mac[5], no_room, (unsigned)ESPNOW_REG_MAX_CH);
             break;
         }
-        if (na) {
+        if (na || s_chl_dropped) {
+            s_chl_dropped = false;
             enh_off_mark_dirty();
             esp_err_t e = esp_now_registry_save(reg);
             char ids[64] = ""; size_t o = 0;
             for (int k = 0; k < na && o < sizeof(ids) - 5; k++) o += snprintf(ids + o, sizeof(ids) - o, "%s%u", k ? "," : "", add[k].ch);
-            rbpower_diag_printf("espnow: node %02X:%02X:%02X:%02X:%02X:%02X reports %u new input(s) (ch %s): added%s",
-                                j->mac[0], j->mac[1], j->mac[2], j->mac[3], j->mac[4], j->mac[5], na, ids, e == ESP_OK ? "" : " — registry save FAILED");
-            if (e == ESP_OK) enh_register_live(j->mac, add, na);
+            if (na) rbpower_diag_printf("espnow: node %02X:%02X:%02X:%02X:%02X:%02X reports %u new input(s) (ch %s): added%s",
+                                        j->mac[0], j->mac[1], j->mac[2], j->mac[3], j->mac[4], j->mac[5], na, ids, e == ESP_OK ? "" : " — registry save FAILED");
+            if (e == ESP_OK && na) enh_register_live(j->mac, add, na);
         }
     }
     free(reg); free(j);
