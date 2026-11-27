@@ -1,5 +1,63 @@
 # Changelog
 
+## v1.3.1 — unreleased
+
+### Remote nodes: Node 2
+Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.5 keeps working as before.
+- **Node firmware updates from the hub, over ESP-NOW.** No cable to the node:
+  - from a file, on the node's card in the web app;
+  - from a link to an image;
+  - to the latest release: the hub reads the node firmware list of the latest RBgrid release and picks the image for
+    the node's chip.
+  The hub checks the image's SHA-256 when one is given. About a minute for an 800 KB image. One node at a time.
+- **Safe to interrupt.** A transfer that stops halfway (hub or node restart, radio gap) leaves the node on its
+  running image. A new image that does not start rolls back by itself, and the hub reports it. Updating the hub
+  itself stops a node transfer that has not finished sending.
+- **The node list shows each node's firmware version and chip** (Node 2).
+- **More modules and inputs per node:** up to eight modules (addresses 0x50–0x57) and 16 inputs per node, with every
+  channel of a multi-channel module (UI7: all seven). Pairings and node settings from 1.3.0 are kept.
+- **Modules on a node, set up from the hub:** scan the node's I²C bus, and change a module's address. A node keeps
+  each module by its rbAmp UID, so a module at a new address keeps its points and their history.
+- **A module added to a paired node** brings its points by itself within about a minute of the node's start, with
+  no pairing again.
+- **Input on/off** in the node settings is kept for an input whose module is not on the bus at the moment; the input
+  stays off when the module returns.
+- **A node board can become a hub** (and a hub board a node) by a firmware update, without a cable: the node takes a
+  hub image over ESP-NOW, and a hub takes the node image through its firmware update page.
+
+### Node firmware 2.0 (ships with this release)
+- Runs on ESP32-S3 boards with the hub's partition table: the RBgrid hub board, or an ESP32-S3 DevKitC-1 (N16R8).
+- The first install is over USB with all files; later updates come from the hub.
+- Source: the `node2/` folder of this repository (`node/` keeps Node 1.5).
+
+### Web app 1.3.2
+- On a Node 2 card: *Update firmware* (latest release, link or file, with progress) and *Modules* (scan, change
+  address).
+
+### API
+- `POST /api/v1/espnow` actions:
+  - `ota` (`mac`, `url`, optional `sha256`; `latest: true` for the release image of the node's chip; `role: "hub"` for
+    a hub image);
+  - `ota_check` (reads the release's node firmware list);
+  - `module` (`op: "scan"`, or `op: "address"` with `from` and `to`).
+- `POST /api/v1/espnow/ota?mac=`: upload a node image.
+- `GET /api/v1/espnow`: `node_ota` (transfer progress and result), `node_latest` (the release's node images),
+  `node_module` (scan or address result); per node `version` and `chip`.
+- The AI assistant's node tool gains `module` (scan, change address). Node firmware updates stay on the hub's own
+  page, like the hub's: `hub_page_only` lists `node_firmware_update`.
+
+### Fixed
+- **`get_schema` capabilities:** `https` is false; the hub serves plain HTTP.
+- **AI assistant:**
+  - `detect_anomalies` names the points without enough history (`channels_without_enough_history`);
+  - `delete_point` says the point's history is erased with it;
+  - `list_nodes` describes its answer in the manifest.
+
+### Upgrade notes
+- **The hub firmware files:** `main_release.bin` for ESP32 (WROVER), `main_release_s3.bin` for ESP32-S3.
+- **What stays across the update:** configuration, tokens, history, node pairings.
+- **Nodes:** Node 1.5 needs no change. Node 2.0 is installed over USB once; after that it updates from the hub.
+
 ## v1.3.0 — 2026-11-26
 
 ### AI assistants
