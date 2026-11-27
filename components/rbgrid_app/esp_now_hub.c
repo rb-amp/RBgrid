@@ -2229,6 +2229,7 @@ static void esp_now_hub_node_module_status(cJSON *root)
             cJSON_AddNumberToObject(d, "addr", s_mcmd.dev[i].addr); cJSON_AddStringToObject(d, "addr_hex", hx);
             cJSON_AddStringToObject(d, "kind", s_mcmd.dev[i].kind == RBN_MOD_KIND_STD ? "rbamp_std" : s_mcmd.dev[i].kind == RBN_MOD_KIND_BASIC ? "rbamp_basic" : "other");
             if (s_mcmd.dev[i].n_i) cJSON_AddNumberToObject(d, "inputs", s_mcmd.dev[i].n_i);
+            if (s_mcmd.dev[i].kind == RBN_MOD_KIND_BASIC) { cJSON_AddNumberToObject(d, "ct0", s_mcmd.dev[i].ct0); cJSON_AddNumberToObject(d, "sensor_class", s_mcmd.dev[i].cls); }
             cJSON_AddItemToArray(a, d);
         }
     }
