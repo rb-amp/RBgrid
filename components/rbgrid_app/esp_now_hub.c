@@ -1715,6 +1715,7 @@ static struct {
     int64_t t_start, t_end; uint32_t resends, restarts;
     char msg[80];
     bool from_url, have_want; uint8_t want[32];   /* download: the image came from a URL; optional expected sha256 */
+    uint8_t target;                               /* RBN_OTA_TARGET_NODE, or _HUB: role switch, the board restarts as a hub */
 } s_nota;
 static char s_nota_url[256];                       /* download source (kept out of s_nota: the prepare step clears that) */
 static volatile bool s_hub_ota_active;             /* the hub's OWN update writes the same passive slot */
@@ -1766,7 +1767,7 @@ esp_err_t esp_now_hub_node_ota_write(const void *data, uint32_t len)
 static void nota_send_offer(void)
 {
     rbn_ota_offer_t o; rbn_hdr_init(&o.h, RBN_MSG_OTA_OFFER, s_beacon_seq++, 0);
-    o.ota_id = s_nota.id; o.size = s_nota.size; memcpy(o.sha256, s_nota.sha, 32); o.block = RBN_OTA_BLOCK_MAX; o.target = RBN_OTA_TARGET_NODE;
+    o.ota_id = s_nota.id; o.size = s_nota.size; memcpy(o.sha256, s_nota.sha, 32); o.block = RBN_OTA_BLOCK_MAX; o.target = s_nota.target ? s_nota.target : RBN_OTA_TARGET_NODE;
     esp_now_send(s_nota.mac, (const uint8_t *)&o, sizeof(o));
 }
 static void nota_task(void *arg)
@@ -1826,6 +1827,13 @@ static void nota_task(void *arg)
         if (s_nota.st != NOTA_DONE) continue;
         if (!ok) { nota_fail("node did not report the verify result"); continue; }
         if (s_nota.result != RBN_OTA_OK) { char m[48]; snprintf(m, sizeof(m), "node refused the image (%u)", s_nota.result); nota_fail(m); continue; }
+        if (s_nota.target == RBN_OTA_TARGET_HUB) {   /* role switch: no node will confirm; the hub image confirms itself on its network */
+            s_nota.st = NOTA_OK; s_nota.t_end = esp_timer_get_time();
+            strlcpy(s_nota.msg, "the board restarts as a hub (it confirms its own image on its network)", sizeof(s_nota.msg));
+            rbpower_diag_printf("espnow ota %02X:%02X:%02X:%02X:%02X:%02X: hub image verified, the board restarts as a hub",
+                                s_nota.mac[0], s_nota.mac[1], s_nota.mac[2], s_nota.mac[3], s_nota.mac[4], s_nota.mac[5]);
+            continue;
+        }
         /* 4. wait for the new image to confirm itself (it restarts, finds this hub, pairs back) */
         s_nota.st = NOTA_WAIT_CONFIRM; s_nota.rx_result = false;
         for (int w = 0; w < 300 && s_nota.st == NOTA_WAIT_CONFIRM; w++) {
@@ -1868,7 +1876,7 @@ static void nota_download_task(void *arg)
 {
     (void)arg;
     uint8_t mac[6]; memcpy(mac, s_nota.mac, 6);
-    bool have_want = s_nota.have_want; uint8_t want[32]; memcpy(want, s_nota.want, 32);
+    bool have_want = s_nota.have_want; uint8_t want[32]; memcpy(want, s_nota.want, 32); uint8_t target = s_nota.target;
     char m[96];
     uint8_t *buf = heap_caps_malloc(2048, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     esp_http_client_config_t cfg = {
@@ -1899,7 +1907,7 @@ static void nota_download_task(void *arg)
                 : "hub: erasing the update slot failed");
         goto out;
     }
-    s_nota.from_url = true; s_nota.have_want = have_want; memcpy(s_nota.want, want, 32);
+    s_nota.from_url = true; s_nota.have_want = have_want; memcpy(s_nota.want, want, 32); s_nota.target = target;
     while (s_nota.written < s_nota.size) {
         if (s_nota.st != NOTA_UPLOADING) goto out;   /* aborted */
         int n = esp_http_client_read(h, (char *)buf, 2048);
@@ -1956,6 +1964,8 @@ static int enh_ota_from_url(const cJSON *req, const uint8_t mac[6], char *out, s
     }
     memset(&s_nota, 0, sizeof(s_nota));
     memcpy(s_nota.mac, mac, 6); s_nota.have_want = have_want; memcpy(s_nota.want, want, 32); s_nota.from_url = true;
+    { const char *role = cJSON_GetStringValue(cJSON_GetObjectItem(req, "role"));   /* "hub": role switch node → hub */
+      s_nota.target = (role && !strcmp(role, "hub")) ? RBN_OTA_TARGET_HUB : RBN_OTA_TARGET_NODE; }
     strlcpy(s_nota_url, url, sizeof(s_nota_url));
     s_nota.st = NOTA_CONNECTING;
     if (xTaskCreatePinnedToCore(nota_download_task, "enh_notadl", 8192, NULL, 3, NULL, tskNO_AFFINITY) != pdPASS) {
