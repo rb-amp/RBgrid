@@ -52,6 +52,7 @@ enum {
     RBN_MSG_OTA_RESULT    = 0x55,  ///< node->hub: verify result / new image confirmed after the restart (rbn_ota_result_t)
     RBN_MSG_MODULE_CMD    = 0x60,  ///< hub->node: scan the node's I2C bus / change a module's address (rbn_module_cmd_t)
     RBN_MSG_MODULE_RESULT = 0x61,  ///< node->hub: result of a MODULE_CMD (rbn_module_result_t)
+    RBN_MSG_CHAN_LIST     = 0x62,  ///< node->hub: the node's current inputs (rbn_chan_list_t); new ones become points
 };
 
 /** @brief Common 12-byte header (every frame begins with this). */
@@ -424,6 +425,15 @@ typedef struct __attribute__((packed)) {
     uint8_t   n;            ///< devices in dev[]
     rbn_module_dev_t dev[RBN_MOD_DEV_MAX];   ///< SCAN: what answers on the bus; ADDRESS: the module at its new address
 } rbn_module_result_t;
+
+/** @brief CHAN_LIST (node->hub, encrypted unicast; Node 2): the inputs the node has now, sent after it starts and every
+ * 10 minutes. A module added to a paired node (or moved to a new address) brings inputs the hub does not know yet;
+ * the hub adds them to the node's registry entry and creates their points. Inputs the hub already has are untouched. */
+typedef struct __attribute__((packed)) {
+    rbn_hdr_t h;            ///< common header
+    uint8_t   chan_count;   ///< entries in chans[]
+    rbn_pair_chan_t chans[];   ///< channel_id + ct_code, as in PAIR_REQ2
+} rbn_chan_list_t;
 
 /**
  * @brief Fill a frame header with the magic, protocol version and the given fields.

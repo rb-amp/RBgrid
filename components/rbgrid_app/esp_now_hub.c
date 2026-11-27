@@ -641,6 +641,7 @@ static void on_send(const uint8_t *mac, esp_now_send_status_t status)
  *  the unit/period/node tables (under s_units_mux) or sends a short reply; heavy work runs in the tasks. */
 static void node_ota_on_recv(const uint8_t *mac, const uint8_t *data, int len);
 static void node_module_on_recv(const uint8_t *mac, const uint8_t *data, int len);
+static void node_chan_list_on_recv(const uint8_t *mac, const uint8_t *data, int len);
 static void on_recv(const esp_now_recv_info_t *info, const uint8_t *data, int len)
 {
     if (len < (int)sizeof(rbn_hdr_t)) return;
@@ -769,6 +770,8 @@ static void on_recv(const esp_now_recv_info_t *info, const uint8_t *data, int le
         esp_now_send(mac, (uint8_t *)&r, sizeof(r));   /* unicast, encrypted to the registered node */
     } else if (h->msg_type == RBN_MSG_OTA_ACCEPT || h->msg_type == RBN_MSG_OTA_BLOCK_ACK || h->msg_type == RBN_MSG_OTA_RESULT) {
         node_ota_on_recv(mac, data, len);   /* node firmware update replies */
+    } else if (h->msg_type == RBN_MSG_CHAN_LIST && len >= (int)sizeof(rbn_chan_list_t)) {
+        node_chan_list_on_recv(mac, data, len);   /* a paired node's inputs now: new ones become points */
     } else if (h->msg_type == RBN_MSG_MODULE_RESULT && len >= (int)offsetof(rbn_module_result_t, dev)) {
         node_module_on_recv(mac, data, len);   /* node bus scan / module address change result */
     } else if (h->msg_type == RBN_MSG_NODE_STATS && len >= (int)sizeof(rbn_node_stats_t)) {
@@ -1964,6 +1967,55 @@ static int enh_ota_from_url(const cJSON *req, const uint8_t mac[6], char *out, s
     return 200;   /* started; the outcome is in node_ota */
 }
 
+
+/* ===== CHAN_LIST: a paired node reports the inputs it has now (Node 2) =====
+ * A module added to the node, or moved to a new address, brings inputs the registry does not have. They are added to
+ * the node's entry (its flags and the inputs already there stay) and get their points live. Inputs the hub already
+ * knows are never touched: a point the user deleted is not created again. The work runs in a short task (flash). */
+typedef struct { uint8_t mac[6]; uint8_t n; espnow_reg_chan_t ch[ESPNOW_REG_MAX_CH]; } enh_chan_job_t;
+static volatile bool s_chan_job_busy;
+static void enh_chan_list_task(void *arg)
+{
+    enh_chan_job_t *j = (enh_chan_job_t *)arg;
+    espnow_registry_t *reg = malloc(sizeof(*reg));
+    espnow_reg_chan_t add[ESPNOW_REG_MAX_CH]; uint8_t na = 0;
+    if (reg && esp_now_registry_load(reg)) {
+        for (int i = 0; i < reg->node_count; i++) {
+            espnow_reg_node_t *rn = &reg->nodes[i];
+            if (memcmp(rn->mac, j->mac, 6) != 0) continue;
+            for (int k = 0; k < j->n; k++) {
+                bool have = false;
+                for (int c = 0; c < rn->ch_count && !have; c++) have = rn->channels[c].ch == j->ch[k].ch;
+                if (!have && rn->ch_count < ESPNOW_REG_MAX_CH) { rn->channels[rn->ch_count++] = j->ch[k]; add[na++] = j->ch[k]; }
+            }
+            break;
+        }
+        if (na) {
+            enh_off_mark_dirty();
+            esp_err_t e = esp_now_registry_save(reg);
+            char ids[64] = ""; size_t o = 0;
+            for (int k = 0; k < na && o < sizeof(ids) - 5; k++) o += snprintf(ids + o, sizeof(ids) - o, "%s%u", k ? "," : "", add[k].ch);
+            rbpower_diag_printf("espnow: node %02X:%02X:%02X:%02X:%02X:%02X reports %u new input(s) (ch %s): added%s",
+                                j->mac[0], j->mac[1], j->mac[2], j->mac[3], j->mac[4], j->mac[5], na, ids, e == ESP_OK ? "" : " — registry save FAILED");
+            if (e == ESP_OK) enh_register_live(j->mac, add, na);
+        }
+    }
+    free(reg); free(j);
+    s_chan_job_busy = false;
+    vTaskDelete(NULL);
+}
+static void node_chan_list_on_recv(const uint8_t *mac, const uint8_t *data, int len)
+{
+    const rbn_chan_list_t *l = (const rbn_chan_list_t *)data;
+    uint8_t n = l->chan_count > ESPNOW_REG_MAX_CH ? ESPNOW_REG_MAX_CH : l->chan_count;
+    if (n == 0 || len < (int)(sizeof(rbn_chan_list_t) + n * sizeof(rbn_pair_chan_t)) || s_chan_job_busy) return;
+    enh_chan_job_t *j = calloc(1, sizeof(*j));
+    if (!j) return;
+    memcpy(j->mac, mac, 6); j->n = n;
+    for (int k = 0; k < n; k++) { j->ch[k].ch = l->chans[k].channel_id; j->ch[k].ct_code = l->chans[k].ct_code; }
+    s_chan_job_busy = true;
+    if (xTaskCreate(enh_chan_list_task, "espnow_chl", 4096, j, 3, NULL) != pdPASS) { free(j); s_chan_job_busy = false; }
+}
 
 /* ===== Node modules: bus scan and module address change, done by the node (MODULE_CMD → MODULE_RESULT) =====
  * The hub has no I2C access to a node's modules. One command at a time; the result shows in node_module. */
