@@ -412,8 +412,10 @@ typedef struct __attribute__((packed)) {
     uint8_t addr;           ///< 7-bit address
     uint8_t kind;           ///< RBN_MOD_KIND_*
     uint8_t n_i;            ///< current inputs (rbAmp), 0 otherwise
+    uint8_t ct0;            ///< CT model code of input 0 (BASIC; 0 = none set / not read)
+    uint8_t cls;            ///< sensor class (BASIC; 0 = unset: the module's settings page was reset)
 } rbn_module_dev_t;
-#define RBN_MOD_DEV_MAX 16
+#define RBN_MOD_DEV_MAX 12
 /** @brief MODULE_RESULT (node->hub, encrypted unicast). After an address change inside 0x50-0x57 the node restarts
  * to take the module set again. */
 typedef struct __attribute__((packed)) {

@@ -570,6 +570,7 @@ static const uint8_t RBN_FLEET_ADDR[RBN_FLEET_N] = {0x50, 0x51, 0x52, 0x53, 0x54
  * keep their ids and the hub keeps their points and history. A new module takes the slot of its address when free. */
 static rbamp_handle_t s_dev[RBN_FLEET_N];
 static uint8_t s_dev_addr[RBN_FLEET_N];        /* the module's current address */
+static uint8_t s_dev_uid[RBN_FLEET_N][12];     /* its UID at start (all-zero: not read) — a different UID there = a replaced module */
 static uint8_t s_dev_chans[RBN_FLEET_N];
 static bool    s_dev_vhw[RBN_FLEET_N];
 static int     s_fleet_present = 0;
@@ -681,6 +682,7 @@ static void rbamp_init(void)
         if (!found[a]) continue;
         int i = slot_of[a]; rbamp_handle_t d = found[a];
         s_dev[i] = d; s_dev_addr[i] = RBN_FLEET_ADDR[a]; s_dev_chans[i] = rbamp_channels(d); s_dev_vhw[i] = rbamp_has_voltage_hw(d);
+        if (fuid_ok[a]) memcpy(s_dev_uid[i], fuid[a], 12);
         if (s_dev_vhw[i]) s_fleet_has_v = true;
         s_fleet_present++;
         ESP_LOGI(TAG, "rbAmp 0x%02X UP (slot %d): fw=0x%02X ch=%u voltage_hw=%s", RBN_FLEET_ADDR[a], i,
@@ -716,15 +718,25 @@ static esp_err_t mod_answers(uint8_t addr, uint8_t *byte)
 /* What answers at @p addr: an rbAmp (line, inputs) or another device. Call with s_rbamp_lock held. */
 static void mod_identify(uint8_t addr, rbn_module_dev_t *o)
 {
-    o->addr = addr; o->kind = RBN_MOD_KIND_OTHER; o->n_i = 0;
+    o->addr = addr; o->kind = RBN_MOD_KIND_OTHER; o->n_i = 0; o->ct0 = 0; o->cls = 0;
     for (int i = 0; i < RBN_FLEET_N; i++)
         if (s_dev[i] && rbamp_address(s_dev[i]) == addr) {
-            o->kind = rbamp_line(s_dev[i]) == RBAMP_LINE_STD ? RBN_MOD_KIND_STD : RBN_MOD_KIND_BASIC; o->n_i = rbamp_channels(s_dev[i]); return;
+            /* the module taken at start, if it is still the one there (same UID); otherwise identify what answers now */
+            uint8_t u[12]; static const uint8_t z[12] = {0};
+            if (rbamp_read_uid(s_dev[i], u) == ESP_OK && (memcmp(s_dev_uid[i], z, 12) == 0 || memcmp(u, s_dev_uid[i], 12) == 0)) {
+                o->kind = rbamp_line(s_dev[i]) == RBAMP_LINE_STD ? RBN_MOD_KIND_STD : RBN_MOD_KIND_BASIC; o->n_i = rbamp_channels(s_dev[i]);
+                if (o->kind == RBN_MOD_KIND_BASIC) { rbamp_read_ct_model_ch(s_dev[i], 0, &o->ct0); rbamp_read_sensor_class(s_dev[i], &o->cls); }
+                return;
+            }
+            break;
         }
     if (addr < 0x50 || addr > 0x5F) return;   /* the library's identity probe only in the rbAmp range, as on the hub */
     rbamp_handle_t d = NULL;
     if (rbamp_new(s_i2c_bus, addr, &d) != ESP_OK) return;
-    if (rbamp_begin(d) == ESP_OK) { o->kind = rbamp_line(d) == RBAMP_LINE_STD ? RBN_MOD_KIND_STD : RBN_MOD_KIND_BASIC; o->n_i = rbamp_channels(d); }
+    if (rbamp_begin_resume(d) == ESP_OK) {
+        o->kind = rbamp_line(d) == RBAMP_LINE_STD ? RBN_MOD_KIND_STD : RBN_MOD_KIND_BASIC; o->n_i = rbamp_channels(d);
+        if (o->kind == RBN_MOD_KIND_BASIC) { rbamp_read_ct_model_ch(d, 0, &o->ct0); rbamp_read_sensor_class(d, &o->cls); }
+    }
     rbamp_del(d);
 }
 /* Healer: a module plugged in while the node runs. Every 10 s the free addresses 0x50-0x57 are tried (real data or
@@ -737,11 +749,27 @@ static void node_healer_task(void *arg)
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(10000));
         if (!s_i2c_bus || !s_rbamp_lock || s_ota_rx_active) continue;
+        /* a module replaced at the same address: another UID answers there */
+        for (int i = 0; i < RBN_FLEET_N; i++) {
+            static const uint8_t z[12] = {0};
+            if (!s_dev[i] || memcmp(s_dev_uid[i], z, 12) == 0) continue;
+            if (xSemaphoreTake(s_rbamp_lock, pdMS_TO_TICKS(5000)) != pdTRUE) break;
+            uint8_t u[12];
+            esp_log_level_set("i2c.master", ESP_LOG_NONE); esp_log_level_set("rbamp", ESP_LOG_NONE);
+            bool other = rbamp_read_uid(s_dev[i], u) == ESP_OK && memcmp(u, s_dev_uid[i], 12) != 0;
+            esp_log_level_set("i2c.master", ESP_LOG_INFO); esp_log_level_set("rbamp", ESP_LOG_INFO);
+            xSemaphoreGive(s_rbamp_lock);
+            if (other) {
+                ESP_LOGW(TAG, "another rbAmp module answers at 0x%02X (module replaced): restarting to take it", s_dev_addr[i]);
+                vTaskDelay(pdMS_TO_TICKS(200));
+                esp_restart();
+            }
+        }
         for (int a = 0; a < RBN_FLEET_N; a++) {
             uint8_t addr = RBN_FLEET_ADDR[a]; bool known = false;
             for (int i = 0; i < RBN_FLEET_N; i++) if (s_dev[i] && s_dev_addr[i] == addr) known = true;
             if (known) continue;
-            if (xSemaphoreTake(s_rbamp_lock, pdMS_TO_TICKS(500)) != pdTRUE) break;
+            if (xSemaphoreTake(s_rbamp_lock, pdMS_TO_TICKS(5000)) != pdTRUE) break;
             uint8_t b = 0xFF; bool is_new = false;
             /* an empty address is the normal case here: keep the driver's and the library's "transaction failed" /
              * "probe failed" lines off the console (they read like a fault every 10 s) */
