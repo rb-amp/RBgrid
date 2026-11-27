@@ -148,6 +148,9 @@ export class MqttTransport implements DeviceTransport {
       throw err;
     }
   }
+  async postNodeOta(): Promise<EspnowActionResult> {
+    throw new NotImplementedError('postNodeOta (HTTP-only)', this.kind);
+  }
   async exportCsv(): Promise<Blob | null> {
     throw new NotImplementedError('exportCsv (HTTP-only)', this.kind);
   }

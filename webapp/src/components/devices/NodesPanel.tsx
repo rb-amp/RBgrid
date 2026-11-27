@@ -32,10 +32,15 @@ import { useConfirm } from '../common/ConfirmDialog';
 import { useHistorySlots } from '../common/NoHistoryNote';
 import { PanelBoundary } from '../common/PanelBoundary';
 import { NodeConfigDialog } from './NodeConfigDialog';
+import { NodeFirmwareDialog, otaStateText } from './NodeFirmwareDialog';
+import { NodeModulesDialog } from './NodeModulesDialog';
+import { latestForNode, nodeUpdatable, otaFinal, otaFraction } from '../../core/espnow/nodeOta';
 
 const PAIR_WINDOWS_S = [60, 120, 300, 600];
 const POLL_MS = 5000;
 const POLL_PAIRING_MS = 2000;
+/** While a node update or a bus operation started here runs. */
+const POLL_WATCH_MS = 1000;
 
 type Msg = { sev: 'success' | 'info' | 'warning' | 'error'; text: string; reboot?: boolean };
 
@@ -59,6 +64,8 @@ export function nodesFailText(res: EspnowActionResult | null, status?: number): 
     case 'BAD_REQUEST': return t('nodes.errBadRequest');
     case 'NOT_FOUND': return t('nodes.errNotFound');
     case 'PERIOD_UNSUPPORTED': return t('nodes.errPeriod');
+    case 'BUSY': return t('nodes.errBusy');
+    case 'NO_LATEST': return res.message ? t('nodes.errHub', { message: res.message }) : t('nodes.otaNoInfo');
   }
   return res?.message ? t('nodes.errHub', { message: res.message }) : t('nodes.actionFailedHint');
 }
@@ -82,6 +89,10 @@ const NodesPanelBody: React.FC = () => {
   const [pairEnd, setPairEnd] = useState<number | null>(null);
   const [, tick] = useState(0);
   const [editing, setEditing] = useState<string | null>(null);
+  const [updating, setUpdating] = useState<string | null>(null);
+  const [modules, setModules] = useState<string | null>(null);
+  const [watchOta, setWatchOta] = useState(false);
+  const [watchMod, setWatchMod] = useState(false);
 
   const pairingOpen = !!data?.pairing_open;
   useEffect(() => {
@@ -111,9 +122,19 @@ const NodesPanelBody: React.FC = () => {
   // Quiet refresh: faster while the window is open, so a new node and the countdown show promptly.
   useEffect(() => {
     if (!data || data.keys === false) return;
-    const id = setInterval(() => { void reloadNow(true); }, pairingOpen ? POLL_PAIRING_MS : POLL_MS);
+    const otaRunning = !!data.node_ota && !otaFinal(data.node_ota);
+    const ms = watchOta || watchMod ? POLL_WATCH_MS : pairingOpen || otaRunning ? POLL_PAIRING_MS : POLL_MS;
+    const id = setInterval(() => { void reloadNow(true); }, ms);
     return () => clearInterval(id);
-  }, [data, pairingOpen, reloadNow]);
+  }, [data, pairingOpen, reloadNow, watchOta, watchMod]);
+  // fw 1.3.1: the hub reads the release's node manifest — once per visit, when a node can be updated.
+  const checked = useRef(false);
+  const anyUpdatable = !!data?.nodes?.some(nodeUpdatable);
+  useEffect(() => {
+    if (!anyUpdatable || checked.current) return;
+    checked.current = true;
+    Promise.resolve().then(() => session.transport.espnowAction('ota_check')).then(() => reloadNow(true)).catch(() => undefined);
+  }, [anyUpdatable, session, reloadNow]);
   useEffect(() => {
     if (pairEnd == null) return;
     const id = setInterval(() => tick((n) => n + 1), 1000);
@@ -204,6 +225,27 @@ const NodesPanelBody: React.FC = () => {
     }
   };
   const editNode = nodes.find((n) => n.mac === editing) ?? null;
+  const updNode = nodes.find((n) => n.mac === updating) ?? null;
+  const modNode = nodes.find((n) => n.mac === modules) ?? null;
+  // `message` comes back as the text to show: known refusals in the reader's words, others as the hub's.
+  const raw = async (go: () => Promise<EspnowActionResult>): Promise<EspnowActionResult | null> => {
+    try {
+      const res = await go();
+      if (!res.ok) return { ...res, message: nodesFailText(res) };
+      void reloadNow(true);
+      return res;
+    } catch (e) {
+      return { ok: false, message: nodesFailText(null, (e as { response?: { status?: number } })?.response?.status) };
+    }
+  };
+  const otaLatest = (mac: string) => raw(() => session.transport.espnowAction('ota', { mac, latest: true }));
+  const otaFromUrl = (mac: string, url: string, sha256?: string) =>
+    raw(() => session.transport.espnowAction('ota', { mac, url, ...(sha256 ? { sha256 } : {}) }));
+  const otaUpload = async (mac: string, file: File, onProgress: (f: number) => void) =>
+    raw(async () => session.transport.postNodeOta(mac, await file.arrayBuffer(), onProgress));
+  const modScan = (mac: string) => raw(() => session.transport.espnowAction('module', { mac, op: 'scan' }));
+  const modAddress = (mac: string, from: number, to: number) => raw(() => session.transport.espnowAction('module', { mac, op: 'address', from, to }));
+  const ota = data.node_ota;
 
   const radioState = data.running ? t('nodes.radioRunning', { channel: data.channel })
     : data.enabled === 'auto' ? t('nodes.radioAuto')
@@ -269,9 +311,17 @@ const NodesPanelBody: React.FC = () => {
                 <StatusChip status={n.online ? 'live' : 'offline'} label={n.online ? t('nodes.online') : t('nodes.offline')} />
                 {isNew(n.mac) && <Chip size="small" color="success" label={t('nodes.new')} />}
                 {n.disabled && <Chip size="small" variant="outlined" label={t('nodes.disabled')} />}
+                {(() => { const l = latestForNode(data.node_latest, n.chip); return l && n.version && l.version !== n.version
+                  ? <Chip size="small" color="info" variant="outlined" label={t('nodes.otaAvailable', { version: l.version })} /> : null; })()}
                 {n.config_state === 'pending' && <Chip size="small" variant="outlined" label={t('nodes.configPending')} />}
                 {n.config_state === 'failed' && <Chip size="small" color="error" variant="outlined" label={t('nodes.configFailed')} />}
                 <Stack direction="row" spacing={1} sx={{ ml: 'auto' }}>
+                  {nodeUpdatable(n) && (
+                    <Button size="small" disabled={busy} onClick={() => setModules(n.mac)}>{t('nodes.modules')}</Button>
+                  )}
+                  {nodeUpdatable(n) && (
+                    <Button size="small" disabled={busy} onClick={() => setUpdating(n.mac)}>{t('nodes.otaButton')}</Button>
+                  )}
                   {(n.period_s != null || n.config_state != null) && (
                     <Button size="small" disabled={busy} onClick={() => setEditing(n.mac)}>{t('nodes.settings')}</Button>
                   )}
@@ -282,12 +332,19 @@ const NodesPanelBody: React.FC = () => {
                 </Stack>
               </Stack>
               {n.disabled && <Typography variant="body2" color="text.secondary" mb={1}>{t('nodes.disabledHint')}</Typography>}
+              {ota && ota.mac.toUpperCase() === n.mac.toUpperCase() && !otaFinal(ota) && (
+                <Typography variant="body2" color="text.secondary" mb={1} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                  {t('nodes.otaRow', { state: otaStateText(ota), pct: Math.round((otaFraction(ota) ?? 0) * 100) })}
+                </Typography>
+              )}
               <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
                 <InfoField label={t('nodes.lastSeen')} value={lastSeenText(n.last_seen_s)} />
                 {n.sync && <InfoField label={t('nodes.loss')} value={typeof n.sync.loss_pct === 'number' ? `${Math.round(n.sync.loss_pct * 10) / 10} %` : t('nodes.lossPending')} />}
                 {n.sync && <InfoField label={t('nodes.sync')} value={t('nodes.syncValue', { us: Math.round(n.sync.resid_sd_us), ppm: Math.round(n.sync.skew_ppm * 10) / 10 })} />}
                 {n.rssi_dbm != null && <InfoField label={t('nodes.signal')} value={`${n.rssi_dbm} dBm`} />}
-                {n.fw && <InfoField label={t('nodes.fw')} value={n.fw} />}
+                {n.version
+                  ? <InfoField label={t('nodes.fw')} value={n.chip ? `${n.version} · ${n.chip}` : n.version} />
+                  : n.fw && <InfoField label={t('nodes.fw')} value={n.fw} />}
                 {n.period_s != null && <InfoField label={t('nodes.period')} value={t('nodes.minutes', { n: Math.round(n.period_s / 60) })} />}
                 {n.held_frames != null && n.held_frames > 0 && <InfoField label={t('nodes.held')} value={String(n.held_frames)} />}
               </Stack>
@@ -309,6 +366,10 @@ const NodesPanelBody: React.FC = () => {
           ))}
         </Stack>
       </Card>
+      <NodeFirmwareDialog node={updNode} ota={ota} latest={data.node_latest} onLatest={otaLatest} canUpload={session.transport.kind === 'direct'}
+        onClose={() => { setUpdating(null); setWatchOta(false); }} onFromUrl={otaFromUrl} onUpload={otaUpload} onWatch={setWatchOta} />
+      <NodeModulesDialog node={modNode} status={data.node_module}
+        onClose={() => { setModules(null); setWatchMod(false); }} onScan={modScan} onAddress={modAddress} onWatch={setWatchMod} />
       <NodeConfigDialog node={editNode} busy={busy} onClose={() => setEditing(null)} onSave={(mac, cfg) => { void saveConfig(mac, cfg); }} />
     </Box>
   );

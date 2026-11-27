@@ -1,8 +1,8 @@
 /**
  * DesktopBridge — connecting Claude Desktop through the bridge's extension file (.mcpb, published 26.11). The npm
  * package is not published, so no command to paste for other clients (BridgeConnect waits for it, not imported).
- * Steps as the bridge's maintainers measured them: download → open (Claude Desktop installs it; the bundle needs Node ≥ 20.3.0 on the host — Claude Desktop supplies one on
- * macOS and Windows, correction 26.11) → leave «Hub
+ * Steps as the bridge's maintainers measured them: download → open (Claude Desktop installs it; the bundle needs Node ≥ 20.3.0 on the host — Claude Desktop's docs say it supplies one on
+ * macOS and Windows, walked on Windows only, correction 26.11) → leave «Hub
  * address» empty unless discovery can't reach the hub → «connect to my RBgrid» → read the code from the top of this
  * app → restart Claude Desktop (a permanent step: the client doesn't re-list tools within a session).
  */

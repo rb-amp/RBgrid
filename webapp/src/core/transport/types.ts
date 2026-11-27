@@ -175,6 +175,8 @@ export interface DeviceTransport {
   getEspnow(): Promise<EspnowStatus | null>;
   /** ESP-NOW node action (POST /api/v1/espnow {action,...}); auth-guarded. */
   espnowAction(action: EspnowAction, params?: EspnowActionParams): Promise<EspnowActionResult>;
+  /** fw 1.3.1: upload a node image (POST /api/v1/espnow/ota?mac=, raw .bin); 409 = not started. Direct/HTTP only. */
+  postNodeOta(mac: string, image: ArrayBuffer | Blob, onProgress?: (fraction: number) => void): Promise<EspnowActionResult>;
   /** Streamed CSV export (GET /api/v1/export.csv); HTTP/Direct only. null on error. */
   exportCsv(params: { unit: string; period: string; type: string; from?: number; to?: number }): Promise<Blob | null>;
 }

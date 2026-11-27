@@ -2,6 +2,16 @@
 
 All notable changes to the RBGrid web interface. Newest first.
 
+## 1.3.2
+
+The web app, for hub firmware 1.3.1. Requires hub API version 1. On hub firmware 1.3.0 it behaves as 1.3.1: the node functions below need hub 1.3.1 and Node 2.
+
+### Added
+- **Remote nodes — firmware and modules** (hub firmware 1.3.1, Node 2 and later; a node that reports only its old firmware number gets neither): each node shows its firmware version and chip. «Update firmware» offers the latest release's node firmware (the hub reads the release's list when the panel opens; the card says «update <version>» when one is out, and «no release information yet» while the latest release lists none), or updates from a link the hub downloads itself (with an optional SHA-256) or from a file uploaded through the hub, with progress (the hub downloading, sending to the node, the node checking and restarting) and the hub's final word; the transfer runs on the hub, so closing the dialog doesn't stop it, and the node card shows it too. «Modules» scans the node's bus (BASIC / STD modules with their inputs) and changes a module's address, offering the free ones in 0x50–0x57; the module keeps its points and history, and the node restarts for a few seconds when the change needs it.
+
+### Changed
+- **Connecting an assistant:** the Claude Desktop extension's Node.js note says only what was checked: Claude Desktop's documentation says the app brings its own Node.js (as of November 2026), we checked that on Windows; if the extension doesn't start, install Node.js 20.3.0 or newer.
+
 ## 1.3.1
 
 The web app only, for hub firmware 1.3.0 (nothing new on the hub). Requires hub API version 1. The AI page's «Connect an assistant» card is brought up to the bridge's publication; the 1.3.0 card predates it (it said the bridge wasn't published and named an older Node.js).
@@ -31,7 +41,7 @@ For hub firmware 1.3.0. Requires hub API version 1. App changes since 1.2.0. The
   - pairing: the code an assistant asks for, big and copyable, with the assistant's name, its access and the time left; the page checks for new codes every few seconds while it is open;
   - paired assistants with their access, when paired and last used, and «Revoke»;
   - the newest calls: time, assistant, tool, result (error codes with a short text), duration; calls that changed settings are marked;
-  - **connect an assistant:** a tab per client (Claude Desktop, Claude Code, Cursor, VS Code, LM Studio, other) with the command or config to copy, the hub address filled in (its `.local` name, or its IP), an option to let the assistant only read; the remote path for Claude on the web or phone and ChatGPT is shown as coming later;
+  - **connect an assistant:** the hub's address to give an assistant (its `.local` name, or its IP); the remote path for Claude on the web or phone and ChatGPT is shown as coming later; no command or per-client steps (the bridge wasn't published when 1.3.0 was cut — see «Connecting an assistant» above and 1.3.1);
   - **Deny** on a pairing request; calls today per paired assistant;
   - **changes made by assistants:** the settings versions the hub keeps, with «Restore» showing what changes back before it applies;
   - **hub events:** the newest 20, as an assistant reads them.

@@ -448,6 +448,28 @@ export class DirectTransport implements DeviceTransport {
     }
   }
 
+  async postNodeOta(mac: string, image: ArrayBuffer | Blob, onProgress?: (fraction: number) => void): Promise<EspnowActionResult> {
+    if (isDemo()) return { ok: true, state: 'sending' };
+    const base = getBaseUrl();
+    if (!base) return { ok: false, message: 'not connected' };
+    try {
+      const res = await axios.post<EspnowActionResult>(`${base}/api/v1/espnow/ota`, image, {
+        params: { mac },
+        headers: { ...tokenStore.authHeader(), 'Content-Type': 'application/octet-stream' },
+        timeout: 120000,
+        onUploadProgress: onProgress ? (e) => { if (e.total) onProgress(e.loaded / e.total); } : undefined,
+      });
+      return { ok: true, ...(res.data ?? {}) };
+    } catch (err) {
+      // 409 = not started: the reason is in node_ota.message (or the usual {ok:false, error, message}).
+      const data = (err as { response?: { data?: unknown } }).response?.data as EspnowActionResult | undefined;
+      if (data && typeof data === 'object') {
+        return { ...data, ok: false, message: data.message ?? data.node_ota?.message };
+      }
+      throw err;
+    }
+  }
+
   async exportCsv(params: { unit: string; period: string; type: string; from?: number; to?: number }): Promise<Blob | null> {
     if (isDemo()) {
       return new Blob([demoExportCsv(params.type, params.period)], { type: 'text/csv' });
