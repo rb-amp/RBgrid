@@ -1364,6 +1364,7 @@ static bool enh_parse_mac(const char *s, uint8_t mac[6])
 
 static int enh_ota_from_url(const cJSON *req, const uint8_t mac[6], char *out, size_t cap);   /* node OTA, below */
 static int enh_module_cmd(const cJSON *req, const uint8_t mac[6], char *out, size_t cap);     /* node modules, below */
+static int enh_ota_check(const cJSON *req, char *out, size_t cap);                           /* release manifest, below */
 
 /* One implementation of the node actions for HTTP (POST /api/v1/espnow) and MQTT (cmd set espnow). @p req is the
  * request object {action, mac?, seconds?, channels?}. Returns a malloc'd JSON reply; *status = HTTP status. */
@@ -1404,6 +1405,8 @@ char *esp_now_hub_action(const cJSON *req, int *status)
     } else if (!strcmp(action, "latch")) {
         if (!esp_now_hub_running()) ENH_ERR(409, "{\"ok\":false,\"error\":\"ESPNOW_OFF\"}");
         else snprintf(out, sizeof(out), "{\"ok\":true,\"latched\":%u}", (unsigned)esp_now_hub_latch_all(0));
+    } else if (!strcmp(action, "ota_check")) {
+        st = enh_ota_check(req, out, sizeof(out));
     } else if (!strcmp(action, "module") && have_mac) {
         st = enh_module_cmd(req, mac, out, sizeof(out));
     } else if (!strcmp(action, "ota") && have_mac) {
@@ -1475,7 +1478,7 @@ char *esp_now_hub_action(const cJSON *req, int *status)
             }
         }
     } else {
-        ENH_ERR(400, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"action = hub_on|hub_off|pair|pair_cancel|latch|remove|disable|enable|add|configure|ota|module (+ mac)\"}");
+        ENH_ERR(400, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"action = hub_on|hub_off|pair|pair_cancel|latch|remove|disable|enable|add|configure|ota|ota_check|module (+ mac)\"}");
     }
 #undef ENH_ERR
     if (status) *status = st;
@@ -1573,6 +1576,7 @@ void esp_now_hub_set_node_disabled(const uint8_t mac[6], bool disabled)
  * Built from the registry (authoritative node/channel list) × runtime health × live unit-present flags. */
 void esp_now_hub_node_ota_status(cJSON *root);
 static void esp_now_hub_node_module_status(cJSON *root);
+static void esp_now_hub_node_latest_status(cJSON *root);
 char *esp_now_hub_status_json(void)
 {
     cJSON *root = cJSON_CreateObject();
@@ -1668,6 +1672,7 @@ char *esp_now_hub_status_json(void)
     }
     esp_now_hub_node_ota_status(root);
     esp_now_hub_node_module_status(root);
+    esp_now_hub_node_latest_status(root);
     char *out = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
     return out;
@@ -1936,19 +1941,137 @@ void rbgrid_hub_ota_starting(void) { if (nota_uses_slot()) nota_fail("stopped: t
 
 static int hexval(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 
+/* ===== Latest node firmware (the release manifest), read by the hub =====
+ * A browser cannot read a GitHub release asset (no CORS), so the hub fetches the manifest itself on request
+ * (action ota_check) and lists it in node_latest; action ota with "latest":true takes the entry for the node's chip.
+ * Manifest: {"node_firmware":[{"chip","version","url","sha256","summary"?}, ...]}. */
+#define ENH_MANIFEST_URL "https://github.com/rb-amp/RBgrid/releases/latest/download/node-manifest.json"
+#define ENH_LATEST_MAX 4
+typedef struct { char chip[12]; char version[24]; char url[256]; char sha256[65]; char summary[128]; } enh_latest_t;
+static struct {
+    volatile uint8_t state;           /* 0 none, 1 checking, 2 ok, 3 failed */
+    uint8_t n; enh_latest_t e[ENH_LATEST_MAX];
+    char manifest_url[256]; char msg[96]; uint32_t checked_unix;
+} s_latest;
+static void enh_latest_task(void *arg)
+{
+    (void)arg;
+    char *buf = heap_caps_malloc(8192, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    esp_http_client_config_t cfg = { .url = s_latest.manifest_url, .timeout_ms = 15000, .crt_bundle_attach = esp_crt_bundle_attach,
+                                     .buffer_size = 4096, .buffer_size_tx = 2048, .user_agent = "RBgrid-hub", .max_redirection_count = 5 };
+    esp_http_client_handle_t h = buf ? esp_http_client_init(&cfg) : NULL;
+    int status = 0, n = 0;
+    if (!h) { strlcpy(s_latest.msg, "not enough memory", sizeof(s_latest.msg)); goto fail; }
+    for (int r = 0; r < 6; r++) {
+        esp_err_t oe = esp_http_client_open(h, 0);
+        if (oe != ESP_OK) { snprintf(s_latest.msg, sizeof(s_latest.msg), "cannot connect (%s)", esp_err_to_name(oe)); goto fail; }
+        esp_http_client_fetch_headers(h);
+        status = esp_http_client_get_status_code(h);
+        if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) { esp_http_client_set_redirection(h); esp_http_client_close(h); continue; }
+        break;
+    }
+    if (status != 200) { snprintf(s_latest.msg, sizeof(s_latest.msg), "the server answered HTTP %d", status); goto fail; }
+    while (n < 8191) { int r = esp_http_client_read(h, buf + n, 8191 - n); if (r <= 0) break; n += r; }
+    buf[n] = 0;
+    {
+        cJSON *j = cJSON_Parse(buf), *arr = j ? cJSON_GetObjectItem(j, "node_firmware") : NULL;
+        if (!cJSON_IsArray(arr)) { cJSON_Delete(j); strlcpy(s_latest.msg, "not a node manifest (no node_firmware list)", sizeof(s_latest.msg)); goto fail; }
+        uint8_t k = 0; cJSON *it;
+        cJSON_ArrayForEach(it, arr) {
+            if (k >= ENH_LATEST_MAX) break;
+            const char *chip = cJSON_GetStringValue(cJSON_GetObjectItem(it, "chip")), *ver = cJSON_GetStringValue(cJSON_GetObjectItem(it, "version")),
+                       *url = cJSON_GetStringValue(cJSON_GetObjectItem(it, "url")), *sha = cJSON_GetStringValue(cJSON_GetObjectItem(it, "sha256")),
+                       *sum = cJSON_GetStringValue(cJSON_GetObjectItem(it, "summary"));
+            if (!chip || !ver || !url) continue;
+            enh_latest_t *e = &s_latest.e[k++]; memset(e, 0, sizeof(*e));
+            strlcpy(e->chip, chip, sizeof(e->chip)); strlcpy(e->version, ver, sizeof(e->version)); strlcpy(e->url, url, sizeof(e->url));
+            if (sha) strlcpy(e->sha256, sha, sizeof(e->sha256));
+            if (sum) strlcpy(e->summary, sum, sizeof(e->summary));
+        }
+        cJSON_Delete(j);
+        s_latest.n = k; s_latest.msg[0] = 0;
+        s_latest.checked_unix = RBTIME_IS_SYNCED() ? (uint32_t)rbtime_get_unix_timestamp() : 0;
+        s_latest.state = 2;
+    }
+    esp_http_client_close(h); esp_http_client_cleanup(h); free(buf);
+    vTaskDelete(NULL);
+    return;
+fail:
+    if (h) { esp_http_client_close(h); esp_http_client_cleanup(h); }
+    free(buf);
+    s_latest.state = 3;
+    vTaskDelete(NULL);
+}
+static int enh_ota_check(const cJSON *req, char *out, size_t cap)
+{
+    const char *mu = cJSON_GetStringValue(cJSON_GetObjectItem(req, "manifest_url"));
+    if (mu && strncmp(mu, "http://", 7) != 0 && strncmp(mu, "https://", 8) != 0) {
+        snprintf(out, cap, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"manifest_url: an http(s) address\"}"); return 400;
+    }
+    if (s_latest.state == 1) { snprintf(out, cap, "{\"ok\":true,\"state\":\"checking\"}"); return 200; }
+    strlcpy(s_latest.manifest_url, mu ? mu : ENH_MANIFEST_URL, sizeof(s_latest.manifest_url));
+    s_latest.state = 1; s_latest.msg[0] = 0;
+    if (xTaskCreatePinnedToCore(enh_latest_task, "enh_latest", 8192, NULL, 3, NULL, tskNO_AFFINITY) != pdPASS) {
+        s_latest.state = 3; strlcpy(s_latest.msg, "not enough memory to start", sizeof(s_latest.msg));
+        snprintf(out, cap, "{\"ok\":false,\"error\":\"NO_MEMORY\"}"); return 503;
+    }
+    snprintf(out, cap, "{\"ok\":true,\"state\":\"checking\"}");
+    return 200;   /* the result is in node_latest */
+}
+static void esp_now_hub_node_latest_status(cJSON *root)
+{
+    if (!s_latest.state) return;
+    static const char *const ST[] = { "none", "checking", "ok", "failed" };
+    cJSON *o = cJSON_AddObjectToObject(root, "node_latest");
+    cJSON_AddStringToObject(o, "state", ST[s_latest.state & 3]);
+    cJSON_AddStringToObject(o, "manifest_url", s_latest.manifest_url);
+    if (s_latest.msg[0]) cJSON_AddStringToObject(o, "message", s_latest.msg);
+    if (s_latest.checked_unix) cJSON_AddNumberToObject(o, "checked", s_latest.checked_unix);
+    cJSON *a = cJSON_AddArrayToObject(o, "images");
+    for (int i = 0; i < s_latest.n && s_latest.state == 2; i++) {
+        cJSON *e = cJSON_CreateObject();
+        cJSON_AddStringToObject(e, "chip", s_latest.e[i].chip); cJSON_AddStringToObject(e, "version", s_latest.e[i].version);
+        cJSON_AddStringToObject(e, "url", s_latest.e[i].url);
+        if (s_latest.e[i].sha256[0]) cJSON_AddStringToObject(e, "sha256", s_latest.e[i].sha256);
+        if (s_latest.e[i].summary[0]) cJSON_AddStringToObject(e, "summary", s_latest.e[i].summary);
+        cJSON_AddItemToArray(a, e);
+    }
+}
+static uint8_t enh_node_chip(const uint8_t *mac)
+{
+    uint8_t c = 0;
+    portENTER_CRITICAL(&s_units_mux);
+    for (int i = 0; i < ESPNOW_REG_MAX_NODES; i++) if (s_nodes[i].used && memcmp(s_nodes[i].mac, mac, 6) == 0) { c = s_nodes[i].chip; break; }
+    portEXIT_CRITICAL(&s_units_mux);
+    return c;
+}
+
 /* action "ota": {mac, url, sha256?} — the hub downloads the image and sends it to that paired node. Progress and
  * the outcome: node_ota in the ESP-NOW status. */
 static int enh_ota_from_url(const cJSON *req, const uint8_t mac[6], char *out, size_t cap)
 {
     const cJSON *ju = cJSON_GetObjectItem(req, "url"), *jh = cJSON_GetObjectItem(req, "sha256");
     const char *url = cJSON_IsString(ju) ? ju->valuestring : "";
+    const char *latest_sha = NULL;
+    if (cJSON_IsTrue(cJSON_GetObjectItem(req, "latest"))) {   /* the manifest entry for this node's chip (action ota_check) */
+        uint8_t chip = enh_node_chip(mac);
+        const char *cn = chip == 1 ? "esp32" : chip == 9 ? "esp32s3" : chip == 5 ? "esp32c3" : NULL;
+        const enh_latest_t *e = NULL;
+        for (int i = 0; cn && s_latest.state == 2 && i < s_latest.n; i++) if (!strcmp(s_latest.e[i].chip, cn)) e = &s_latest.e[i];
+        if (!e) {
+            snprintf(out, cap, "{\"ok\":false,\"error\":\"NO_LATEST\",\"message\":\"%s\"}",
+                     !cn ? "the node has not reported its chip yet" : s_latest.state != 2 ? "no release manifest read yet (action ota_check)" : "the release has no image for this node's chip");
+            return 409;
+        }
+        url = e->url; if (e->sha256[0]) latest_sha = e->sha256;
+    }
     if (strncmp(url, "http://", 7) != 0 && strncmp(url, "https://", 8) != 0) {
         snprintf(out, cap, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"url: http:// or https:// address of the node image\"}"); return 400;
     }
     if (strlen(url) >= sizeof(s_nota_url)) { snprintf(out, cap, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"url longer than 255 characters\"}"); return 400; }
     uint8_t want[32]; bool have_want = false;
-    if (jh && !cJSON_IsNull(jh)) {
-        const char *hx = cJSON_IsString(jh) ? jh->valuestring : "";
+    if (latest_sha || (jh && !cJSON_IsNull(jh))) {
+        const char *hx = latest_sha ? latest_sha : cJSON_IsString(jh) ? jh->valuestring : "";
         bool okh = strlen(hx) == 64;
         for (int i = 0; okh && i < 32; i++) { int a = hexval(hx[2 * i]), b = hexval(hx[2 * i + 1]); okh = a >= 0 && b >= 0; want[i] = (uint8_t)(a << 4 | b); }
         if (!okh) { snprintf(out, cap, "{\"ok\":false,\"error\":\"BAD_REQUEST\",\"message\":\"sha256: 64 hex digits\"}"); return 400; }
