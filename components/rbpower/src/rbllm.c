@@ -948,7 +948,7 @@ static cJSON *t_get_hub_info(const cJSON *a, rbllm_cx_t *cx)
     }
     {   /* kept on the hub's own page on purpose: they change the assistant's own access or link, or need a file */
         cJSON *hp = cJSON_AddArrayToObject(r, "hub_page_only");
-        const char *const HP[] = { "wifi", "admin_password", "assistant_access", "firmware_update", "factory_reset", "backup_restore", "language_pack", "mqtt_ca", "read_only" };
+        const char *const HP[] = { "wifi", "admin_password", "assistant_access", "firmware_update", "node_firmware_update", "factory_reset", "backup_restore", "language_pack", "mqtt_ca", "read_only" };
         for (size_t q = 0; q < sizeof(HP) / sizeof(HP[0]); q++) cJSON_AddItemToArray(hp, cJSON_CreateString(HP[q]));
     }
     cx->as_of = n;
@@ -4809,14 +4809,12 @@ static cJSON *t_list_nodes(const cJSON *a, rbllm_cx_t *cx)
 static cJSON *t_node_action(const cJSON *a, rbllm_cx_t *cx)
 {
     const char *act = cJSON_GetStringValue(cJSON_GetObjectItem(a, "action"));
-    static const char *const OK[] = { "hub_on", "hub_off", "pair", "pair_cancel", "remove", "disable", "enable", "configure", "ota", "module" };
+    static const char *const OK[] = { "hub_on", "hub_off", "pair", "pair_cancel", "remove", "disable", "enable", "configure", "module" };   /* node firmware update (ota) stays on the hub page, like the hub's own */
     bool known = false;
     for (size_t i = 0; i < sizeof(OK) / sizeof(OK[0]); i++) if (act && !strcmp(act, OK[i])) known = true;
-    if (!known) return fail(cx, "invalid_args", "action: hub_on, hub_off, pair, pair_cancel, remove, disable, enable, configure, ota or module", NULL);
-    bool needs_mac = !strcmp(act, "remove") || !strcmp(act, "disable") || !strcmp(act, "enable") || !strcmp(act, "configure") || !strcmp(act, "ota") || !strcmp(act, "module");
+    if (!known) return fail(cx, "invalid_args", "action: hub_on, hub_off, pair, pair_cancel, remove, disable, enable, configure or module", NULL);
+    bool needs_mac = !strcmp(act, "remove") || !strcmp(act, "disable") || !strcmp(act, "enable") || !strcmp(act, "configure") || !strcmp(act, "module");
     if (needs_mac && !cJSON_GetStringValue(cJSON_GetObjectItem(a, "mac"))) return fail(cx, "invalid_args", "mac: the node's MAC from list_nodes", NULL);
-    if (!strcmp(act, "ota") && !cJSON_GetStringValue(cJSON_GetObjectItem(a, "url")))
-        return fail(cx, "invalid_args", "url: the http(s) address of the node firmware image", NULL);
     cJSON *ack = core_cmd("set", "espnow", a);
     char m[160];
     bool ok = core_ok(ack, m, sizeof(m));
@@ -4829,7 +4827,6 @@ static cJSON *t_node_action(const cJSON *a, rbllm_cx_t *cx)
     cJSON_AddStringToObject(r, "action", act);
     if (rep) cJSON_AddItemToObject(r, "reply", rep);
     if (!strcmp(act, "module")) note(cx, "The node answers in a second or two; list_nodes shows the result in node_module. After an address change in 0x50-0x57 the node restarts.");
-    if (!strcmp(act, "ota")) note(cx, "The hub downloads the image and sends it to the node (about a minute for 800 KB); list_nodes shows the progress in node_ota.");
     if (!strcmp(act, "pair")) note(cx, "The hub accepts a new node while the window is open: ask the user to power the node now; list_nodes shows it once paired.");
     cx->as_of = now_s();
     return r;
@@ -5212,9 +5209,9 @@ static const rbllm_tool_t TOOLS[] = {
     { "node_action", RBLLM_SCOPE_CONFIG,
       "When to call: to add or manage a remote node. What it does: hub_on / hub_off switch remote nodes on or off; pair opens a pairing "
       "window (seconds) for a new node, pair_cancel closes it; remove, disable, enable act on one node (mac); configure sets a node's "
-      "channels and period_s; ota updates one node's firmware: the hub downloads the image from url (optional sha256 checks it) and sends it to the node; module asks the node to scan its I2C bus (op scan) or change a module's address (op address, from, to).",
-      "{\"type\":\"object\",\"properties\":{\"action\":{\"type\":\"string\",\"enum\":[\"hub_on\",\"hub_off\",\"pair\",\"pair_cancel\",\"remove\",\"disable\",\"enable\",\"configure\",\"ota\",\"module\"]},\"op\":{\"type\":\"string\",\"enum\":[\"scan\",\"address\"],\"description\":\"module: scan or address\"},\"from\":{\"type\":\"integer\",\"description\":\"module address: current\"},\"to\":{\"type\":\"integer\",\"description\":\"module address: new, 0x08-0x77\"},"
-      "\"mac\":{\"type\":\"string\"},\"url\":{\"type\":\"string\",\"description\":\"ota: http(s) address of the node image\"},\"sha256\":{\"type\":\"string\",\"description\":\"ota: expected image hash, 64 hex digits\"},\"seconds\":{\"type\":\"integer\",\"minimum\":10,\"maximum\":600},\"channels\":{\"type\":\"array\"},\"period_s\":{\"type\":\"integer\"}},\"required\":[\"action\"],\"additionalProperties\":false}",
+      "channels and period_s; module asks the node to scan its I2C bus (op scan) or change a module's address (op address, from, to).",
+      "{\"type\":\"object\",\"properties\":{\"action\":{\"type\":\"string\",\"enum\":[\"hub_on\",\"hub_off\",\"pair\",\"pair_cancel\",\"remove\",\"disable\",\"enable\",\"configure\",\"module\"]},\"op\":{\"type\":\"string\",\"enum\":[\"scan\",\"address\"],\"description\":\"module: scan or address\"},\"from\":{\"type\":\"integer\",\"description\":\"module address: current\"},\"to\":{\"type\":\"integer\",\"description\":\"module address: new, 0x08-0x77\"},"
+      "\"mac\":{\"type\":\"string\"},\"seconds\":{\"type\":\"integer\",\"minimum\":10,\"maximum\":600},\"channels\":{\"type\":\"array\"},\"period_s\":{\"type\":\"integer\"}},\"required\":[\"action\"],\"additionalProperties\":false}",
       "{\"type\":\"object\",\"properties\":{\"done\":{\"type\":\"boolean\"},\"reply\":{\"type\":\"object\"}}}",
       t_node_action },
     { "set_prices", RBLLM_SCOPE_CONFIG,
