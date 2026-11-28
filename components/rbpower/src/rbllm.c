@@ -948,7 +948,7 @@ static cJSON *t_get_hub_info(const cJSON *a, rbllm_cx_t *cx)
     }
     {   /* kept on the hub's own page on purpose: they change the assistant's own access or link, or need a file */
         cJSON *hp = cJSON_AddArrayToObject(r, "hub_page_only");
-        const char *const HP[] = { "wifi", "admin_password", "assistant_access", "firmware_update", "node_firmware_update", "factory_reset", "backup_restore", "language_pack", "mqtt_ca", "read_only" };
+        const char *const HP[] = { "wifi", "admin_password", "assistant_access", "firmware_update", "node_firmware_update", "switch_to_node", "factory_reset", "backup_restore", "language_pack", "mqtt_ca", "read_only" };
         for (size_t q = 0; q < sizeof(HP) / sizeof(HP[0]); q++) cJSON_AddItemToArray(hp, cJSON_CreateString(HP[q]));
     }
     cx->as_of = n;
