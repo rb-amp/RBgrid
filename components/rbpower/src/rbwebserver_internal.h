@@ -128,7 +128,10 @@ esp_err_t rbwebserver_api_version_handler(httpd_req_t *req);
  *        partition and reboot. Admin token required.
  *
  * Optional headers X-FW-SHA256 (64 hex) and X-FW-Version pin the image; X-FW-SHA256 is mandatory when
- * the only usable target is the factory slot. On success the response is sent, open hours are
+ * the only usable target is the factory slot. An image of another project is refused (OTHER_PROJECT, or NODE_IMAGE
+ * for the RBgrid node firmware) unless X-FW-Role: node is sent with the node firmware: then the hub switches to
+ * the node role (reply role "node"); the node image returns the board to the hub image if it hears no hub in
+ * 120 s. On success the response is sent, open hours are
  * flushed and the hub restarts (the function does not return in that case).
  *
  * @param[in] req  HTTP request (body = raw firmware image).

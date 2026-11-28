@@ -234,6 +234,46 @@ static esp_err_t ota_upload(httpd_req_t *req)
             return ESP_OK;
         }
     }
+    /* Role switch hub → node (1.3.1): an image of another project is taken only when the uploader asks for it
+     * (X-FW-Role: node) and the image is the RBgrid node firmware. Anything else of another project is refused, so a
+     * stray upload never turns a hub into something else. The image is already written (esp_ota_end done) but the
+     * boot partition is not switched, so a refusal leaves the running hub image in charge. The node image confirms
+     * itself once it hears a hub within 120 s; otherwise the bootloader returns the board to this hub image. */
+    bool to_node = false;
+    {
+        char want_role[12] = {0};
+        httpd_req_get_hdr_value_str(req, "X-FW-Role", want_role, sizeof(want_role));
+        const esp_app_desc_t* me = esp_app_get_description();
+        esp_app_desc_t img;
+        bool have = esp_ota_get_partition_description(update, &img) == ESP_OK;
+        bool other = have && me && strncmp(img.project_name, me->project_name, sizeof(img.project_name)) != 0;
+        bool is_node = have && strncmp(img.project_name, "rbgrid_node", sizeof(img.project_name)) == 0;
+        bool ask_node = strcasecmp(want_role, "node") == 0;
+        if (want_role[0] && !ask_node) {
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, "{\"status\":\"error\",\"error_code\":\"BAD_ROLE\",\"message\":\"X-FW-Role takes only 'node'\"}");
+            return ESP_OK;
+        }
+        if (ask_node && !is_node) {
+            rbpower_diag_printf("FAIL ota: switch to node refused — the image is '%.31s', not the RBgrid node firmware",
+                                have ? img.project_name : "?");
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, "{\"status\":\"error\",\"error_code\":\"NOT_NODE_IMAGE\","
+                                    "\"message\":\"This file is not the RBgrid node firmware.\"}");
+            return ESP_OK;
+        }
+        if (other && !ask_node) {
+            rbpower_diag_printf("FAIL ota: image of another project '%.31s' refused (running '%.31s')",
+                                img.project_name, me->project_name);
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, is_node
+                ? "{\"status\":\"error\",\"error_code\":\"NODE_IMAGE\",\"message\":\"This is the RBgrid node firmware. "
+                  "To turn this hub into a node, use the switch-to-node step.\"}"
+                : "{\"status\":\"error\",\"error_code\":\"OTHER_PROJECT\",\"message\":\"This file is not RBgrid hub firmware.\"}");
+            return ESP_OK;
+        }
+        to_node = ask_node;
+    }
     if (want_ver[0]) {
         esp_app_desc_t desc;
         if (esp_ota_get_partition_description(update, &desc) != ESP_OK ||
@@ -256,18 +296,19 @@ static esp_err_t ota_upload(httpd_req_t *req)
         httpd_resp_sendstr(req, eb);
         return ESP_OK;
     }
-    char body[192];
+    char body[224];
     snprintf(body, sizeof(body),
-             "{\"status\":\"ok\",\"message\":\"flashed, rebooting\",\"partition\":\"%s\",\"rollback\":\"%s\"}",
-             update->label, to_factory ? "none" : "auto");
+             "{\"status\":\"ok\",\"message\":\"flashed, rebooting\",\"partition\":\"%s\",\"rollback\":\"%s\",\"role\":\"%s\"}",
+             update->label, to_factory ? "none" : "auto", to_node ? "node" : "hub");
     httpd_resp_sendstr(req, body);
     ESP_LOGW(TAG, "OTA applied to '%s' — rebooting in 1s", update->label);
     {
         esp_app_desc_t nd;
         bool hv = esp_ota_get_partition_description(update, &nd) == ESP_OK;
-        rbpower_diag_printf("ota: %d bytes into '%s' (from '%s'), version '%.31s', rollback=%s — rebooting",
+        rbpower_diag_printf("ota: %d bytes into '%s' (from '%s'), version '%.31s', rollback=%s%s — rebooting",
                             req->content_len, update->label, running ? running->label : "?",
-                            hv ? nd.version : "?", to_factory ? "none" : "auto");
+                            hv ? nd.version : "?", to_factory ? "none" : "auto",
+                            to_node ? ", switching this hub to a node" : "");
     }
     vTaskDelay(pdMS_TO_TICKS(1000));   // let the response flush
     /* Planned restart: persist the open hour (PARTIAL record) before going down — field OTA is
