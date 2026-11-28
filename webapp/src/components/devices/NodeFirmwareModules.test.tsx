@@ -93,6 +93,27 @@ describe('NodesPanel: firmware and modules (hub fw 1.3.1)', () => {
     expect(await screen.findByText(/the node runs 2.0|на ноде 2.0/)).toBeTruthy();
   });
 
+  it('back to a hub: only on an S3 node, sends ota with role hub, url and sha256', async () => {
+    mockData = hub();
+    mockAction.mockResolvedValue({ ok: true, state: 'downloading' });
+    view();
+    fireEvent.click(screen.getByRole('button', { name: /Update firmware|Обновить прошивку/ }));
+    const d = await screen.findByRole('dialog');
+    fireEvent.click(within(d).getByRole('button', { name: /Make it a hub again|Снова сделать хабом/ }));
+    fireEvent.change(within(d).getByLabelText(/Hub firmware link|Ссылка на прошивку хаба/), { target: { value: 'https://example.org/hub.bin' } });
+    fireEvent.change(within(d).getAllByLabelText(/SHA-256/)[1], { target: { value: 'b'.repeat(64) } });
+    fireEvent.click(within(d).getByRole('button', { name: /^(Make it a hub|Сделать хабом)$/ }));
+    await waitFor(() => expect(mockAction).toHaveBeenCalledWith('ota', { mac: MAC, url: 'https://example.org/hub.bin', role: 'hub', sha256: 'b'.repeat(64) }));
+  });
+
+  it('back to a hub is not offered on a classic ESP32 node', async () => {
+    mockData = hub({}, { version: '2.0', chip: 'esp32' });
+    view();
+    fireEvent.click(screen.getByRole('button', { name: /Update firmware|Обновить прошивку/ }));
+    const d = await screen.findByRole('dialog');
+    expect(within(d).queryByRole('button', { name: /Make it a hub again|Снова сделать хабом/ })).toBeNull();
+  });
+
   it('asks the hub for the latest release once; «Update to» sends latest:true; the card says an update is out', async () => {
     mockData = hub({ node_latest: { state: 'ok', checked: 1, images: [{ chip: 'esp32s3', version: '2.0', summary: 'Stable node 2.0' }] } });
     mockAction.mockResolvedValue({ ok: true, state: 'downloading' });

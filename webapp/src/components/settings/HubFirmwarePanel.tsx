@@ -17,6 +17,7 @@ import { t } from '../../i18n';
 import { useConfirm } from '../common/ConfirmDialog';
 import { sha256Hex } from '../devices/moduleFw';
 import { AppImage, parseAppImage, imageProblem, sameBuild, otaVerdict } from './hubFw';
+import { HubToNodeSection, hubOtaFailText } from './HubToNodeSection';
 
 type Stage = 'idle' | 'uploading' | 'restarting' | 'confirming' | 'confirmed' | 'rolledBack' | 'unconfirmed' | 'error';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -58,11 +59,8 @@ export const HubFirmwarePanel: React.FC = () => {
       const sha256 = await sha256Hex(file.buf);
       await session.transport.postOta(file.buf, { ...(sha256 ? { sha256 } : {}), onProgress: (p) => alive.current && setPct(Math.round(p * 100)) });
     } catch (e) {
-      const status = (e as { response?: { status?: number; data?: { message?: string; error_code?: string } } })?.response;
-      // fw 1.1.6: a second image within ~60 s of the last one → 409 IMAGE_NOT_CONFIRMED (was a bare 500).
-      setErr(status?.status === 401 || status?.status === 403 ? t('common.adminTokenRequired')
-        : status?.data?.error_code === 'IMAGE_NOT_CONFIRMED' ? t('hubFw.notConfirmedYet')
-          : String(status?.data?.message ?? (e as Error)?.message ?? e));
+      // fw 1.1.6: a second image within ~60 s of the last one → 409 IMAGE_NOT_CONFIRMED; fw 1.3.1: NODE_IMAGE / OTHER_PROJECT.
+      setErr(hubOtaFailText(e));
       setStage('error');
       return;
     }
@@ -139,6 +137,7 @@ export const HubFirmwarePanel: React.FC = () => {
         {stage === 'rolledBack' && <Alert severity="error">{t('hubFw.rolledBack')}</Alert>}
         {stage === 'unconfirmed' && <Alert severity="warning">{t('hubFw.unconfirmed')}</Alert>}
         {stage === 'error' && <Alert severity="error">{t('hubFw.failed', { reason: err })}</Alert>}
+        <HubToNodeSection hwProfile={caps.hwProfile} version={hub?.version} busy={running} />
       </Stack>
     </PanelCard>
   );

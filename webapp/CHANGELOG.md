@@ -2,6 +2,14 @@
 
 All notable changes to the RBGrid web interface. Newest first.
 
+## 1.3.3
+
+The web app, for hub firmware 1.3.1. Requires hub API version 1. Adds turning a hub into a node to 1.3.2.
+
+### Added
+- **Turn this hub into a node** (hub firmware 1.3.1, ESP32-S3 hubs; the node firmware exists for the ESP32-S3 only): in Settings → Hub firmware, a separate step takes the RBgrid node firmware and sends it with the node role. Before it starts, it says what stops: the board's Wi-Fi, this page and the hub's own points; the hub's history stays on the board. Afterwards it doesn't wait for the hub to come back. It says what to do next: open pairing on the parent hub within 2 minutes, or the board goes back to the hub firmware by itself. On an ESP32 hub the step says why it isn't there. In the ordinary update, the node firmware is refused with a pointer to this step, and the hub's new refusals read in words.
+- **Make a node a hub again:** on the parent hub, the node's «Update firmware» offers «Make it a hub again» for an ESP32-S3 node: the node downloads the hub firmware from a link (with an optional SHA-256) and restarts as a hub.
+
 ## 1.3.2
 
 The web app, for hub firmware 1.3.1. Requires hub API version 1. On hub firmware 1.3.0 it behaves as 1.3.1: the node functions below need hub 1.3.1 and Node 2.

@@ -5,15 +5,15 @@
       "code": "en",
       "label": "English",
       "intl": "en-GB",
-      "hash": "6975b5d204"
+      "hash": "48fd12c46e"
     },
     {
       "code": "ru",
       "label": "Русский",
       "intl": "ru-RU",
-      "hash": "ad8dd00c42",
+      "hash": "b725ceac56",
       "file": "ru.json",
-      "bytes": 219428
+      "bytes": 223912
     }
   ]
 }

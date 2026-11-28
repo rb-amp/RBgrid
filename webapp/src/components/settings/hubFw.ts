@@ -13,7 +13,10 @@ export interface AppImage {
   built: string;
   idf: string;
 }
-export type ImageProblem = 'notImage' | 'noDesc' | 'project' | 'chip';
+export type ImageProblem = 'notImage' | 'noDesc' | 'project' | 'chip' | 'nodeImage' | 'notNode';
+
+/** The RBgrid node firmware's esp_app_desc.project_name (root switch-hub-to-node, fw 1.3.1). */
+export const NODE_PROJECT = 'rbgrid_node';
 
 const str = (b: Uint8Array, off: number, len: number) => {
   let end = off;
@@ -44,10 +47,29 @@ export function chipOfProfile(hwProfile: string | null | undefined): number | nu
 
 /** Why this image must not go to this hub (null = fine). */
 export function imageProblem(img: AppImage, hub: { project?: string; hwProfile?: string | null }): ImageProblem | null {
+  // The node firmware in the ordinary update: point to the switch-to-node step (the hub refuses it, NODE_IMAGE).
+  if (img.project === NODE_PROJECT && hub.project !== NODE_PROJECT) return 'nodeImage';
   if (hub.project && img.project && img.project !== hub.project) return 'project';
   const chip = chipOfProfile(hub.hwProfile);
   if (chip != null && img.chipId !== chip) return 'chip';
   return null;
+}
+
+/** Why this image can't turn this hub into a node (null = fine): it must be the node firmware for the hub's chip. */
+export function nodeImageProblem(img: AppImage, hwProfile: string | null | undefined): ImageProblem | null {
+  if (img.project !== NODE_PROJECT) return 'notNode';
+  const chip = chipOfProfile(hwProfile);
+  if (chip != null && img.chipId !== chip) return 'chip';
+  return null;
+}
+
+/** The hub → node switch: hub fw 1.3.1+ (X-FW-Role) on an ESP32-S3 (the node firmware exists for the S3 only).
+ *  'old' = the hub's firmware can't, 'chip' = not an S3 hub, null = can. */
+export function nodeSwitchBlocked(hwProfile: string | null | undefined, version: string | undefined): 'old' | 'chip' | null {
+  const v = /^(\d+)\.(\d+)\.(\d+)/.exec(version ?? '');
+  const n = v ? [Number(v[1]), Number(v[2]), Number(v[3])] : null;
+  if (!n || n[0] * 1e6 + n[1] * 1e3 + n[2] < 1_003_001) return 'old';
+  return chipOfProfile(hwProfile) === 9 ? null : 'chip';
 }
 
 /** The hub already runs exactly this build (same version, build date/time, IDF). */

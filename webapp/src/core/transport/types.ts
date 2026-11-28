@@ -88,6 +88,8 @@ export interface OtaResult {
   status: string;
   message: string;
   partition: string;
+  /** fw 1.3.1: "node" when the hub took the node firmware (X-FW-Role: node). */
+  role?: string;
 }
 
 /** Options for an OTA upload. `onProgress` fires on upload events (there is no in-band progress). */
@@ -96,6 +98,8 @@ export interface OtaOptions {
   sha256?: string;
   /** Checked against the image's esp_app_desc before set_boot. */
   version?: string;
+  /** fw 1.3.1: `X-FW-Role: node` — the hub takes the RBgrid node firmware and restarts as a node. */
+  role?: 'node';
   onProgress?: (fraction: number) => void;
 }
 

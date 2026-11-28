@@ -241,6 +241,9 @@ const NodesPanelBody: React.FC = () => {
   const otaLatest = (mac: string) => raw(() => session.transport.espnowAction('ota', { mac, latest: true }));
   const otaFromUrl = (mac: string, url: string, sha256?: string) =>
     raw(() => session.transport.espnowAction('ota', { mac, url, ...(sha256 ? { sha256 } : {}) }));
+  // Back to a hub (root switch-hub-to-node): the node takes the hub image from a link and restarts as a hub.
+  const otaToHub = (mac: string, url: string, sha256?: string) =>
+    raw(() => session.transport.espnowAction('ota', { mac, url, role: 'hub', ...(sha256 ? { sha256 } : {}) }));
   const otaUpload = async (mac: string, file: File, onProgress: (f: number) => void) =>
     raw(async () => session.transport.postNodeOta(mac, await file.arrayBuffer(), onProgress));
   const modScan = (mac: string) => raw(() => session.transport.espnowAction('module', { mac, op: 'scan' }));
@@ -367,7 +370,7 @@ const NodesPanelBody: React.FC = () => {
         </Stack>
       </Card>
       <NodeFirmwareDialog node={updNode} ota={ota} latest={data.node_latest} onLatest={otaLatest} canUpload={session.transport.kind === 'direct'}
-        onClose={() => { setUpdating(null); setWatchOta(false); }} onFromUrl={otaFromUrl} onUpload={otaUpload} onWatch={setWatchOta} />
+        onClose={() => { setUpdating(null); setWatchOta(false); }} onFromUrl={otaFromUrl} onToHub={otaToHub} onUpload={otaUpload} onWatch={setWatchOta} />
       <NodeModulesDialog node={modNode} status={data.node_module}
         onClose={() => { setModules(null); setWatchMod(false); }} onScan={modScan} onAddress={modAddress} onWatch={setWatchMod} />
       <NodeConfigDialog node={editNode} busy={busy} onClose={() => setEditing(null)} onSave={(mac, cfg) => { void saveConfig(mac, cfg); }} />

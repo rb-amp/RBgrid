@@ -22,17 +22,22 @@ Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.
   no pairing again.
 - **Input on/off** in the node settings is kept for an input whose module is not on the bus at the moment; the input
   stays off when the module returns.
-- **A node board can become a hub** (and a hub board a node) by a firmware update, without a cable: the node takes a
-  hub image over ESP-NOW, and a hub takes the node image through its firmware update page.
+- **A hub becomes a node, and back, without a cable** (ESP32-S3 hubs):
+  - on the hub's firmware page, *Turn this hub into a node* takes the node firmware file. The board restarts as a node
+    and pairs with the hub whose pairing window is open. If it hears no hub within two minutes, it returns to the
+    hub firmware by itself. The hub's history stays on the board;
+  - on the parent hub, *Make it a hub again* on the node's firmware dialog sends a hub image over ESP-NOW.
+  The ordinary firmware update refuses the node file and points to this step.
 
 ### Node firmware 2.0 (ships with this release)
 - Runs on ESP32-S3 boards with the hub's partition table: the RBgrid hub board, or an ESP32-S3 DevKitC-1 (N16R8).
 - The first install is over USB with all files; later updates come from the hub.
 - Source: the `node2/` folder of this repository (`node/` keeps Node 1.5).
 
-### Web app 1.3.2
-- On a Node 2 card: *Update firmware* (latest release, link or file, with progress) and *Modules* (scan, change
-  address).
+### Web app 1.3.3
+- On a Node 2 card: *Update firmware* (latest release, link or file, with progress), *Make it a hub again*, and
+  *Modules* (scan, change address).
+- On the hub's firmware page: *Turn this hub into a node* (ESP32-S3 hubs).
 
 ### API
 - `POST /api/v1/espnow` actions:
@@ -41,6 +46,8 @@ Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.
   - `ota_check` (reads the release's node firmware list);
   - `module` (`op: "scan"`, or `op: "address"` with `from` and `to`).
 - `POST /api/v1/espnow/ota?mac=`: upload a node image.
+- `POST /api/system/ota`: header `X-FW-Role: node` installs the node firmware on the hub. Without it, an image of
+  another project is refused (`NODE_IMAGE` for the node firmware, `OTHER_PROJECT` otherwise).
 - `GET /api/v1/espnow`: `node_ota` (transfer progress and result), `node_latest` (the release's node images),
   `node_module` (scan or address result); per node `version` and `chip`.
 - The AI assistant's node tool gains `module` (scan, change address). Node firmware updates stay on the hub's own

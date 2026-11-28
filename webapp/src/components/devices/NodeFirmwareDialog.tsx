@@ -35,13 +35,19 @@ export const NodeFirmwareDialog: React.FC<{
   onClose: () => void;
   onFromUrl: (mac: string, url: string, sha256?: string) => Promise<EspnowActionResult | null>;
   onLatest: (mac: string) => Promise<EspnowActionResult | null>;
+  /** Make this node a hub again: the hub image from a link, `role:"hub"` (only S3 boards — a hub turned node). */
+  onToHub?: (mac: string, url: string, sha256?: string) => Promise<EspnowActionResult | null>;
   onUpload: (mac: string, file: File, onProgress: (f: number) => void) => Promise<EspnowActionResult | null>;
   /** Faster polling while a transfer the user started here runs. */
   onWatch: (on: boolean) => void;
-}> = ({ node, ota, latest: nodeLatest, canUpload, onClose, onFromUrl, onLatest, onUpload, onWatch }) => {
+}> = ({ node, ota, latest: nodeLatest, canUpload, onClose, onFromUrl, onLatest, onToHub, onUpload, onWatch }) => {
   const [url, setUrl] = useState('');
   const [sha, setSha] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [hubOpen, setHubOpen] = useState(false);
+  const [hubUrl, setHubUrl] = useState('');
+  const [hubSha, setHubSha] = useState('');
+  const [toHub, setToHub] = useState(false);
   const [upPct, setUpPct] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -52,6 +58,7 @@ export const NodeFirmwareDialog: React.FC<{
 
   useEffect(() => {
     setUrl(''); setSha(''); setFile(null); setUpPct(null); setErr(null); setBefore(undefined);
+    setHubOpen(false); setHubUrl(''); setHubSha(''); setToHub(false);
     // A poll brings a new node object every few seconds: reset only for another node.
   }, [mac]);
 
@@ -76,6 +83,8 @@ export const NodeFirmwareDialog: React.FC<{
     else setErr(res?.message ?? t('nodes.actionFailedHint'));
   };
   const linkOk = /^https?:\/\/\S+$/.test(url.trim()) && validSha256(sha.trim());
+  const hubLinkOk = /^https?:\/\/\S+$/.test(hubUrl.trim()) && validSha256(hubSha.trim());
+  const canToHub = !!onToHub && (node.chip ?? '').toLowerCase().replace(/-/g, '') === 'esp32s3';
   const busy = starting || running;
   const latest = latestForNode(nodeLatest, node.chip);
   const sameAsLatest = !!latest && latest.version === node.version;
@@ -149,6 +158,30 @@ export const NodeFirmwareDialog: React.FC<{
             </Box>
           )}
 
+          {canToHub && (
+            <Box>
+              {!hubOpen ? (
+                <Button size="small" color="warning" disabled={busy} onClick={() => setHubOpen(true)}>{t('nodes.toHubOpen')}</Button>
+              ) : (
+                <Box sx={{ border: 1, borderColor: 'warning.main', borderRadius: 2, p: 1.5 }}>
+                  <Typography variant="subtitle2" fontWeight={700}>{t('nodes.toHubTitle')}</Typography>
+                  <Typography variant="body2" color="text.secondary" mb={1}>{t('nodes.toHubHint')}</Typography>
+                  <Stack spacing={1}>
+                    <TextField size="small" label={t('nodes.toHubLink')} placeholder="https://…/rbgrid-v1.3.1-esp32s3.bin" value={hubUrl} onChange={(e) => setHubUrl(e.target.value)} fullWidth />
+                    <TextField size="small" label={t('nodes.otaSha')} value={hubSha} onChange={(e) => setHubSha(e.target.value)} fullWidth
+                      error={!validSha256(hubSha.trim())} helperText={!validSha256(hubSha.trim()) ? t('nodes.otaShaBad') : t('nodes.otaShaHint')} />
+                    <Box>
+                      <Button variant="contained" color="warning" disabled={busy || !hubLinkOk}
+                        onClick={() => { setToHub(true); void begin(() => onToHub!(mac, hubUrl.trim(), hubSha.trim() || undefined)); }}>
+                        {t('nodes.toHubStart')}
+                      </Button>
+                    </Box>
+                  </Stack>
+                </Box>
+              )}
+            </Box>
+          )}
+
           {err && <Alert severity="error">{err}</Alert>}
           {started && !show && !err && <Typography variant="body2" color="text.secondary">{t('nodes.otaWaiting')}</Typography>}
           {show && ota && (
@@ -167,6 +200,7 @@ export const NodeFirmwareDialog: React.FC<{
                   </Box>
                 )
           )}
+          {toHub && show && ota && (ota.state === 'restarting' || ota.state === 'confirmed') && <Alert severity="info">{t('nodes.toHubAfter')}</Alert>}
           <Typography variant="body2" color="text.secondary">{t('nodes.otaNote')}</Typography>
         </Stack>
       </DialogContent>
