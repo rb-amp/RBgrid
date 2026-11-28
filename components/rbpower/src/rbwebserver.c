@@ -319,7 +319,7 @@ void add_cors_headers(httpd_req_t *req)
     // Include all headers sent by React application
     /* X-API-Key: it is an accepted auth header; without it here cross-origin browser calls using it
      * failed preflight. */
-    httpd_resp_set_hdr(req, "Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-Key, X-API-Version, X-Request-ID, x-request-id, X-FW-SHA256, X-FW-Version");
+    httpd_resp_set_hdr(req, "Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-Key, X-API-Version, X-Request-ID, x-request-id, X-FW-SHA256, X-FW-Version, X-FW-Role");
     /* Cross-origin JS can only read "safelisted" response headers unless exposed: the web app needs
      * Retry-After on 503 (store migration / not-ready) and Content-Disposition on export.csv. */
     httpd_resp_set_hdr(req, "Access-Control-Expose-Headers", "Retry-After, Content-Disposition");
