@@ -38,6 +38,7 @@
 #include "esp_ota_ops.h"
 #include "esp_event.h"
 #include "esp_wifi.h"
+#include "esp_now_hub.h"
 #include "cJSON.h"
 #include "rbpower.h"
 #include "rbhome_types.h"
@@ -273,11 +274,24 @@ static void wifi_ev(void *arg, esp_event_base_t base, int32_t id, void *data)
 }
 static void wifi_tick(void *arg)
 {
-    static uint32_t n = 0;
+    static uint32_t n = 0, b0, r0, s0, p0;
     if (++n % 10) return;   /* every 10 min */
     int64_t d = s_wf_down_us;
-    if (!d) return;
-    char l[160];
+    char l[180];
+    if (!d) {   /* up: the radio's pulse — AP beacon RSSI (frozen = nothing received) and ESP-NOW frames both ways */
+        wifi_ap_record_t ap; int rssi = 0; uint8_t ch = 0;
+        bool assoc = esp_wifi_sta_get_ap_info(&ap) == ESP_OK;
+        if (assoc) { rssi = ap.rssi; ch = ap.primary; }
+        uint8_t ech = 0; uint32_t b = 0, r = 0, st = 0, pr = 0, pi = 0, uc = 0; float i0, i1, sd;
+        if (esp_now_hub_running()) esp_now_hub_get_stats(&ech, &b, &r, &st, &i0, &i1, &sd, &uc, &pr, &pi);
+        snprintf(l, sizeof(l), "wifi: up %s rssi %d ch %u | espnow 10 min: beacons +%lu rt +%lu stats +%lu periods +%lu | heap int %u min %u",
+                 assoc ? "assoc" : "NOT-assoc", rssi, (unsigned)ch, (unsigned long)(b - b0), (unsigned long)(r - r0),
+                 (unsigned long)(st - s0), (unsigned long)(pr - p0),
+                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
+        b0 = b; r0 = r; s0 = st; p0 = pr;
+        if (s_wf_was_up) rbevlog_add(l);
+        return;
+    }
     snprintf(l, sizeof(l), "wifi: still disconnected after %lu min, %lu failed attempt(s), last reason %lu, heap int %u min %u",
              (unsigned long)((esp_timer_get_time() - d) / 60000000LL), (unsigned long)s_wf_fails, (unsigned long)s_wf_last_reason,
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
