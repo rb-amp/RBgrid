@@ -34,6 +34,17 @@ Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.
 - The first install is over USB with all files; later updates come from the hub.
 - Source: the `node2/` folder of this repository (`node/` keeps Node 1.5).
 
+### Switch to ESPHome over the air
+- A hub on this firmware moves to RBgrid for ESPHome 1.3.1 or later without USB. The ESPHome build now uses this
+  hub's flash layout, so the hub keeps its Wi-Fi, points, tariff, settings, history and event log, and comes back on
+  the same network as an ESPHome device.
+- `POST /api/system/ota` with `X-FW-Role: esphome` and the RBgrid-for-ESPHome `.ota.bin` for the hub's chip. Reply
+  `role: "esphome"`. Refusals, with the hub left running as it was: `NOT_ESPHOME_IMAGE` (this firmware or the node
+  firmware), `ESPHOME_TOO_OLD` (an ESPHome image before 1.3.1, another flash layout). A plain upload of an ESPHome
+  image still gets `OTHER_PROJECT`, now pointing to the switch step.
+- Back from ESPHome: upload this firmware's `.bin` over the air from ESPHome; the hub returns with its settings, web
+  app kit and language pack.
+
 ### Web app 1.3.3
 - On a Node 2 card: *Update firmware* (latest release, link or file, with progress), *Make it a hub again*, and
   *Modules* (scan, change address).
