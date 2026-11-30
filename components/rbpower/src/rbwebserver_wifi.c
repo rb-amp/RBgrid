@@ -598,10 +598,13 @@ esp_err_t rbwebserver_wifi_save_handler(httpd_req_t *req)
         return ESP_FAIL;
     }
     
-    // Save and apply WiFi settings
-    rbpower_err_t err = rbwifi_update_sta_config(ssid->valuestring,
-                                                cJSON_IsString(password) ? password->valuestring : "",
-                                                true);
+    /* Save only; the restart below applies it. Reconnecting the STA here (the old
+     * rbwifi_update_sta_config path) put the Wi-Fi task on CPU0 into a disconnect/scan
+     * while this handler flushed the open hours to flash and restarted: on ESP32 that
+     * starved IDLE0 and the hub came back through a task-watchdog reset instead of a
+     * planned restart (C14, 30.11). The network itself was saved either way. */
+    rbpower_err_t err = rbwifi_nvs_save_credentials(ssid->valuestring,
+                                                   cJSON_IsString(password) ? password->valuestring : "");
 
     cJSON_Delete(json);
     if (err != RBPOWER_OK) {
