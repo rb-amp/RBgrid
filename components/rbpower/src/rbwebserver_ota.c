@@ -69,6 +69,30 @@ bool rbwebserver_ota_in_progress(void) { return s_ota_busy; }
 /* rbgrid_app: a node firmware transfer that still uses the passive slot stops before this upload writes it. */
 void rbgrid_hub_ota_starting(void) __attribute__((weak));
 
+
+/* An RBgrid-for-ESPHome image carries this tag from 1.3.1 on (the standalone hub's flash layout). Older ESPHome images
+ * use another layout and would only roll back: they are refused before the boot partition is switched. */
+static bool ota_image_has_esphome_layout_tag(const esp_partition_t *p, size_t len)
+{
+    static const char tag[] = "RBGRID-ESPHOME-LAYOUT:standalone-v1";
+    const size_t tl = sizeof(tag) - 1;
+    uint8_t *buf = malloc(4096 + tl);
+    if (!buf) return false;
+    bool found = false;
+    size_t keep = 0;
+    for (size_t off = 0; off < len && !found; off += 4096) {
+        size_t n = len - off < 4096 ? len - off : 4096;
+        if (esp_partition_read(p, off, buf + keep, n) != ESP_OK) break;
+        size_t have = keep + n;
+        for (size_t i = 0; i + tl <= have; i++)
+            if (buf[i] == 'R' && memcmp(buf + i, tag, tl) == 0) { found = true; break; }
+        keep = have < tl - 1 ? have : tl - 1;
+        memmove(buf, buf + have - keep, keep);
+    }
+    free(buf);
+    return found;
+}
+
 esp_err_t rbwebserver_api_ota_handler(httpd_req_t *req)
 {
     if (req->method == HTTP_POST) { s_ota_busy = true; rbled_process(RBLED_PROC_OTA, true); if (rbgrid_hub_ota_starting) rbgrid_hub_ota_starting(); }
@@ -267,6 +291,14 @@ static esp_err_t ota_upload(httpd_req_t *req)
             httpd_resp_set_status(req, "400 Bad Request");
             httpd_resp_sendstr(req, "{\"status\":\"error\",\"error_code\":\"NOT_NODE_IMAGE\","
                                     "\"message\":\"This file is not the RBgrid node firmware.\"}");
+            return ESP_OK;
+        }
+        if (ask_esphome && other && !is_node && !ota_image_has_esphome_layout_tag(update, (size_t)req->content_len)) {
+            rbpower_diag_printf("FAIL ota: switch to ESPHome refused — '%.31s' is an ESPHome image older than 1.3.1 "
+                                "(another flash layout)", img.project_name);
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, "{\"status\":\"error\",\"error_code\":\"ESPHOME_TOO_OLD\","
+                                    "\"message\":\"This RBgrid for ESPHome image is older than 1.3.1. Use 1.3.1 or later.\"}");
             return ESP_OK;
         }
         if (ask_esphome && (!other || is_node)) {
