@@ -1560,7 +1560,7 @@ static void finalize_1hour_period(rbpower_unit_id_t unit_id)
 
 /* ---- Open-HOUR accumulator persistence (otherwise a mid-hour reboot splits the hour into a
  * PARTIAL flushed record + a second "complete" record missing the pre-reboot quarters) ----
- * The 1HOUR accumulator lives in RAM. It is saved to the config file system (/hr_u<idx>; NVS ns "rbhour" up to
+ * The 1HOUR accumulator lives in RAM. It is saved to the config file system (/hr/u<idx>; NVS ns "rbhour" up to
  * 1.3.0, read once and erased) after every
  * quarter rollup and on a planned restart, and restored at the first quarter after boot when the
  * wall clock is still inside the SAME hour — one complete record, no duplicate. A blob from another
@@ -1620,8 +1620,10 @@ static void hour_persist(uint8_t unit_idx)
     b.acc = *acc;
     /* One image per point no longer fits the hub's NVS (24 KB, shared with Wi-Fi, settings and, on ESPHome, ESPHome
      * itself): with ~18 points NVS ran full and both these images and the lifetime snapshot failed (.157, 30.11). */
-    char path[16]; snprintf(path, sizeof(path), "/hr_u%u", (unsigned)unit_idx);
-    esp_err_t e = littlefs_raw_write(path, &b, sizeof(b));
+    static bool s_hr_dir;   /* own directory: keeps the root directory (config files) small */
+    if (!s_hr_dir) s_hr_dir = (littlefs_raw_mkdir("/hr") == ESP_OK);
+    char path[16]; snprintf(path, sizeof(path), "/hr/u%u", (unsigned)unit_idx);
+    esp_err_t e = littlefs_raw_write_plain(path, &b, sizeof(b));
     if (e != ESP_OK) {
         ESP_LOGE("RBHOME-AGG", "open-hour image u%u NOT saved (%s) — a restart now loses this hour's quarters", unit_idx, esp_err_to_name(e));
         rbpower_diag_printf("FAIL hour persist u%u: %s", unit_idx, esp_err_to_name(e));
@@ -1640,7 +1642,7 @@ static void hour_persist(uint8_t unit_idx)
 
 static void hour_persist_erase(uint8_t unit_idx)
 {
-    char path[16]; snprintf(path, sizeof(path), "/hr_u%u", (unsigned)unit_idx);
+    char path[16]; snprintf(path, sizeof(path), "/hr/u%u", (unsigned)unit_idx);
     size_t sz = 0;
     if (littlefs_raw_size(path, &sz) == ESP_OK) littlefs_raw_remove(path);
     nvs_handle_t nh;
@@ -1659,7 +1661,7 @@ static void hour_restore_once(uint8_t unit_idx)
     s_hour_restore_tried[unit_idx] = true;
     static rbhome_hour_blob_t b;   /* off the stack (rollup holds the home lock) */
     size_t len = 0;
-    char path[16]; snprintf(path, sizeof(path), "/hr_u%u", (unsigned)unit_idx);
+    char path[16]; snprintf(path, sizeof(path), "/hr/u%u", (unsigned)unit_idx);
     esp_err_t e = littlefs_raw_read(path, &b, sizeof(b), &len);
     if (e != ESP_OK) {   /* firmware up to 1.3.0 kept the image in NVS */
         nvs_handle_t nh;
