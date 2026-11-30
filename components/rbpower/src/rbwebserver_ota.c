@@ -228,6 +228,20 @@ static esp_err_t ota_upload(httpd_req_t *req)
                                     "(or the hub's .bin); a .factory.bin is for the USB install.\"}");
             return ESP_OK;
         }
+        unsigned img_chip = (r >= 14) ? ((uint8_t)buf[12] | ((uint8_t)buf[13] << 8)) : 0xFFFFu;
+        if (woff == 0 && img_chip != CONFIG_IDF_FIRMWARE_CHIP_ID) {
+            /* esp_image_header_t.chip_id (offset 12): an image built for the other chip (ESP32 vs ESP32-S3) */
+            if (!to_factory) esp_ota_abort(ota);
+            free(buf);
+            mbedtls_sha256_free(&sha);
+            rbpower_diag_printf("FAIL ota: image built for another chip (id %u, this hub %u) — refused",
+                                img_chip, (unsigned)CONFIG_IDF_FIRMWARE_CHIP_ID);
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, "{\"status\":\"error\",\"error_code\":\"WRONG_CHIP\","
+                                    "\"message\":\"This file is for another chip. Use the file for this hub's chip "
+                                    "(esp32s3 for an ESP32-S3 hub, esp32 for an ESP32 hub).\"}");
+            return ESP_OK;
+        }
         if (to_factory) {
             /* erase-ahead: make sure [woff, woff+r) is erased, one 64 KB block at a time */
             while (f_erased < woff + (size_t)r) {
