@@ -70,6 +70,8 @@ Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.
 
 ### Fixed
 - **`get_schema` capabilities:** `https` is false; the hub serves plain HTTP.
+- **Saving a Wi-Fi network** in the setup page restarts the hub as a planned restart: the open hour is kept, and the
+  hub joins the new network right after the start.
 - **AI assistant:**
   - `detect_anomalies` names the points without enough history (`channels_without_enough_history`);
   - `delete_point` says the point's history is erased with it;
