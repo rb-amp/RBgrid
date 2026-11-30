@@ -42,6 +42,8 @@ Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.
   `role: "esphome"`. Refusals, with the hub left running as it was: `NOT_ESPHOME_IMAGE` (this firmware or the node
   firmware), `ESPHOME_TOO_OLD` (an ESPHome image before 1.3.1, another flash layout). A plain upload of an ESPHome
   image still gets `OTHER_PROJECT`, now pointing to the switch step.
+- Any upload of a file that is not an over-the-air image (a `.factory.bin` for the USB install, for example) gets
+  `NOT_OTA_IMAGE` with "use the .ota.bin file" before anything is written, on both chips.
 - Back from ESPHome: upload this firmware's `.bin` over the air from ESPHome; the hub returns with its settings, web
   app kit and language pack.
 
