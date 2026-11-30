@@ -8,7 +8,7 @@
  * The 5 MB `storage` partition (littlefs, mounted at /storage by the storage layer) holds the web-app build:
  *   /storage/ui/cur/   — the live UI (served)
  *   /storage/ui/next/  — upload staging
- *   /storage/ui/lang/  — the optional language pack
+ *   /storage/ui/lang/  — the optional language pack (<xx>.json.gz, stored and served compressed)
  * Upload protocol:
  *   POST /api/system/ui-upload?path=\<stored\>   raw body (admin token) → /storage/ui/next/\<stored\>
  *   POST /api/system/ui-commit                 body = ui-manifest.json → sha256+size verify of
@@ -227,11 +227,13 @@ esp_err_t rbwebserver_ui_index_handler(httpd_req_t *req)
 }
 
 /* ---------------------------------------------------------------- language pack
- * One device = one user = one language. English is built into the app; ONE alternative pack (JSON, ~110 KB)
- * may live on the hub so an app served by the hub needs no catalog. Stored next to the UI kit but outside
- * cur/next/old, so a UI commit never removes it. A new pack replaces the previous one. */
+ * One device = one user = one language. English is in the app's kit; ONE optional pack may live on the hub so an
+ * app served by the hub needs no catalog. The pack is the published gzip file, stored and served as it is: the hub
+ * never unpacks it, the web app does (DecompressionStream). Stored next to the UI kit but outside cur/next/old, so a
+ * UI commit never removes it. A new pack replaces the previous one. */
 #define LANG_DIR      UIFS_BASE "/lang"   ///< Directory of the stored language pack
-#define LANG_MAX      (200 * 1024)        ///< Maximum language-pack size, bytes
+#define LANG_MAX      (200 * 1024)        ///< Maximum stored (compressed) language-pack size, bytes
+#define LANG_SUFFIX   ".json.gz"          ///< Stored pack file name: <xx>.json.gz
 
 static bool lang_code_ok(const char *c)
 {
@@ -245,9 +247,10 @@ static bool lang_current(char out[3])
     if (!d) return false;
     bool found = false;
     struct dirent *de;
+    const size_t sl = strlen(LANG_SUFFIX);
     while ((de = readdir(d)) != NULL) {
         const char *n = de->d_name;
-        if (strlen(n) == 7 && !strcmp(n + 2, ".json") && isalpha((unsigned char)n[0]) && isalpha((unsigned char)n[1])) {
+        if (strlen(n) == 2 + sl && !strcmp(n + 2, LANG_SUFFIX) && isalpha((unsigned char)n[0]) && isalpha((unsigned char)n[1])) {
             out[0] = n[0]; out[1] = n[1]; out[2] = '\0';
             found = true;
             break;
@@ -257,15 +260,32 @@ static bool lang_current(char out[3])
     return found;
 }
 
-/* GET /lang/<xx>.json — the stored pack as static JSON (404 when absent) */
-static esp_err_t serve_lang(httpd_req_t *req, const char *rel /* "lang/xx.json" */)
+/* remove every stored pack file (and an uncompressed pack of older firmware): one pack at a time */
+static void lang_remove_all(void)
+{
+    DIR *d = opendir(LANG_DIR);
+    if (!d) return;
+    struct dirent *de;
+    char p[UI_MAX_PATH + 256];
+    while ((de = readdir(d)) != NULL) {
+        const char *n = de->d_name;
+        if (n[0] == '.') continue;   /* ".", "..", ".incoming" */
+        snprintf(p, sizeof(p), LANG_DIR "/%s", n);
+        unlink(p);
+    }
+    closedir(d);
+}
+
+/* GET /lang/<xx>.json.gz — the stored gzip bytes as they are (404 when absent). No Content-Encoding: the browser
+ * must hand the compressed bytes to the app, which unpacks them. */
+static esp_err_t serve_lang(httpd_req_t *req, const char *rel /* "lang/xx.json.gz" */)
 {
     char p[UI_MAX_PATH + 32];
     snprintf(p, sizeof(p), UIFS_BASE "/%s", rel);
     FILE *f = fopen(p, "rb");
     if (!f) { httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "language pack not on this hub"); return ESP_FAIL; }
     add_cors_headers(req);
-    httpd_resp_set_type(req, "application/json");
+    httpd_resp_set_type(req, "application/gzip");
     httpd_resp_set_hdr(req, "Cache-Control", "no-cache");   /* the pack can be replaced under the same name */
     char *buf = malloc(UI_CHUNK);
     if (!buf) { fclose(f); httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "oom"); return ESP_FAIL; }
@@ -279,8 +299,10 @@ static esp_err_t serve_lang(httpd_req_t *req, const char *rel /* "lang/xx.json" 
     return ESP_OK;
 }
 
-/* GET  /api/system/lang            → {"code":"de","bytes":N} | {"code":null}
- * POST /api/system/lang?code=xx    body = the pack JSON (admin token) → stored, the previous pack removed */
+/* GET  /api/system/lang  → {"code":"de","bytes":N,"sha256":"<hex>","encoding":"gzip","max_bytes":M}
+ *                          | {"code":null,"encoding":"gzip","max_bytes":M}
+ * POST /api/system/lang?code=xx[&sha256=<hex>]   body = the published pack's gzip bytes (admin token)
+ *      → stored as lang/<xx>.json.gz, the previous pack removed */
 /* The installed UI kit's version (ui-manifest.json ui_version, else version) for the LLM get_hub_info; false = no kit. */
 bool rbwebserver_ui_kit_version(char *out, size_t n)
 {
@@ -320,27 +342,39 @@ esp_err_t rbwebserver_ui_lang_handler(httpd_req_t *req)
     if (!s_mounted) rbwebserver_ui_mount();
     httpd_resp_set_type(req, "application/json");
     if (req->method == HTTP_GET) {
-        char cur[3], p[64], out[80];
+        char cur[3], p[64], out[192], hex[65];
         if (s_mounted && lang_current(cur)) {
-            struct stat st; snprintf(p, sizeof(p), LANG_DIR "/%s.json", cur);
+            struct stat st; snprintf(p, sizeof(p), LANG_DIR "/%s" LANG_SUFFIX, cur);
             long sz = (stat(p, &st) == 0) ? (long)st.st_size : 0;
-            snprintf(out, sizeof(out), "{\"code\":\"%s\",\"bytes\":%ld,\"max_bytes\":%d}", cur, sz, LANG_MAX);
+            if (!sha256_file(p, hex)) hex[0] = '\0';
+            snprintf(out, sizeof(out), "{\"code\":\"%s\",\"bytes\":%ld,\"sha256\":\"%s\",\"encoding\":\"gzip\",\"max_bytes\":%d}",
+                     cur, sz, hex, LANG_MAX);
         } else {
-            snprintf(out, sizeof(out), "{\"code\":null,\"max_bytes\":%d}", LANG_MAX);
+            snprintf(out, sizeof(out), "{\"code\":null,\"encoding\":\"gzip\",\"max_bytes\":%d}", LANG_MAX);
         }
         return httpd_resp_sendstr(req, out);
     }
     if (!rbapi_require_auth(req)) return ESP_FAIL;
     if (!s_mounted) { httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "UI storage not mounted"); return ESP_FAIL; }
-    char query[64] = {0}, code[8] = {0};
+    char query[192] = {0}, code[8] = {0}, want[72] = {0};
     if (httpd_req_get_url_query_str(req, query, sizeof(query)) != ESP_OK ||
         httpd_query_key_value(query, "code", code, sizeof(code)) != ESP_OK || !lang_code_ok(code)) {
         httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "?code= must be an ISO 639-1 code (2 letters)");
         return ESP_FAIL;
     }
     code[0] = (char)tolower((unsigned char)code[0]); code[1] = (char)tolower((unsigned char)code[1]);
+    if (httpd_query_key_value(query, "sha256", want, sizeof(want)) == ESP_OK) {
+        bool hex_ok = strlen(want) == 64;
+        for (int i = 0; hex_ok && i < 64; i++) {
+            want[i] = (char)tolower((unsigned char)want[i]);
+            hex_ok = isxdigit((unsigned char)want[i]) != 0;
+        }
+        if (!hex_ok) { httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "sha256 must be 64 hex characters"); return ESP_FAIL; }
+    } else {
+        want[0] = '\0';
+    }
     if (req->content_len <= 0 || req->content_len > LANG_MAX) {
-        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "pack missing or larger than 200 KB");
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "pack missing or larger than 200 KB (compressed)");
         return ESP_FAIL;
     }
     mkdir(UIFS_BASE, 0775);
@@ -350,34 +384,53 @@ esp_err_t rbwebserver_ui_lang_handler(httpd_req_t *req)
     if (!f) { httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "open failed"); return ESP_FAIL; }
     char *buf = malloc(UI_CHUNK);
     if (!buf) { fclose(f); remove(tmp); httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "oom"); return ESP_FAIL; }
-    int remaining = req->content_len, stalls = 0;
-    bool first = true, ok = true;
+    int remaining = req->content_len, stalls = 0, seen = 0;
+    unsigned char magic[2] = {0, 0};
+    bool ok = true;
+    mbedtls_sha256_context sha;
+    mbedtls_sha256_init(&sha);
+    mbedtls_sha256_starts(&sha, 0);
     while (remaining > 0) {
         int r = httpd_req_recv(req, buf, remaining > UI_CHUNK ? UI_CHUNK : remaining);
         if (r == HTTPD_SOCK_ERR_TIMEOUT && ++stalls <= 3) continue;
         if (r <= 0) { ok = false; break; }
         stalls = 0;
-        if (first) {   /* cheap sanity: a JSON object, not some other file */
-            int k = 0; while (k < r && (buf[k] == ' ' || buf[k] == '\n' || buf[k] == '\r' || buf[k] == '\t')) k++;
-            if (k < r && buf[k] != '{') { ok = false; break; }
-            first = false;
-        }
+        for (int k = 0; k < r && seen < 2; k++) magic[seen++] = (unsigned char)buf[k];   /* may span two reads */
+        mbedtls_sha256_update(&sha, (const unsigned char *)buf, r);
         if (fwrite(buf, 1, r, f) != (size_t)r) { ok = false; break; }
         remaining -= r;
     }
+    unsigned char dig[32];
+    mbedtls_sha256_finish(&sha, dig);
+    mbedtls_sha256_free(&sha);
     free(buf);
     fclose(f);
     if (!ok || remaining != 0) {
         remove(tmp);
-        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "upload broke or the body is not a JSON object");
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "upload broke");
         return ESP_FAIL;
     }
-    char cur[3], p[64];
-    if (lang_current(cur)) { snprintf(p, sizeof(p), LANG_DIR "/%s.json", cur); remove(p); }   /* at most one pack */
-    snprintf(p, sizeof(p), LANG_DIR "/%s.json", code);
+    if (seen < 2 || magic[0] != 0x1f || magic[1] != 0x8b) {
+        remove(tmp);
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "the body is not a gzip file (send the published <code>.json.gz as it is)");
+        return ESP_FAIL;
+    }
+    char got[65];
+    for (int i = 0; i < 32; i++) sprintf(got + i * 2, "%02x", dig[i]);
+    got[64] = '\0';
+    if (want[0] && strcmp(want, got) != 0) {
+        remove(tmp);
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "sha256 of the body does not match ?sha256=");
+        return ESP_FAIL;
+    }
+    char p[64];
+    snprintf(p, sizeof(p), LANG_DIR "/%s" LANG_SUFFIX, code);
+    /* the new pack waits in .incoming (lang_remove_all skips dot files) while the old pack goes: never two packs */
+    lang_remove_all();
     if (rename(tmp, p) != 0) { remove(tmp); httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "store failed"); return ESP_FAIL; }
-    char out[96];
-    snprintf(out, sizeof(out), "{\"status\":\"ok\",\"code\":\"%s\",\"bytes\":%d}", code, req->content_len);
+    char out[192];
+    snprintf(out, sizeof(out), "{\"status\":\"ok\",\"code\":\"%s\",\"bytes\":%d,\"sha256\":\"%s\",\"encoding\":\"gzip\"}",
+             code, req->content_len, got);
     ESP_LOGI(TAG, "language pack '%s' stored (%d B)", code, req->content_len);
     return httpd_resp_sendstr(req, out);
 }
@@ -394,10 +447,10 @@ esp_err_t rbwebserver_ui_file_handler(httpd_req_t *req)
     char rel[UI_MAX_PATH];
     const char *uri = req->uri;
     size_t len = strcspn(uri, "?");                 /* strip query */
-    if (len == 13 && !strncmp(uri, "/lang/", 6) && !strncmp(uri + 8, ".json", 5) &&
-        isalpha((unsigned char)uri[6]) && isalpha((unsigned char)uri[7])) {   /* /lang/xx.json — served without a UI kit too */
+    if (len == 6 + 2 + strlen(LANG_SUFFIX) && !strncmp(uri, "/lang/", 6) && !strncmp(uri + 8, LANG_SUFFIX, strlen(LANG_SUFFIX)) &&
+        isalpha((unsigned char)uri[6]) && isalpha((unsigned char)uri[7])) {   /* /lang/xx.json.gz — served without a UI kit too */
         if (!s_mounted) rbwebserver_ui_mount();
-        char lr[16]; snprintf(lr, sizeof(lr), "lang/%c%c.json", tolower((unsigned char)uri[6]), tolower((unsigned char)uri[7]));
+        char lr[24]; snprintf(lr, sizeof(lr), "lang/%c%c" LANG_SUFFIX, tolower((unsigned char)uri[6]), tolower((unsigned char)uri[7]));
         return serve_lang(req, lr);
     }
     if (!rbwebserver_ui_installed()) {
