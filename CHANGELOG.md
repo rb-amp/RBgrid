@@ -44,6 +44,7 @@ Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.
   image still gets `OTHER_PROJECT`, now pointing to the switch step.
 - Any upload of a file that is not an over-the-air image (a `.factory.bin` for the USB install, for example) gets
   `NOT_OTA_IMAGE` with "use the .ota.bin file" before anything is written, on both chips.
+- A file built for the other chip gets `WRONG_CHIP`, naming the file to use, before anything is written.
 - Back from ESPHome: upload this firmware's `.bin` over the air from ESPHome; the hub returns with its settings, web
   app kit and language pack.
 
