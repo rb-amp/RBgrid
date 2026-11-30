@@ -754,9 +754,17 @@ static void node_healer_task(void *arg)
             static const uint8_t z[12] = {0};
             if (!s_dev[i] || memcmp(s_dev_uid[i], z, 12) == 0) continue;
             if (xSemaphoreTake(s_rbamp_lock, pdMS_TO_TICKS(5000)) != pdTRUE) break;
-            uint8_t u[12];
+            /* A replaced module = the same other UID twice in a row, not all 0x00 / 0xFF. One read that differs (a
+             * glitch on the bus, a module browning out for a moment) restarted a node with all its modules in place. */
+            uint8_t u[12], u2[12];
+            static const uint8_t ff[12] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
             esp_log_level_set("i2c.master", ESP_LOG_NONE); esp_log_level_set("rbamp", ESP_LOG_NONE);
-            bool other = rbamp_read_uid(s_dev[i], u) == ESP_OK && memcmp(u, s_dev_uid[i], 12) != 0;
+            bool other = rbamp_read_uid(s_dev[i], u) == ESP_OK && memcmp(u, s_dev_uid[i], 12) != 0 &&
+                         memcmp(u, z, 12) != 0 && memcmp(u, ff, 12) != 0;
+            if (other) {
+                vTaskDelay(pdMS_TO_TICKS(50));
+                other = rbamp_read_uid(s_dev[i], u2) == ESP_OK && memcmp(u2, u, 12) == 0;
+            }
             esp_log_level_set("i2c.master", ESP_LOG_INFO); esp_log_level_set("rbamp", ESP_LOG_INFO);
             xSemaphoreGive(s_rbamp_lock);
             if (other) {
@@ -849,7 +857,12 @@ static void node_module_task(void *arg)
  * TX) stays as-is. */
 static void node_ensure_hub_peer(void)
 {
+    /* Called from pair_task (every 0.5 s) and realtime_task: the radio link must not depend on the module bus.
+     * realtime_task alone used to bring the peer up, so a stuck I2C read there kept the node silent after a
+     * re-pair (bench 29.11: paired, then no frame to the hub for 150 s → pairing again, for hours). */
+    static volatile uint8_t busy = 0;
     if (s_hub_enc_peer || !s_hub_mac_valid) return;
+    if (__atomic_test_and_set(&busy, __ATOMIC_ACQUIRE)) return;
     esp_now_peer_info_t p = { .channel = 0, .ifidx = WIFI_IF_STA, .encrypt = true };
     memcpy(p.peer_addr, s_hub_mac, 6);
     memcpy(p.lmk, s_my_lmk, 16);
@@ -860,6 +873,41 @@ static void node_ensure_hub_peer(void)
                  s_hub_mac[0],s_hub_mac[1],s_hub_mac[2],s_hub_mac[3],s_hub_mac[4],s_hub_mac[5]);
     } else {
         ESP_LOGW(TAG, "B3b: enc hub peer add failed: %s", esp_err_to_name(e));
+    }
+    __atomic_clear(&busy, __ATOMIC_RELEASE);
+}
+
+/* Module bus health (realtime_task, 1-s cycle). A cycle where every read failed counts as a dead bus. The ESP32-S3
+ * I2C controller can stay "busy" after a NACK/timeout until it is reset (bench 29.11: every read timed out for
+ * hours, rbn_rt spun in the driver, a node restart cured it at once). 10 s dead → bus reset; 60 s → restart
+ * (finished periods wait in flash and go out after the restart). */
+#define RBN_I2C_RESET_S    10
+#define RBN_I2C_RESTART_S  60
+static void node_i2c_health(bool tried, bool any_ok)
+{
+    static int64_t dead_since = 0;
+    static bool reset_done = false;
+    if (!tried) return;
+    if (any_ok) {
+        if (dead_since) ESP_LOGW(TAG, "module bus answers again");
+        dead_since = 0; reset_done = false; return;
+    }
+    int64_t now = esp_timer_get_time();
+    if (!dead_since) dead_since = now;
+    if (!reset_done && now - dead_since > RBN_I2C_RESET_S * 1000000LL && s_i2c_bus) {
+        esp_err_t e = ESP_FAIL;
+        if (xSemaphoreTake(s_rbamp_lock, pdMS_TO_TICKS(2000)) == pdTRUE) {
+            e = i2c_master_bus_reset(s_i2c_bus);
+            xSemaphoreGive(s_rbamp_lock);
+        }
+        ESP_LOGW(TAG, "module bus: no read answered for %d s → bus reset: %s", RBN_I2C_RESET_S, esp_err_to_name(e));
+        reset_done = true;
+    }
+    if (now - dead_since > RBN_I2C_RESTART_S * 1000000LL) {
+        ESP_LOGE(TAG, "module bus: no read answered for %d s → restarting the node (held periods stay in flash)",
+                 RBN_I2C_RESTART_S);
+        vTaskDelay(pdMS_TO_TICKS(200));
+        esp_restart();
     }
 }
 
@@ -883,6 +931,7 @@ static void realtime_task(void *arg)
         rbn_realtime_t *m = (rbn_realtime_t *)buf;
         rbn_hdr_init(&m->h, RBN_MSG_REALTIME, seq++, 0);
         uint8_t rc = 0;
+        bool i2c_tried = false, i2c_ok = false;
         for (int i = 0; i < RBN_FLEET_N && rc < RBN_HUB_MAX_CH; i++) {
             if (!s_dev[i]) continue;
             uint8_t n = mod_chans(i);
@@ -893,7 +942,10 @@ static void realtime_task(void *arg)
                  * holds it (e.g. during a slow snapshot after a hub reboot), skip this cycle and keep
                  * realtime flowing. This is the realtime-resume guarantee standfw flagged. */
                 if (xSemaphoreTake(s_rbamp_lock, pdMS_TO_TICKS(200)) != pdTRUE) continue;
-                rbamp_read_current(s_dev[i], ch, &ii);
+                esp_err_t re = rbamp_read_current(s_dev[i], ch, &ii);
+                i2c_tried = true;
+                if (re != ESP_OK) { xSemaphoreGive(s_rbamp_lock); break; }   /* this module is not answering: next one */
+                i2c_ok = true;
                 if (s_dev_vhw[i]) { v = mod_voltage(i, ch); rbamp_read_power(s_dev[i], ch, &p);
                                     rbamp_read_power_factor(s_dev[i], ch, &pf); rbamp_read_frequency(s_dev[i], &f); }
                 xSemaphoreGive(s_rbamp_lock);
@@ -912,6 +964,7 @@ static void realtime_task(void *arg)
                 .p_active = 230.0f, .pf_x1000 = 1000, .freq_x100 = 5000, .flags = 0x01 };
             rc = 1;
         }
+        node_i2c_health(i2c_tried, i2c_ok);
         m->rec_count = rc;
         size_t len = sizeof(rbn_realtime_t) + (size_t)rc * sizeof(rbn_rt_rec_t);
 #if RBN_FREERUN
@@ -1446,6 +1499,7 @@ static void pair_task(void *arg)
     int64_t chan_list_sent_us = 0;
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(500));
+        node_ensure_hub_peer();   /* the data path back up right after (re)pairing, whatever the module bus does */
         if (s_ack2_pending) pair_ack2_apply();
         if (s_cfg_pending) node_config_apply();
         if (s_learn_hub_pending) {   /* 1.4-paired node: keep the hub that answers us encrypted as the paired hub */
@@ -1460,14 +1514,24 @@ static void pair_task(void *arg)
             s_learn_hub_pending = false;
         }
         if (++tick % 10) continue;   /* the rest every 5 s */
-        /* Re-pair on stale link: no encrypted reply for >150 s while locked → the hub dropped us (removed) or uses
-         * another key (a different hub) — pair again. */
+        /* The hub answered encrypted again after a silence (s_paired set back by PERIOD_ACK / TIME_RESP): same key,
+         * nothing to re-pair. */
+        if (s_repairing && s_paired && s_hub_enc_peer && s_last_enc_reply_us != 0 &&
+            (esp_timer_get_time() - s_last_enc_reply_us) < 150LL * 1000000LL) {
+            s_repairing = false;
+            ESP_LOGW(TAG, "hub answers again → link resumed with the same key");
+        }
+        /* Re-pair on stale link: no encrypted reply for >150 s while locked → the hub dropped us (removed), uses
+         * another key (a different hub), or was only silent for a while (its radio busy, a long restart). Ask to pair
+         * again but keep the encrypted data path: a hub that still holds us answers it (PERIOD_ACK / TIME_RESP) and
+         * the node goes on with no user action; a hub that forgot us pairs it in its window (PAIR_ACK2 re-keys).
+         * Before, the data path was dropped too, so a hub back from a long silence never heard the node again and
+         * the user had to pair it by hand (bench 29.11). */
         if (s_paired && s_ch_locked && s_last_enc_reply_us != 0 &&
             (esp_timer_get_time() - s_last_enc_reply_us) > 150LL * 1000000LL) {
             s_paired = false;
-            s_hub_enc_peer = false;
             s_repairing = true;   /* another hub's beacon may now lock the channel if ours stays silent (moving the node) */
-            ESP_LOGW(TAG, "no encrypted hub reply >150s → pairing again");
+            ESP_LOGW(TAG, "no encrypted hub reply >150s → asking to pair again (data path kept for the same hub)");
         }
         /* Our paired hub gone while we scan (it was switched off or replaced, and the node restarted): with no beacon
          * from it for >150 s, let another hub's beacon lock the channel and pair again. Without this, a node whose
@@ -1475,8 +1539,7 @@ static void pair_task(void *arg)
         if (!s_ch_locked && s_paired_hub_set && !s_repairing &&
             (esp_timer_get_time() - s_paired_hub_seen_us) > 150LL * 1000000LL) {
             s_paired = false;
-            s_hub_enc_peer = false;
-            s_repairing = true;
+            s_repairing = true;   /* the data path stays: our hub back on (power, restart) answers it with no re-pair */
             ESP_LOGW(TAG, "paired hub silent >150s while scanning → another hub may take the node (pairing again)");
         }
         /* CHAN_LIST: tell the paired hub which inputs this node has (a module added or readdressed brings new ones) */
@@ -1790,6 +1853,13 @@ void app_main(void)
     ESP_LOGI(TAG, "RBgrid Node sync-prototype boot. MAC=%02X:%02X:%02X:%02X:%02X:%02X ch=%d",
              mac[0],mac[1],mac[2],mac[3],mac[4],mac[5], s_cfg_channel);
     memcpy(s_own_mac, mac, 6);
+    {   /* why the last run ended: power-on, a panic, the task watchdog (a stuck task), brownout, or our own restart */
+        static const char *const RR[] = { "unknown", "power-on", "external pin", "software restart", "panic",
+            "interrupt watchdog", "task watchdog", "other watchdog", "deep sleep", "brownout", "SDIO", "USB", "JTAG",
+            "eFuse", "power glitch", "CPU lockup" };
+        esp_reset_reason_t rr = esp_reset_reason();
+        ESP_LOGW(TAG, "boot: reset reason %s (%d)", (unsigned)rr < sizeof(RR) / sizeof(RR[0]) ? RR[rr] : "?", (int)rr);
+    }
     load_pmk();                                /* runtime PMK (NVS-configurable) — before set_pmk + LMK derive */
     load_ch_mask();                            /* F5: channels the hub switched off */
     rbn_derive_lmk_from(s_pmk, s_own_mac, s_my_lmk);   /* B3b: our link key = HMAC(PMK, own_mac); hub derives the same */
