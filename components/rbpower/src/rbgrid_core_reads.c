@@ -392,7 +392,14 @@ char *rbgrid_build_schema_json(void)
     /* API contract v4 (additive): build flavor, hardware profile, storage state, the
      * per-source electrical key sets and the quality-bit dictionary. */
     cJSON_AddStringToObject(root, "build", "full");
+    /* The chip this firmware is built for: the web app checks firmware files against it (an S3 hub reported the
+     * ESP32 profile and the app refused S3 files, 30.11). hw_profile follows the chip. */
+    cJSON_AddStringToObject(root, "idf_target", CONFIG_IDF_TARGET);
+#if CONFIG_IDF_TARGET_ESP32S3
+    cJSON_AddStringToObject(root, "hw_profile", "esp32s3-psram");
+#else
     cJSON_AddStringToObject(root, "hw_profile", "esp32-wrover-psram");
+#endif
     cJSON_AddStringToObject(root, "storage_state", rbstats_store_state_str());
     cJSON_AddStringToObject(root, "stats_media", rbmedia_stats_media_str());   /* "none" = statistics chip missing */
     cJSON_AddNumberToObject(root, "history_slots", (rbmedia_mode() == RBMEDIA_NONE ? 0 : rbpower_flash_max_usable_slots()));   /* points that can keep history */
