@@ -52,6 +52,10 @@ Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.
   `node_module` (scan or address result); per node `version` and `chip`.
 - The AI assistant's node tool gains `module` (scan, change address). Node firmware updates stay on the hub's own
   page, like the hub's: `hub_page_only` lists `node_firmware_update`.
+- **Language pack, compressed.** `POST /api/system/lang?code=xx` takes the published `xx.json.gz` as it is, with an
+  optional `sha256` of the body. The hub stores the compressed file (up to 200 KB) and serves it at
+  `/lang/xx.json.gz`; the web app unpacks it. `GET /api/system/lang` gives `sha256` and `"encoding":"gzip"`.
+  The uncompressed `/lang/xx.json` path is gone.
 
 ### Fixed
 - **`get_schema` capabilities:** `https` is false; the hub serves plain HTTP.
@@ -63,6 +67,7 @@ Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.
 ### Upgrade notes
 - **The hub firmware files:** `main_release.bin` for ESP32 (WROVER), `main_release_s3.bin` for ESP32-S3.
 - **What stays across the update:** configuration, tokens, history, node pairings.
+- **Language pack:** a pack stored by an earlier firmware is not used; the web app stores the compressed pack again.
 - **Nodes:** Node 1.5 needs no change. Node 2.0 is installed over USB once; after that it updates from the hub.
 
 ## v1.3.0 — 2026-11-26
