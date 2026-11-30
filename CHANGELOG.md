@@ -48,7 +48,7 @@ Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.
 - Back from ESPHome: upload this firmware's `.bin` over the air from ESPHome; the hub returns with its settings, web
   app kit and language pack.
 
-### Web app 1.3.6
+### Web app 1.3.2
 - On a Node 2 card: *Update firmware* (latest release, link or file, with progress), *Make it a hub again*, and
   *Modules* (scan, change address).
 - On the hub's firmware page: *Turn this hub into a node* (ESP32-S3 hubs) and *Move this hub to ESPHome* (both
