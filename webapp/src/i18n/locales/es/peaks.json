@@ -1,0 +1,21 @@
+{
+  "title": "Picos de importación",
+  "hint": "La mayor importación en la entrada de red en el ciclo de facturación, todas las fases juntas. Las tarifas de potencia facturan con estos valores. Solo medición: no cambia ningún importe en la app.",
+  "cycleSince": "Ciclo desde {date}",
+  "cycleNotStarted": "El ciclo empieza cuando el hub conozca la hora.",
+  "max15": "Media de 15 min más alta",
+  "maxHour": "Media horaria más alta",
+  "top3": "Media de los 3 días más altos",
+  "endingAt": "hasta el {at}",
+  "from": "desde el {at}",
+  "thisHour": "Esta hora (desde el {at}): {kwh} kWh hasta ahora",
+  "prev": "Ciclo anterior (desde {date})",
+  "cycleDay": "El ciclo empieza el día",
+  "dayN": "día {n} del mes",
+  "reset": "Poner a cero",
+  "resetTitle": "¿Poner a cero los picos?",
+  "resetBody": "Se borran las cifras de este ciclo y el conteo vuelve a empezar ahora.",
+  "cycleDayTitle": "¿Empezar el ciclo el día {n}?",
+  "cycleDayBody": "Un ciclo nuevo empieza ahora; los picos actuales pasan a «ciclo anterior».",
+  "cycleDayConfirm": "Iniciar un ciclo nuevo"
+}

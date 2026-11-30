@@ -1,0 +1,15 @@
+{
+  "notFound": "Aparelho não encontrado",
+  "notFoundWhy": "O hub não tem esse grupo de fases de um aparelho — pode ter sido renomeado ou dividido.",
+  "now": "Agora",
+  "perHour": "Por hora",
+  "today": "Hoje",
+  "todayMoney": "Hoje ≈ {money} ao preço médio do dia.",
+  "trend": "Energia no período",
+  "trendAria": "Energia de {name} por intervalo do período",
+  "phases": "As fases do aparelho",
+  "periodTotal": "Para o período",
+  "periodSum": "Total do período: {wh}",
+  "atAvg": "dos registos do hub, hoje ao preço médio do dia",
+  "phasesCaption": "agora e hoje"
+}

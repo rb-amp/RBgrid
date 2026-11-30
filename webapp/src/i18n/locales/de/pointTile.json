@@ -1,0 +1,12 @@
+{
+  "offline": "○ offline",
+  "alarm": "⚠ Alarm",
+  "basicReversed": "Sensor verkehrt herum — nicht gemessen",
+  "noChannel": "○ kein solcher Kanal am Modul",
+  "phasesN": "{n} Phasen",
+  "partsOffline": "{n} von {of} Phasen offline",
+  "allPhases": "alle Phasen",
+  "openAppliance": "Gerät „{name}“ öffnen",
+  "showPhases": "Phasen anzeigen",
+  "hidePhases": "Phasen ausblenden"
+}

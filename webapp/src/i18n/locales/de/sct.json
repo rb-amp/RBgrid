@@ -1,0 +1,5 @@
+{
+  "uncalibrated": "der Kanal ist nicht kalibriert",
+  "gain_unexpected": "die Verstärkung des Kanals passt nicht zum Stromwandler-Modell",
+  "unknown_model": "das Modul kennt dieses Stromwandler-Modell nicht"
+}

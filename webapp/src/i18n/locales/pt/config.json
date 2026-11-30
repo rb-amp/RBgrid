@@ -1,0 +1,22 @@
+{
+  "title": "Definições",
+  "panelSystem": "Instalação",
+  "panelTariff": "Tarifa",
+  "panelUnits": "Pontos",
+  "tariffElsewhere": "O plano tarifário, as zonas e os preços são definidos na página «Tarifas».",
+  "openTariffs": "Abrir «Tarifas»",
+  "unitsElsewhere": "Os nomes, as funções, as fases, as potências nominais e o limite da entrada estão na página de cada ponto, em «Pontos».",
+  "openPoints": "Abrir «Pontos»",
+  "secSite": "Instalação",
+  "secUi": "Interface",
+  "secNetwork": "Rede e hora",
+  "secIntegrations": "Integrações",
+  "secSecurity": "Segurança",
+  "secDevice": "Dispositivo",
+  "sectionsAria": "Secções das definições",
+  "aiElsewhere": "O emparelhamento dos assistentes de IA e o que podem fazer estão numa página própria.",
+  "openAi": "Abrir assistentes de IA",
+  "panelWizard": "Assistente de configuração",
+  "wizardText": "Percorre passo a passo a ligação, a instalação e a hora, os sensores, a tarifa e as integrações.",
+  "openWizard": "Abrir o assistente"
+}

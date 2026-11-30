@@ -29,6 +29,12 @@ describe('contract v4 schema keys', () => {
     expect(isStorageMigrating(caps)).toBe(false);
   });
 
+  it('the chip only from idf_target, never from hw_profile (30.11: an S3 hub reports esp32-wrover-psram)', () => {
+    expect(deriveCapabilities(liveSchema).chipTarget).toBeNull();
+    expect(deriveCapabilities({ ...liveSchema, idf_target: 'esp32s3' }).chipTarget).toBe('esp32s3');
+    expect(deriveCapabilities({ ...liveSchema, idf_target: '' }).chipTarget).toBeNull();
+  });
+
   it('history_slots: the hub\'s own number, null when absent (root history-slots 23.11)', () => {
     expect(deriveCapabilities(liveSchema).historySlots).toBeNull();
     expect(deriveCapabilities({ ...liveSchema, history_slots: 49 }).historySlots).toBe(49);

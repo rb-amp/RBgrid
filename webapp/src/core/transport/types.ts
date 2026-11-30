@@ -88,7 +88,7 @@ export interface OtaResult {
   status: string;
   message: string;
   partition: string;
-  /** fw 1.3.1: "node" when the hub took the node firmware (X-FW-Role: node). */
+  /** fw 1.3.1: "node" / "esphome" when the hub took the node firmware or RBgrid for ESPHome (X-FW-Role). */
   role?: string;
 }
 
@@ -98,8 +98,9 @@ export interface OtaOptions {
   sha256?: string;
   /** Checked against the image's esp_app_desc before set_boot. */
   version?: string;
-  /** fw 1.3.1: `X-FW-Role: node` — the hub takes the RBgrid node firmware and restarts as a node. */
-  role?: 'node';
+  /** fw 1.3.1: `X-FW-Role` — `node`: the hub takes the RBgrid node firmware and restarts as a node;
+   *  `esphome`: it takes RBgrid for ESPHome 1.3.1+ and restarts as an ESPHome device (no web app any more). */
+  role?: 'node' | 'esphome';
   onProgress?: (fraction: number) => void;
 }
 

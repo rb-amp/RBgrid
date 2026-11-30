@@ -68,7 +68,7 @@ export const InterfacePanel: React.FC = () => {
           {langs.map((l) => (
             // Each language in its own name — a reader who can't read the current one still finds theirs.
             <MenuItem key={l.code} value={l.code} lang={l.code} disabled={!accepts(l.code)}>
-              {l.label}{accepts(l.code) ? '' : ` — ${t('ui.languageHubNo')}`}
+              {l.label}{l.coverage != null && l.coverage < 100 ? ` · ${t('ui.languageCoverage', { n: l.coverage })}` : ''}{accepts(l.code) ? '' : ` — ${t('ui.languageHubNo')}`}
             </MenuItem>
           ))}
           {hubCode && !langs.some((l) => l.code === hubCode) && <MenuItem value={hubCode}>{hubCode}</MenuItem>}

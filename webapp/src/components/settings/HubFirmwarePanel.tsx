@@ -16,8 +16,8 @@ import type { HubVersion } from '../../types/hubEvents';
 import { t } from '../../i18n';
 import { useConfirm } from '../common/ConfirmDialog';
 import { sha256Hex } from '../devices/moduleFw';
-import { AppImage, parseAppImage, imageProblem, sameBuild, otaVerdict } from './hubFw';
-import { HubToNodeSection, hubOtaFailText } from './HubToNodeSection';
+import { AppImage, parseAppImage, imageProblem, sameBuild, otaVerdict, hasEsphomeTag } from './hubFw';
+import { HubToEsphomeSection, HubToNodeSection, hubOtaFailText } from './HubToNodeSection';
 
 type Stage = 'idle' | 'uploading' | 'restarting' | 'confirming' | 'confirmed' | 'rolledBack' | 'unconfirmed' | 'error';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -47,7 +47,7 @@ export const HubFirmwarePanel: React.FC = () => {
     const buf = await f.arrayBuffer();
     const parsed = parseAppImage(buf);
     if (typeof parsed === 'string') { setFile({ name: f.name, buf, img: null, problem: parsed }); return; }
-    setFile({ name: f.name, buf, img: parsed, problem: imageProblem(parsed, { project: hub?.project, hwProfile: caps.hwProfile }) });
+    setFile({ name: f.name, buf, img: parsed, problem: imageProblem(parsed, { project: hub?.project, target: caps.chipTarget }, hasEsphomeTag(buf)) });
   };
 
   const run = async () => {
@@ -59,7 +59,7 @@ export const HubFirmwarePanel: React.FC = () => {
       const sha256 = await sha256Hex(file.buf);
       await session.transport.postOta(file.buf, { ...(sha256 ? { sha256 } : {}), onProgress: (p) => alive.current && setPct(Math.round(p * 100)) });
     } catch (e) {
-      // fw 1.1.6: a second image within ~60 s of the last one → 409 IMAGE_NOT_CONFIRMED; fw 1.3.1: NODE_IMAGE / OTHER_PROJECT.
+      // fw 1.1.6: a second image within ~60 s of the last one → 409 IMAGE_NOT_CONFIRMED; fw 1.3.1: NODE_IMAGE / OTHER_PROJECT (an ESPHome file: the switch step below).
       setErr(hubOtaFailText(e));
       setStage('error');
       return;
@@ -119,7 +119,7 @@ export const HubFirmwarePanel: React.FC = () => {
         {file && (
           <Typography variant="body2" sx={{ wordBreak: 'break-all' }}>
             {file.name} · {Math.round(file.buf.byteLength / 1024)} KB
-            {img ? ` · ${t('hubFw.image', { version: img.version, built: img.built, idf: img.idf })}` : ''}
+            {img ? ` · ${t('hubFw.image', { version: img.version, built: img.built || '—', idf: img.idf })}` : ''}
           </Typography>
         )}
         {file?.problem && <Alert severity="error">{t(`hubFw.problem_${file.problem}`, { project: hub?.project ?? '—' })}</Alert>}
@@ -137,7 +137,8 @@ export const HubFirmwarePanel: React.FC = () => {
         {stage === 'rolledBack' && <Alert severity="error">{t('hubFw.rolledBack')}</Alert>}
         {stage === 'unconfirmed' && <Alert severity="warning">{t('hubFw.unconfirmed')}</Alert>}
         {stage === 'error' && <Alert severity="error">{t('hubFw.failed', { reason: err })}</Alert>}
-        <HubToNodeSection hwProfile={caps.hwProfile} version={hub?.version} busy={running} />
+        <HubToNodeSection target={caps.chipTarget} version={hub?.version} project={hub?.project} busy={running} />
+        <HubToEsphomeSection target={caps.chipTarget} version={hub?.version} project={hub?.project} busy={running} />
       </Stack>
     </PanelCard>
   );

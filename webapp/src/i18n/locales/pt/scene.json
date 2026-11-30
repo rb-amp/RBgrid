@@ -1,0 +1,11 @@
+{
+  "aria": "Cena da casa: {summary}",
+  "gridImport": "Rede · a importar",
+  "gridExport": "Rede · a exportar",
+  "houseShare": "Casa · {pct}% do solar",
+  "legendAria": "Valores na cena",
+  "note": "A espessura da linha mostra a potência. O tamanho dos objetos não significa nada.",
+  "toggleAria": "Vista do esquema da casa",
+  "viewSchema": "Diagrama",
+  "viewScene": "Cena"
+}

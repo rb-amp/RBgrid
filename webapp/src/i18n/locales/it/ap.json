@@ -1,0 +1,22 @@
+{
+  "title": "Punto di accesso dell'hub",
+  "network": "Rete {ssid}",
+  "userSet": "la sua password",
+  "firstLogin": "password del primo accesso",
+  "remind": "La rete Wi-Fi propria dell'hub usa ancora la password del primo accesso. Ne imposti una sua, così che possa collegarvisi solo lei.",
+  "newLabel": "Nuova password del punto di accesso",
+  "help": "8–63 caratteri: lettere latine, cifre, simboli. Si applica subito con questo pulsante, a parte la barra della sezione — i dispositivi sulla Wi-Fi dell'hub si ricollegano.",
+  "bad": "8–63 caratteri, solo lettere latine, cifre e simboli.",
+  "save": "Cambia password",
+  "reset": "Torna alla password del primo accesso",
+  "confirmTitle": "Cambiare la password Wi-Fi dell'hub?",
+  "resetTitle": "Tornare alla password del primo accesso?",
+  "confirmBody": "I telefoni e i portatili collegati alla rete Wi-Fi propria dell'hub si disconnettono e richiedono la nuova password.",
+  "saved": "Password del punto di accesso cambiata.",
+  "resetDone": "La password del primo accesso è di nuovo attiva.",
+  "afterRestart": "Ha effetto dopo un riavvio.",
+  "needToken": "Per cambiarla serve il token di amministratore (Impostazioni → Sicurezza).",
+  "rejected": "L'hub ha rifiutato la password: 8–63 caratteri stampabili.",
+  "saveError": "Impossibile cambiare la password (hub non raggiungibile?).",
+  "statusNeedsToken": "L'hub mostra se la sua password propria è impostata solo con il token di amministratore (Impostazioni → Sicurezza)."
+}

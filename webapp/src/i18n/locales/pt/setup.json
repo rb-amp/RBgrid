@@ -1,0 +1,20 @@
+{
+  "title": "Por configurar",
+  "progress": "{done} de {of} concluídos",
+  "wizard": "Assistente passo a passo",
+  "optional": "opcional",
+  "notNeeded": "Não necessário",
+  "notNeededFor": "«{what}» não necessário",
+  "site": "Nome da instalação",
+  "siteHint": "O nome com que esta instalação aparece na aplicação e no Home Assistant.",
+  "time": "Hora do hub",
+  "timeHint": "Fuso horário e sincronização — os dias, as zonas tarifárias e o histórico dependem deles.",
+  "points": "Pontos de medição",
+  "pointsHint": "Associe os canais dos módulos a linhas: o que cada um mede.",
+  "tariff": "Tarifa",
+  "tariffHint": "Os seus próprios preços em vez do exemplo de fábrica — assim o dinheiro é contado corretamente.",
+  "security": "Token de acesso",
+  "securityHint": "Uma palavra-passe para alterar as definições do hub pela rede.",
+  "integrations": "Integrações",
+  "integrationsHint": "Home Assistant, MQTT, assistentes de IA — se precisar."
+}

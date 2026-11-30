@@ -25,4 +25,12 @@ describe('useHistory — only the latest request writes', () => {
     expect((result.current.records[0] as unknown as { e_in: number }).e_in).toBe(2);
     expect(result.current.loading).toBe(false);
   });
+
+  it('a request cut off by «no point» does not leave loading on (30.11)', async () => {
+    jest.spyOn(getApiClient(), 'getHistory').mockImplementation((() => new Promise(() => undefined)) as never);
+    const { result, rerender } = renderHook(({ id }: { id: string | null }) => useHistory(id, 'hour', 'energy'), { initialProps: { id: 'A' as string | null } });
+    await waitFor(() => expect(result.current.loading).toBe(true));
+    rerender({ id: null });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+  });
 });

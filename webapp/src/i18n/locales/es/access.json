@@ -1,0 +1,8 @@
+{
+  "full": "La red Wi-Fi propia del hub {ssid} sigue usando la contraseña de configuración y no hay ningún token de administrador: cualquiera cercano puede conectarse y cambiar el hub. Define tu propia contraseña del punto de acceso y un token de API.",
+  "token": "No hay ningún token de administrador: cualquiera que llegue al hub puede cambiarlo. Define un token de API.",
+  "ap": "La red Wi-Fi propia del hub {ssid} sigue usando la contraseña de configuración: cualquiera cercano puede conectarse. Define tu propia contraseña del punto de acceso.",
+  "toAp": "Contraseña del punto de acceso",
+  "toToken": "Token de API",
+  "hide": "Ocultar"
+}

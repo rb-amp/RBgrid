@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 
 /**
  * Local storage hook options
@@ -346,3 +347,24 @@ export function useSessionData<T>(
 
   return [storedValue, setValue, removeValue];
 }
+
+/**
+ * React state kept for the tab's session: a page re-mounted by the shell (a resize across the phone /
+ * desktop layouts rebuilds it) gets the user's choice back instead of its default (Economics lost the
+ * picked point, 30.11). Functional updates see the latest value, unlike useSessionData's setter.
+ */
+export function useSessionState<T>(key: string, initial: T): [T, Dispatch<SetStateAction<T>>] {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const item = window.sessionStorage.getItem(key);
+      return item != null ? (JSON.parse(item) as T) : initial;
+    } catch {
+      return initial;
+    }
+  });
+  useEffect(() => {
+    try { window.sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode: state only */ }
+  }, [key, value]);
+  return [value, setValue];
+}
+

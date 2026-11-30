@@ -1,0 +1,19 @@
+{
+  "title": "Red eléctrica",
+  "intro": "El sistema de suministro de la instalación: define las fases que puede tomar un punto y la tarjeta de fases del resumen.",
+  "system": "Sistema de red",
+  "auto": "Sin definir — se cuenta como monofásica",
+  "kind1P": "Monofásica",
+  "kindSPLIT": "Fase partida 120/240 V (EE. UU.)",
+  "kind3P": "Trifásica",
+  "nominal": "Nominal: {v} · {hz} Hz",
+  "saved": "Sistema de red guardado en el dispositivo.",
+  "error": "No se pudo guardar: {reason}",
+  "misfit": "Estos puntos tienen una fase que el sistema de red elegido no permite: {points}. Cambia la fase en la página del punto.",
+  "suggest": "Las fases de los puntos sugieren: {kind}. Elige el sistema si es correcto.",
+  "notValidatedHelp": "El hub mide y muestra las fases. «No validada en hardware» significa que aún no hemos probado este sistema en nuestro banco de pruebas frente a un contador de referencia. La nota desaparece sola tras esa prueba.",
+  "confirmTitle": "¿Sistema de red: {kind}?",
+  "confirmBody": "El hub lo aplica al instante; las fases de los puntos se comprueban con él y la tarjeta de fases lo sigue.",
+  "confirmMisfit": "El hub lo aplica al instante. Estos puntos quedarían en una fase que este sistema no tiene: {points} — habrá que corregir su fase.",
+  "confirmApply": "Aplicar"
+}

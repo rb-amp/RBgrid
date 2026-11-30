@@ -41,7 +41,9 @@ describe('useLayout — the hub store (fw 1.3.0)', () => {
     mockApi.putUiState.mockResolvedValue({ ok: true, rev: 1 });
     const { result } = renderHook(() => useLayout(traits, true));
     await waitFor(() => expect(mockApi.getUiState).toHaveBeenCalled());
-    await act(async () => { await Promise.resolve(); }); // the hub's answer lands
+    // The hub's answer lands: a macrotask flushes every pending promise (one microtask was not
+    // always enough under load, and the save went out with the browser's revision 5).
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     await act(() => result.current.save(mine));
     expect(mockApi.putUiState).toHaveBeenCalledWith(mine, 0);
   });

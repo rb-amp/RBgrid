@@ -1,0 +1,12 @@
+{
+  "title": "Site",
+  "name": "Nom",
+  "namePh": "par ex. Ma maison",
+  "place": "Lieu",
+  "placePh": "par ex. Berlin",
+  "save": "Enregistrer",
+  "saving": "Enregistrement…",
+  "saved": "Enregistré sur le hub ✓",
+  "failed": "Impossible d'enregistrer : le hub n'a pas répondu ou a refusé.",
+  "unsaved": "Non enregistré"
+}

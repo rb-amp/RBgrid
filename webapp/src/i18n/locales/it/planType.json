@@ -1,0 +1,10 @@
+{
+  "SIMPLE": "Tariffa unica",
+  "TWO_ZONE": "Due fasce (giorno/notte)",
+  "THREE_ZONE": "Tre fasce",
+  "MULTI_ZONE": "Multi-fascia",
+  "PROGRESSIVE": "Progressivo",
+  "SEASONAL": "Stagionale",
+  "DYNAMIC": "Dinamico",
+  "CUSTOM": "Personalizzato"
+}

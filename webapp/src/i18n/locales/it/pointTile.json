@@ -1,0 +1,12 @@
+{
+  "offline": "○ offline",
+  "alarm": "⚠ allarme",
+  "basicReversed": "sensore invertito — non misurato",
+  "noChannel": "○ canale inesistente sul modulo",
+  "phasesN": "{n} fasi",
+  "partsOffline": "{n} fasi su {of} offline",
+  "allPhases": "tutte le fasi",
+  "openAppliance": "Apri l'apparecchio «{name}»",
+  "showPhases": "Mostra le fasi",
+  "hidePhases": "Nascondi le fasi"
+}

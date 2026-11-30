@@ -19,9 +19,9 @@ describe('hub firmware image', () => {
   });
   it('refuses another project or chip, knows the same build', () => {
     const img = parseAppImage(buf) as AppImage;
-    expect(imageProblem(img, { project: 'main', hwProfile: 'esp32-wrover-psram' })).toBeNull();
+    expect(imageProblem(img, { project: 'main', target: 'esp32-wrover-psram' })).toBeNull();
     expect(imageProblem(img, { project: 'other' })).toBe('project');
-    expect(imageProblem(img, { hwProfile: 'esp32s3-n16r8' })).toBe('chip');
+    expect(imageProblem(img, { target: 'esp32s3-n16r8' })).toBe('chip');
     expect(chipOfProfile('unknown')).toBeNull();
     expect(sameBuild(img, { version: '1.0.2', build_date: img.built, idf: 'v5.4.1' })).toBe(true);
     expect(sameBuild(img, { version: '1.0.2', build_date: 'Oct 16 2026 21:38:22' })).toBe(false);

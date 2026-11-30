@@ -1,0 +1,21 @@
+{
+  "title": "Home Assistant",
+  "intro": "Le hub s'annonce à Home Assistant par MQTT (découverte) : chaque point apparaît dans HA comme un appareil avec ses capteurs. HA et le hub doivent utiliser le même broker MQTT, avec l'intégration MQTT activée dans HA.",
+  "connected": "Le hub est connecté au broker {uri}.",
+  "connectedDefault": "Le hub est connecté au broker.",
+  "notConnected": "L'appareil n'est pas connecté à un broker MQTT — HA ne le verra pas. Saisissez l'adresse du broker ci-dessous.",
+  "mapTitle": "Que choisir dans le tableau de bord Énergie de Home Assistant",
+  "colHa": "Champ HA",
+  "colPick": "Capteur RBgrid (appareil · capteur)",
+  "gridConsumption": "Consommation réseau",
+  "returnToGrid": "Retour vers le réseau",
+  "cost": "Coût (entité qui suit le total)",
+  "compensation": "Compensation du retour",
+  "solar": "Panneaux solaires",
+  "devices": "Appareils individuels",
+  "deviceInside": "{device} (appareil amont : {parent})",
+  "notDay": "Choisissez les capteurs sans « (Day) » : ils ne font que croître et HA calcule lui-même les jours et les mois. Les capteurs « (Day) » se remettent à zéro à minuit — ils servent aux cartes, pas au tableau de bord Énergie.",
+  "oldHub": "Hubs antérieurs au firmware 1.1.2 : HA peut ne pas proposer « Cost (Total) » et « Revenue (Total) » pour le tableau de bord Énergie — ils ont le mauvais type de statistique. Le firmware 1.1.2 corrige cela et renomme le second en « Export value ».",
+  "oldHubDemo": "HA peut ne pas proposer « Cost (Total) » et « Revenue (Total) » pour le tableau de bord Énergie : ils ont le mauvais type de statistique.",
+  "noBroker": "Aucun broker défini — MQTT est désactivé, donc Home Assistant ne voit pas le hub. Saisissez l'adresse du broker ci-dessous."
+}

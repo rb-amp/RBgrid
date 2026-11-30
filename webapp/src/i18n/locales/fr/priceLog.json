@@ -1,0 +1,15 @@
+{
+  "title": "Prix appliqués",
+  "hint": "Le prix que le hub a retenu pour chaque période de 15 min clôturée, conservé 40 jours. Servez-vous-en pour vérifier une facture ligne par ligne.",
+  "day": "Jour",
+  "csv": "Télécharger le CSV",
+  "empty": "Aucune période clôturée enregistrée pour ce jour.",
+  "failed": "Impossible de lire le journal : {why}",
+  "more": "Plus de périodes que celles affichées : le hub en envoie jusqu'à 400 à la fois.",
+  "colPeriod": "Période",
+  "colStart": "Début (heure du hub)",
+  "colBuy": "Achat, {cur}/kWh, tout compris",
+  "colSell": "Vente, {cur}/kWh",
+  "colProv": "Source",
+  "file": "prix"
+}

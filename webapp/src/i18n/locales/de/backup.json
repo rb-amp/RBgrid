@@ -1,0 +1,23 @@
+{
+  "title": "Wiederherstellungspunkt",
+  "intro": "Eine auf dem Hub gespeicherte Kopie der Einstellungen: Einstellungen, Messpunkte, Tarife, Zeit, Module (ohne Token). Es gibt nur einen: Ein neuer ersetzt den vorherigen. Speichern Sie vor größeren Änderungen einen.",
+  "none": "Kein Wiederherstellungspunkt.",
+  "unsealed": "Der Wiederherstellungspunkt ist unvollständig (ein Speichern brach teilweise ab), daher stellt der Hub ihn nicht wieder her. Speichern Sie einen neuen.",
+  "unknown": "Es konnte nicht ermittelt werden, ob ein Wiederherstellungspunkt vorhanden ist.",
+  "at": "Gespeichert {when} · Dateien: {n}",
+  "atUnknown": "Gespeichert (Datum unbekannt) · Dateien: {n}",
+  "save": "Wiederherstellungspunkt speichern",
+  "restore": "Wiederherstellen und neu starten",
+  "restoring": "Wird wiederhergestellt…",
+  "saved": "Wiederherstellungspunkt gespeichert (Dateien: {n}).",
+  "overwriteTitle": "Wiederherstellungspunkt ersetzen?",
+  "overwriteBody": "Der Hub hat bereits einen Wiederherstellungspunkt. Der neue ersetzt ihn — der vorherige lässt sich nicht zurückholen.",
+  "restoreTitle": "Einstellungen wiederherstellen und Hub neu starten?",
+  "restoreBody": "Aktuelle Einstellungen, Messpunkte und Tarife werden durch die gespeicherten ersetzt; danach startet der Hub neu (in 20–30 s wieder da). Die Energiemessung wird nicht unterbrochen.",
+  "restored": "Wiederhergestellte Dateien: {n}. Der Hub startet neu — in 20–30 s wieder da.",
+  "failed": "Der Hub hat es nicht ausgeführt (keine Verbindung?).",
+  "saveFailed": "Der Wiederherstellungspunkt konnte nicht gespeichert werden, und der vorherige ist nicht mehr brauchbar. Versuchen Sie es erneut; schlägt es weiter fehl, könnte der Speicher des Hubs defekt sein.",
+  "incomplete": "Der gespeicherte Wiederherstellungspunkt ist unvollständig (ein früheres Speichern brach teilweise ab), daher hat der Hub ihn nicht verwendet. Nichts wurde geändert, ein Neustart ist nicht nötig. Speichern Sie einen neuen Wiederherstellungspunkt.",
+  "restoreFailed": "Die Wiederherstellung brach teilweise ab, und der Hub hat die vorherigen Einstellungen zurückgesetzt. Nichts wurde geändert, ein Neustart ist nicht nötig.",
+  "restoredNoReboot": "Wiederhergestellte Dateien: {n}, aber der Neustart-Befehl kam nicht an. Die Einstellungen gelten nach dem Neustart des Hubs."
+}

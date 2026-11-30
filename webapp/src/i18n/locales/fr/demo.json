@@ -1,0 +1,9 @@
+{
+  "variant": "Site de démonstration",
+  "v_heatpump-ev": "Maison avec pompe à chaleur et VE",
+  "v_home": "Maison avec solaire",
+  "v_home-nosolar": "Appartement : entrée + cinq lignes",
+  "v_business": "Atelier, triphasé",
+  "v_ev": "Parking avec bornes de recharge",
+  "v_us": "Maison américaine (120/240 V)"
+}

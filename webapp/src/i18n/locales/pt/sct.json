@@ -1,0 +1,5 @@
+{
+  "uncalibrated": "o canal não está calibrado",
+  "gain_unexpected": "o ganho do canal não corresponde ao modelo do transformador de corrente",
+  "unknown_model": "o módulo não conhece este modelo de transformador de corrente"
+}

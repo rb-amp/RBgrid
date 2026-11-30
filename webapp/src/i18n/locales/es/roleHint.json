@@ -1,0 +1,12 @@
+{
+  "MAIN_SUPPLY": "toda la instalación — lo que llega de la red",
+  "ALTERNATIVE_SUPPLY": "una segunda fuente: generador, línea de respaldo",
+  "CIRCUIT_BREAKER": "un grupo del cuadro tras un magnetotérmico",
+  "DEVICE_LOAD": "una línea o aparato suelto: cocina, calentador, bomba",
+  "ZONE_LOAD": "una habitación o planta entera",
+  "RENEWABLE_SOURCE": "produce energía: paneles solares, eólica",
+  "STORAGE_SYSTEM": "una batería — carga y descarga",
+  "EV_CHARGING": "un cargador de VE",
+  "HEATING_COOLING": "calefacción, aire acondicionado, calefacción por suelo",
+  "SMART_APPLIANCE": "un aparato con control propio"
+}

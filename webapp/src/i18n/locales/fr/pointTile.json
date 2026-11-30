@@ -1,0 +1,12 @@
+{
+  "offline": "○ hors ligne",
+  "alarm": "⚠ alarme",
+  "basicReversed": "capteur inversé — non mesuré",
+  "noChannel": "○ voie absente du module",
+  "phasesN": "{n} phases",
+  "partsOffline": "{n} phases sur {of} hors ligne",
+  "allPhases": "toutes les phases",
+  "openAppliance": "Ouvrir l'appareil « {name} »",
+  "showPhases": "Afficher les phases",
+  "hidePhases": "Masquer les phases"
+}

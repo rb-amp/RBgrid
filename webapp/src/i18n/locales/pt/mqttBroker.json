@@ -1,0 +1,16 @@
+{
+  "title": "Broker MQTT",
+  "host": "Endereço do broker",
+  "port": "Porta",
+  "tls": "Ligação segura (TLS, mqtts)",
+  "tlsKept": "O hub tem guardado um endereço seguro (mqtts). Esta versão da aplicação não o altera: a ligação segura do hub ainda não é suportada.",
+  "user": "Utilizador",
+  "pass": "Palavra-passe",
+  "maskedHint": "O hub tem um utilizador e palavra-passe guardados mas não os mostra. Para guardar outro endereço, introduza-os de novo — caso contrário, o broker é guardado sem eles.",
+  "restartHint": "O hub liga-se ao novo broker após um reinício.",
+  "saved": "Broker guardado.",
+  "savedReboot": "Broker guardado no hub. Liga-se após um reinício.",
+  "failed": "O hub não aceitou o endereço do broker: {reason}",
+  "invalid": "Introduza um endereço sem espaços e uma porta de 1 a 65535.",
+  "passNoUser": "Um broker não aceita palavra-passe sem utilizador — introduza o utilizador."
+}

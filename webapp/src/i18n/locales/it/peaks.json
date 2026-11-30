@@ -1,0 +1,21 @@
+{
+  "title": "Picchi di importazione",
+  "hint": "L'importazione più alta all'ingresso di rete nel ciclo di fatturazione, tutte le fasi insieme. Le tariffe di potenza fatturano su questi valori. Solo misura: non cambia alcun importo nell'app.",
+  "cycleSince": "Ciclo dal {date}",
+  "cycleNotStarted": "Il ciclo inizia quando l'hub conosce l'ora.",
+  "max15": "Media più alta di 15 min",
+  "maxHour": "Media oraria più alta",
+  "top3": "Media dei 3 giorni più alti",
+  "endingAt": "fino al {at}",
+  "from": "dal {at}",
+  "thisHour": "Quest'ora (dal {at}): finora {kwh} kWh",
+  "prev": "Ciclo precedente (dal {date})",
+  "cycleDay": "Il ciclo inizia il",
+  "dayN": "giorno {n} del mese",
+  "reset": "Azzera",
+  "resetTitle": "Azzerare i picchi?",
+  "resetBody": "I valori di questo ciclo vengono cancellati e il conteggio ricomincia subito.",
+  "cycleDayTitle": "Avviare il ciclo il giorno {n}?",
+  "cycleDayBody": "Un nuovo ciclo inizia ora; i picchi attuali passano a «ciclo precedente».",
+  "cycleDayConfirm": "Avvia un nuovo ciclo"
+}

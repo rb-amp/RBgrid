@@ -1,0 +1,12 @@
+{
+  "title": "Sito",
+  "name": "Nome",
+  "namePh": "ad es. Casa mia",
+  "place": "Dove si trova",
+  "placePh": "ad es. Milano",
+  "save": "Salva",
+  "saving": "Salvataggio…",
+  "saved": "Salvato sull'hub ✓",
+  "failed": "Impossibile salvare: l'hub non ha risposto o ha rifiutato.",
+  "unsaved": "Non salvato"
+}

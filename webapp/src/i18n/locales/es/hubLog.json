@@ -1,0 +1,23 @@
+{
+  "title": "Registro del hub",
+  "intro": "Lo que el hub registró por sí mismo: reinicios y sus causas, actualizaciones, Wi-Fi, fallos de sondeo de módulos, cierres de horas y días. Las líneas son técnicas: para un ingeniero o soporte; pulsa «Copiar» al contactar con soporte.",
+  "firmware": "Firmware {version} · imagen {image} · partición {partition}",
+  "showFail": "Fallos",
+  "showEvent": "Eventos",
+  "showAll": "Todos (este arranque)",
+  "refresh": "Actualizar",
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "failBoot": "Fallos registrados desde el último arranque: {n}.",
+  "noPersist": "El hub no puede leer sus archivos de registro ahora: solo se muestran las líneas desde el último arranque.",
+  "error": "El registro no se cargó: el hub no responde o su firmware no guarda un registro.",
+  "loading": "Cargando el registro del hub…",
+  "empty": "No hay registros.",
+  "upTime": "{s} s tras el arranque",
+  "lvlFail": "fallo",
+  "lvlEvent": "evento",
+  "lvlPeriodic": "rutina",
+  "boot": "Arranque n.º {n}",
+  "bootCurrent": "Arranque n.º {n} · actual",
+  "earlier": "Mostrar anteriores"
+}

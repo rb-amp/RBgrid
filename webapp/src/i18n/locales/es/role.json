@@ -1,0 +1,12 @@
+{
+  "MAIN_SUPPLY": "Entrada de red",
+  "ALTERNATIVE_SUPPLY": "Entrada de respaldo",
+  "CIRCUIT_BREAKER": "Magnetotérmico",
+  "DEVICE_LOAD": "Aparato",
+  "ZONE_LOAD": "Carga",
+  "RENEWABLE_SOURCE": "Generación",
+  "STORAGE_SYSTEM": "Almacenamiento",
+  "EV_CHARGING": "Estación de carga",
+  "HEATING_COOLING": "Calefacción/refrigeración",
+  "SMART_APPLIANCE": "Aparato inteligente"
+}

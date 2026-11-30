@@ -1,0 +1,6 @@
+{
+  "1P": "monofásica",
+  "SPLIT": "fase partida {v}/{ll} V",
+  "3P": "trifásica {v}/{ll} V",
+  "notValidated": " — no validada en hardware"
+}

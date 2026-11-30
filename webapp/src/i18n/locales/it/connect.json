@@ -1,0 +1,20 @@
+{
+  "unreachable": "Nessun hub risponde a questo indirizzo. Controlli l'indirizzo, che l'hub sia acceso e che lei sia sulla stessa Wi-Fi.",
+  "intro": "Si colleghi al suo dispositivo. Diretto — tramite il suo IP sulla rete; Tramite broker — a distanza via MQTT.",
+  "introHub": "Si colleghi a un hub tramite il suo indirizzo IP sulla rete.",
+  "modeDirect": "Diretto (IP)",
+  "modeBroker": "Tramite broker (MQTT)",
+  "hostLabel": "IP o URL del dispositivo",
+  "brokerLabel": "Broker (URL ws/wss)",
+  "brokerPlaceholder": "ws://host:9001 oppure wss://broker:8884/mqtt",
+  "macLabel": "MAC del dispositivo",
+  "brokerInfo": "Accesso remoto tramite un broker MQTT (richiede un listener wss sul broker).",
+  "connecting": "Connessione in corso…",
+  "connect": "Collega",
+  "connectAnyway": "Collega comunque",
+  "or": "oppure",
+  "openDemo": "Apri la modalità demo",
+  "hostPlaceholder": "ad es. 192.168.1.20 oppure rbgrid-xxxx.local",
+  "hostHelp": "Trovi l'indirizzo dell'hub nell'elenco dispositivi del suo router, oppure usi rbgrid-xxxx.local — gli stessi quattro caratteri del nome della Wi-Fi propria dell'hub (non su tutti i telefoni Android). Il telefono o il computer devono essere sulla stessa Wi-Fi.",
+  "localNetworkHint": "Se il browser chiede se questo sito può accedere ai dispositivi della rete locale, lo consenta (impostazioni del sito → accesso alla rete locale)."
+}

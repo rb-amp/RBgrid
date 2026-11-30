@@ -1,0 +1,21 @@
+{
+  "currency": "Währung",
+  "price": "Preis pro kWh, {cur}",
+  "dayPrice": "Tagespreis, {cur}",
+  "nightPrice": "Nachtpreis (23–7), {cur}",
+  "twoZone": "Es gibt einen Nachtpreis (23:00–07:00)",
+  "inclVat": "Preis wie auf der Rechnung — inkl. MwSt.",
+  "vat": "MwSt., %",
+  "sell": "Das Netz vergütet pro eingespeister kWh, {cur} (falls vorhanden)",
+  "sellHint": "Nur mit Solarmodulen und einem Einspeisevertrag.",
+  "total": "Gesamt: {price} inkl. MwSt.",
+  "totalTwo": "Gesamt: Tag {day}, Nacht {night} inkl. MwSt.",
+  "stored": "Auf dem Hub: {net} ohne MwSt. + {vat} %.",
+  "save": "Tarif speichern",
+  "saving": "Wird gespeichert…",
+  "saved": "Tarif auf dem Hub gespeichert ✓ Komplexe Tarife (Abgaben, mehrere Zonen) — auf der Seite „Tarife“.",
+  "failed": "Der Tarif konnte nicht gespeichert werden: Der Hub hat nicht geantwortet oder abgelehnt.",
+  "replaceTitle": "Den Tarif des Hubs ersetzen?",
+  "replaceBody": "Der Hub hat bereits einen umfassenderen Plan (Steuern und Abgaben, Net-Metering, Grundgebühren oder mehr Zonen). Dieser Schnelltarif ersetzt ihn. Um nur wenige Preise zu ändern, bearbeiten Sie stattdessen den Plan unter Tarife.",
+  "replace": "Ersetzen"
+}

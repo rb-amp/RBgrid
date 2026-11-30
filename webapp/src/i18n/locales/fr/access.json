@@ -1,0 +1,8 @@
+{
+  "full": "Le Wi-Fi propre du hub {ssid} utilise encore le mot de passe d'installation et aucun jeton d'administration n'est défini : n'importe qui à proximité peut s'y connecter et modifier le hub. Définissez votre propre mot de passe du point d'accès et un jeton API.",
+  "token": "Aucun jeton d'administration n'est défini : n'importe qui qui atteint le hub peut le modifier. Définissez un jeton API.",
+  "ap": "Le Wi-Fi propre du hub {ssid} utilise encore le mot de passe d'installation : n'importe qui à proximité peut s'y connecter. Définissez votre propre mot de passe du point d'accès.",
+  "toAp": "Mot de passe du point d'accès",
+  "toToken": "Jeton API",
+  "hide": "Masquer"
+}

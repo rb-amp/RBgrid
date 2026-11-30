@@ -1,0 +1,17 @@
+{
+  "title": "Oberfläche",
+  "language": "Sprache der Oberfläche",
+  "format": "Zahlen- und Datumsformat",
+  "formatAuto": "wie die Sprache",
+  "formatHelp": "Dezimaltrennzeichen, Tausendertrennzeichen, Tag/Monat-Reihenfolge, 12/24 Stunden.",
+  "note": "Das Zahlen- und Datumsformat gilt nur für diesen Browser.",
+  "languageHub": "Auf dem Hub gespeichert: gleich für alle, die ihn öffnen. Gilt sofort, ohne Neustart.",
+  "languageNoHub": "Dieser Hub speichert keine Sprache — es gilt die des Browsers.",
+  "languageUnset": "Nicht gesetzt — Browsersprache ({lang})",
+  "languageHubNo": "der Hub hat keine Texte in dieser Sprache",
+  "languageCoverage": "{n} % übersetzt",
+  "languageFailed": "Der Hub hat die Sprache nicht übernommen (keine Verbindung oder Admin-Token nötig).",
+  "density": "Dichte",
+  "densityComfortable": "Großzügig",
+  "densityCompact": "Kompakt"
+}

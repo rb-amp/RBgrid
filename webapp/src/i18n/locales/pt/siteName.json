@@ -1,0 +1,12 @@
+{
+  "title": "Instalação",
+  "name": "Nome",
+  "namePh": "p. ex. A minha casa",
+  "place": "Onde fica",
+  "placePh": "p. ex. Lisboa",
+  "save": "Guardar",
+  "saving": "A guardar…",
+  "saved": "Guardado no hub ✓",
+  "failed": "Não foi possível guardar: o hub não respondeu ou recusou.",
+  "unsaved": "Não guardado"
+}

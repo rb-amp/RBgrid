@@ -1,0 +1,21 @@
+{
+  "title": "Bezugsspitzen",
+  "hint": "Der höchste Bezug am Netzeingang im Abrechnungszeitraum, alle Phasen zusammen. Leistungstarife rechnen danach ab. Nur Messung: An den Geldbeträgen in der App ändert das nichts.",
+  "cycleSince": "Zyklus seit {date}",
+  "cycleNotStarted": "Der Zyklus beginnt, sobald der Hub die Uhrzeit kennt.",
+  "max15": "Höchster 15-min-Mittelwert",
+  "maxHour": "Höchster Stundenmittelwert",
+  "top3": "Mittel der 3 höchsten Tage",
+  "endingAt": "endet {at}",
+  "from": "ab {at}",
+  "thisHour": "Diese Stunde (ab {at}): bisher {kwh} kWh",
+  "prev": "Vorheriger Zyklus (ab {date})",
+  "cycleDay": "Zyklus beginnt am",
+  "dayN": "Tag {n} des Monats",
+  "reset": "Zurücksetzen",
+  "resetTitle": "Die Spitzen zurücksetzen?",
+  "resetBody": "Die Werte dieses Zyklus werden gelöscht, und die Zählung beginnt jetzt neu.",
+  "cycleDayTitle": "Zyklus am Tag {n} beginnen?",
+  "cycleDayBody": "Ein neuer Zyklus beginnt jetzt; die aktuellen Spitzen wandern in „Vorheriger Zyklus“.",
+  "cycleDayConfirm": "Neuen Zyklus starten"
+}

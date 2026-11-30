@@ -1,0 +1,15 @@
+{
+  "title": "Angewendete Preise",
+  "hint": "Der Preis, den der Hub für jeden abgeschlossenen 15-Minuten-Zeitraum verbucht hat; 40 Tage aufbewahrt. Damit prüfen Sie eine Rechnung Zeile für Zeile.",
+  "day": "Tag",
+  "csv": "CSV herunterladen",
+  "empty": "Für diesen Tag sind keine abgeschlossenen Zeiträume protokolliert.",
+  "failed": "Protokoll konnte nicht gelesen werden: {why}",
+  "more": "Mehr Zeiträume als angezeigt: Der Hub sendet höchstens 400 auf einmal.",
+  "colPeriod": "Zeitraum",
+  "colStart": "Beginn (Uhrzeit des Hubs)",
+  "colBuy": "Bezug, {cur}/kWh, alles inkl.",
+  "colSell": "Einspeisung, {cur}/kWh",
+  "colProv": "Quelle",
+  "file": "Preise"
+}

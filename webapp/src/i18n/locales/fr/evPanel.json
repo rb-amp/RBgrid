@@ -1,0 +1,5 @@
+{
+  "title": "Bornes de recharge",
+  "intro": "Comment l'application compte les sessions de recharge sur les points au rôle « Recharge VE » : une borne charge tant que sa puissance dépasse le seuil ; une session se termine lorsque la puissance reste en dessous pendant plus longtemps que le temps d'attente. Le prix est celui sur lequel les frais de recharge sont comptés.",
+  "note": "Valeurs par défaut pour toutes les bornes de ce hub ; une borne peut avoir les siennes dans ses paramètres de point. Enregistré avec « Enregistrer », immédiatement."
+}

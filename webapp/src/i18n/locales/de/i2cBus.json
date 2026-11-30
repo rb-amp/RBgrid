@@ -1,0 +1,20 @@
+{
+  "title": "I2C-Busse",
+  "busN": "Bus {bus}",
+  "up": "aktiv",
+  "down": "nicht aktiv",
+  "off": "aus",
+  "pins": "SDA GPIO{sda}, SCL GPIO{scl}",
+  "modules": "{n} Module",
+  "setup": "Bus 1 einrichten",
+  "change": "Pins von Bus 1 ändern",
+  "switchOff": "Bus 1 ausschalten",
+  "offNeedsEmpty": "Bus 1 kann ausgeschaltet werden, sobald kein Modul mehr daran hängt (jetzt {n}).",
+  "afterRestart": "Der Hub prüft die Pins anhand seiner Platine und verwendet sie nach einem Neustart.",
+  "reserved": "Nicht verfügbar: {list}.",
+  "save": "Speichern",
+  "cancel": "Abbrechen",
+  "restartNeeded": "Die neuen Bus-Pins sind gespeichert. Sie gelten nach einem Neustart des Hubs.",
+  "refused": "Der Hub hat abgelehnt: {why}",
+  "failed": "Die Anfrage ist nicht durchgegangen: {why}"
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Barramentos I2C",
+  "busN": "Barramento {bus}",
+  "up": "em funcionamento",
+  "down": "não está em funcionamento",
+  "off": "desligado",
+  "pins": "SDA GPIO{sda}, SCL GPIO{scl}",
+  "modules": "{n} módulos",
+  "setup": "Configurar o barramento 1",
+  "change": "Alterar os pinos do barramento 1",
+  "switchOff": "Desligar o barramento 1",
+  "offNeedsEmpty": "O barramento 1 pode ser desligado quando não tiver nenhum módulo (agora {n}).",
+  "afterRestart": "O hub verifica os pinos contra a sua placa e usa-os após um reinício.",
+  "reserved": "Não disponível: {list}.",
+  "save": "Guardar",
+  "cancel": "Cancelar",
+  "restartNeeded": "Os novos pinos do barramento foram guardados. Entram em vigor após o reinício do hub.",
+  "refused": "O hub recusou: {why}",
+  "failed": "O pedido não foi concluído: {why}"
+}

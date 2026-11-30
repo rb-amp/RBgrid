@@ -1,0 +1,10 @@
+{
+  "NIGHT": "Nuit",
+  "MORNING_PEAK": "Pointe du matin",
+  "DAY": "Jour",
+  "EVENING_PEAK": "Pointe du soir",
+  "LATE_EVENING": "Fin de soirée",
+  "WEEKEND": "Week-end",
+  "HOLIDAY": "Férié",
+  "CRITICAL_PEAK": "Pointe critique"
+}

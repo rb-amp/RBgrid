@@ -1,0 +1,11 @@
+{
+  "aria": "Hausszene: {summary}",
+  "gridImport": "Netz · bezieht",
+  "gridExport": "Netz · speist ein",
+  "houseShare": "Haus · {pct} % aus Solar",
+  "legendAria": "Werte in der Szene",
+  "note": "Die Linienstärke zeigt die Leistung. Die Größe der Objekte bedeutet nichts.",
+  "toggleAria": "Ansicht des Hausschemas",
+  "viewSchema": "Diagramm",
+  "viewScene": "Szene"
+}

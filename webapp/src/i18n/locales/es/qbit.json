@@ -1,0 +1,15 @@
+{
+  "0": "periodo parcial",
+  "1": "reloj sin sincronizar",
+  "2": "salto del reloj",
+  "3": "hueco en los datos del sensor",
+  "4": "recalculado",
+  "5": "estimación: menor precisión (una ventana de sensor de más de 6 h, o potencia a partir de la tensión nominal)",
+  "6": "solo consumo (una fuente que no distingue el sentido del flujo)",
+  "7": "recorte: la corriente llegó al límite del sensor — energía contada de menos",
+  "8": "migrado desde el formato antiguo",
+  "9": "el módulo se reinició — la energía anterior a su reinicio no se midió",
+  "10": "el firmware del módulo cambió",
+  "11": "sensor al revés — consumo no medido",
+  "12": "incluye energía de una interrupción de la medición, contada en esta hora; su coste es aproximado: no se sabe qué tarifa se aplicó durante la interrupción"
+}

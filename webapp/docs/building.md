@@ -32,6 +32,28 @@ npm run build:embedded
 | `npm run build:demo` | the demo-only build (built-in demo sites, no hub) in `build-demo/` |
 | `npm run i18n:index` | rebuilds the language packs in `public/static/lang/` after a phrase change |
 
+## Interface languages
+
+English is built into the app. Every other language is a pack made from the phrase files in
+`src/i18n/locales/<lang>/`, loaded when it is chosen.
+
+- `npm run build:lang` makes the pack set of this version: `build-lang/lang/<version>/index.json`
+  (each language's file, phrase hash, SHA-256, size and share translated) and one
+  `<code>.<first 8 hex of its SHA-256>.json.gz` per language, plus `build-lang/rbgrid-lang_v<version>.zip`,
+  the release artifact.
+- The release kit carries English only and reads the packs of its own version from the cloud:
+
+  ```bash
+  LANG_REPO='https://lang.rbgrid.io/lang/{version}' npm run build:embedded
+  ```
+
+  `{version}` is `version` in `package.json`. Without `LANG_REPO` the kit carries the packs itself in
+  `static/lang/`.
+- On hub firmware 1.3.1 and later the chosen pack is kept on the hub as the same gzip bytes
+  (`POST /api/system/lang?code=<code>&sha256=<hex>`, served back at `/lang/<code>.json.gz`); the app
+  unpacks it itself. After an app update the first open with internet replaces it with the new
+  version's pack.
+
 ## Features hidden in a release build
 
 `src/constants/release.ts` lists features whose code ships but whose screens a production build

@@ -1,0 +1,21 @@
+{
+  "title": "Pointes d'importation",
+  "hint": "La plus forte importation à l'entrée réseau dans le cycle de facturation, toutes phases confondues. Les tarifs de puissance sont facturés sur ces valeurs. Mesure seulement : cela ne change aucun montant dans l'application.",
+  "cycleSince": "Cycle depuis le {date}",
+  "cycleNotStarted": "Le cycle démarre quand le hub connaît l'heure.",
+  "max15": "Moyenne 15 min la plus élevée",
+  "maxHour": "Moyenne horaire la plus élevée",
+  "top3": "Moyenne des 3 journées les plus fortes",
+  "endingAt": "se terminant le {at}",
+  "from": "à partir du {at}",
+  "thisHour": "Heure en cours (depuis le {at}) : {kwh} kWh jusqu'ici",
+  "prev": "Cycle précédent (depuis le {date})",
+  "cycleDay": "Le cycle commence le",
+  "dayN": "jour {n} du mois",
+  "reset": "Réinitialiser",
+  "resetTitle": "Réinitialiser les pointes ?",
+  "resetBody": "Les chiffres de ce cycle sont effacés et le comptage repart maintenant.",
+  "cycleDayTitle": "Démarrer le cycle le jour {n} ?",
+  "cycleDayBody": "Un nouveau cycle commence maintenant ; les pointes actuelles passent dans « cycle précédent ».",
+  "cycleDayConfirm": "Démarrer un nouveau cycle"
+}

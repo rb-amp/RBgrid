@@ -1,0 +1,20 @@
+{
+  "title": "Telemetria",
+  "intro": "O fluxo de dados em tempo real do hub: para esta aplicação e para outros recetores.",
+  "profile": "Perfil do fluxo",
+  "lean": "Reduzido",
+  "full": "Completo",
+  "leanLower": "reduzido",
+  "fullLower": "completo",
+  "leanHint": "Reduzido: apenas valores em tempo real; a energia e o dinheiro são lidos sob pedido — menos carga no hub.",
+  "fullHint": "Completo: cada trama leva valores em tempo real, além de energia e dinheiro.",
+  "liveHint": "Muda de imediato, sem reinício.",
+  "switched": "Perfil alterado: {profile}.",
+  "switchFailed": "Não foi possível mudar o perfil (sem ligação, ou é necessário um token de administrador).",
+  "state": "Estado",
+  "clients": "Aplicações ligadas agora",
+  "techShow": "Detalhes técnicos",
+  "techHide": "Ocultar detalhes técnicos",
+  "frame": "Formato das tramas",
+  "firmwareOwned": "O estado e os parâmetros técnicos são definidos pelo firmware; aqui só se altera o perfil."
+}

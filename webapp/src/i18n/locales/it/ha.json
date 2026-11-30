@@ -1,0 +1,21 @@
+{
+  "title": "Home Assistant",
+  "intro": "L'hub si annuncia a Home Assistant via MQTT (discovery): ogni punto compare in HA come dispositivo con i suoi sensori. HA e l'hub devono usare lo stesso broker MQTT, con l'integrazione MQTT attiva in HA.",
+  "connected": "L'hub è collegato al broker {uri}.",
+  "connectedDefault": "L'hub è collegato al broker.",
+  "notConnected": "Il dispositivo non è collegato a un broker MQTT — HA non lo vede. Inserisca l'indirizzo del broker qui sotto.",
+  "mapTitle": "Cosa scegliere nel dashboard Energia di Home Assistant",
+  "colHa": "Campo di HA",
+  "colPick": "Sensore RBgrid (dispositivo · sensore)",
+  "gridConsumption": "Consumo dalla rete",
+  "returnToGrid": "Immissione in rete",
+  "cost": "Costo (entità che tiene il totale)",
+  "compensation": "Compensazione per l'immissione",
+  "solar": "Pannelli solari",
+  "devices": "Singoli dispositivi",
+  "deviceInside": "{device} (dispositivo a monte: {parent})",
+  "notDay": "Scelga i sensori senza «(Day)»: crescono soltanto e HA calcola da sé giorni e mesi. I sensori «(Day)» si azzerano a mezzanotte — servono per le schede, non per il dashboard Energia.",
+  "oldHub": "Hub precedenti al firmware 1.1.2: HA potrebbe non offrire «Cost (Total)» e «Revenue (Total)» per il dashboard Energia — hanno il tipo di statistica sbagliato. Il firmware 1.1.2 lo corregge e chiama il secondo «Export value».",
+  "oldHubDemo": "HA potrebbe non offrire «Cost (Total)» e «Revenue (Total)» per il dashboard Energia: hanno il tipo di statistica sbagliato.",
+  "noBroker": "Nessun broker impostato — MQTT è disattivato, quindi Home Assistant non vede l'hub. Inserisca l'indirizzo del broker qui sotto."
+}

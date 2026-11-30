@@ -1,0 +1,17 @@
+{
+  "title": "Interfaz",
+  "language": "Idioma de la interfaz",
+  "format": "Formato de número y fecha",
+  "formatAuto": "Según el idioma",
+  "formatHelp": "Separador decimal, separador de miles, orden día/mes, 12/24 horas.",
+  "note": "El formato de número y de fecha se aplica solo a este navegador.",
+  "languageHub": "Guardado en el hub: el mismo para todos los que lo abran. Se aplica al instante, sin reiniciar.",
+  "languageNoHub": "Este hub no guarda un idioma: se usa el del navegador.",
+  "languageUnset": "Sin definir — idioma del navegador ({lang})",
+  "languageHubNo": "el hub no tiene textos en este idioma",
+  "languageCoverage": "{n}% traducido",
+  "languageFailed": "El hub no aceptó el idioma (sin conexión, o hace falta un token de administrador).",
+  "density": "Densidad",
+  "densityComfortable": "Amplia",
+  "densityCompact": "Compacta"
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Telemetria",
+  "intro": "Il flusso di dati in tempo reale dell'hub: verso questa app e altri ricevitori.",
+  "profile": "Profilo del flusso",
+  "lean": "Essenziale",
+  "full": "Completo",
+  "leanLower": "essenziale",
+  "fullLower": "completo",
+  "leanHint": "Essenziale: solo valori in tempo reale; energia e denaro sono letti a richiesta — meno carico sull'hub.",
+  "fullHint": "Completo: ogni pacchetto contiene i valori in tempo reale più energia e denaro.",
+  "liveHint": "Cambia subito, senza riavvio.",
+  "switched": "Profilo cambiato: {profile}.",
+  "switchFailed": "Impossibile cambiare il profilo (nessuna connessione, oppure serve il token di amministratore).",
+  "state": "Stato",
+  "clients": "App collegate ora",
+  "techShow": "Dettagli tecnici",
+  "techHide": "Nascondi i dettagli tecnici",
+  "frame": "Formato dei pacchetti",
+  "firmwareOwned": "Lo stato e i parametri tecnici sono impostati dal firmware; qui si cambia solo il profilo."
+}

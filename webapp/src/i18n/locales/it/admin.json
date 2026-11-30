@@ -1,0 +1,19 @@
+{
+  "rebootConfirm": "Riavviare ora il dispositivo?",
+  "rebootSent": "Comando di riavvio inviato — il dispositivo si sta riavviando.",
+  "rebootFailed": "Impossibile inviare la richiesta di riavvio (dispositivo non raggiungibile?).",
+  "restoreFailed": "Impossibile inviare la richiesta di ripristino.",
+  "title": "Amministrazione",
+  "rebooting": "Riavvio in corso…",
+  "reboot": "Riavvia il dispositivo",
+  "restoring": "Ripristino in corso…",
+  "restore": "Ripristino di fabbrica",
+  "rebootBody": "L'hub resta offline per circa mezzo minuto; le misure riprendono dopo l'avvio.",
+  "rebootAction": "Riavvia",
+  "resetTitle": "Riportare l'hub al primo avvio?",
+  "resetBody": "Impostazioni, punti, tariffa, Wi-Fi, token e password del punto di accesso vengono cancellati. L'hub avvia poi il proprio punto di accesso {ssid}; si colleghi ad esso per configurarlo di nuovo. Questa app perde l'hub.",
+  "resetEraseHistory": "Cancella anche lo storico delle misure",
+  "resetAction": "Ripristina l'hub",
+  "resetSent": "L'hub si sta riavviando come nuovo. Si colleghi al suo punto di accesso {ssid} per configurarlo.",
+  "resetRefused": "L'hub ha rifiutato: {why}"
+}

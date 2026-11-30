@@ -1,0 +1,22 @@
+{
+  "title": "Ponto de acesso do hub",
+  "network": "Rede {ssid}",
+  "userSet": "a sua palavra-passe",
+  "firstLogin": "palavra-passe do primeiro acesso",
+  "remind": "O Wi-Fi próprio do hub ainda usa a palavra-passe do primeiro acesso. Defina a sua para que só você possa ligar-se.",
+  "newLabel": "Nova palavra-passe do ponto de acesso",
+  "help": "8–63 caracteres: letras latinas, dígitos, símbolos. Aplica-se de imediato com este botão, separadamente da barra da secção — os dispositivos no Wi-Fi do hub voltam a ligar-se.",
+  "bad": "8–63 caracteres, apenas letras latinas, dígitos e símbolos.",
+  "save": "Alterar palavra-passe",
+  "reset": "Voltar à palavra-passe do primeiro acesso",
+  "confirmTitle": "Alterar a palavra-passe do Wi-Fi do hub?",
+  "resetTitle": "Voltar à palavra-passe do primeiro acesso?",
+  "confirmBody": "Telemóveis e portáteis ligados ao Wi-Fi próprio do hub ficam desligados e precisam da nova palavra-passe.",
+  "saved": "Palavra-passe do ponto de acesso alterada.",
+  "resetDone": "A palavra-passe do primeiro acesso foi reposta.",
+  "afterRestart": "Entra em vigor após um reinício.",
+  "needToken": "Alterá-la requer o token de administrador (Definições → Segurança).",
+  "rejected": "O hub recusou a palavra-passe: 8–63 caracteres imprimíveis.",
+  "saveError": "Não foi possível alterar a palavra-passe (hub inacessível?).",
+  "statusNeedsToken": "O hub mostra se a sua própria palavra-passe está definida apenas com o token de administrador (Definições → Segurança)."
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Ajustes",
+  "panelSystem": "Instalación",
+  "panelTariff": "Tarifa",
+  "panelUnits": "Puntos",
+  "tariffElsewhere": "El plan tarifario, las zonas y los precios se definen en la página «Tarifas».",
+  "openTariffs": "Abrir «Tarifas»",
+  "unitsElsewhere": "Los nombres, roles, fases, valores nominales y el límite de entrada están en la página de cada punto, en «Puntos».",
+  "openPoints": "Abrir «Puntos»",
+  "secSite": "Instalación",
+  "secUi": "Interfaz",
+  "secNetwork": "Red y hora",
+  "secIntegrations": "Integraciones",
+  "secSecurity": "Seguridad",
+  "secDevice": "Dispositivo",
+  "sectionsAria": "Secciones de ajustes",
+  "aiElsewhere": "La vinculación de asistentes de IA y lo que pueden hacer está en su propia página.",
+  "openAi": "Abrir Asistentes de IA",
+  "panelWizard": "Asistente de configuración",
+  "wizardText": "Guía paso a paso por la conexión, la instalación y la hora, los sensores, la tarifa y las integraciones.",
+  "openWizard": "Abrir el asistente"
+}

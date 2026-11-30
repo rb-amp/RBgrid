@@ -1,0 +1,19 @@
+{
+  "title": "Alimentation",
+  "intro": "Le système d'alimentation du site : il définit les phases qu'un point peut prendre et la carte des phases de la vue d'ensemble.",
+  "system": "Système électrique",
+  "auto": "Non défini — compté comme monophasé",
+  "kind1P": "Monophasé",
+  "kindSPLIT": "Split-phase 120/240 V (US)",
+  "kind3P": "Triphasé",
+  "nominal": "Nominale : {v} · {hz} Hz",
+  "saved": "Système électrique enregistré sur l'appareil.",
+  "error": "Impossible d'enregistrer : {reason}",
+  "misfit": "Ces points ont une phase que le système électrique choisi n'autorise pas : {points}. Modifiez la phase sur la page du point.",
+  "suggest": "Les phases des points suggèrent : {kind}. Choisissez le système si c'est correct.",
+  "notValidatedHelp": "Le hub mesure et affiche les phases. « Non validé sur matériel » signifie que nous n'avons pas encore testé ce système sur notre banc face à un compteur de référence. Cette mention disparaît d'elle-même après ce test.",
+  "confirmTitle": "Système électrique : {kind} ?",
+  "confirmBody": "Le hub l'applique immédiatement ; les phases des points sont vérifiées par rapport à lui et la carte des phases le suit.",
+  "confirmMisfit": "Le hub l'applique immédiatement. Ces points se trouveraient sur une phase que ce système n'a pas : {points} — leur phase devra être corrigée.",
+  "confirmApply": "Appliquer"
+}

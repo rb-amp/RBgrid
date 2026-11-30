@@ -1,0 +1,12 @@
+{
+  "MAIN_SUPPLY": "Netzeingang",
+  "ALTERNATIVE_SUPPLY": "Ersatzeingang",
+  "CIRCUIT_BREAKER": "Sicherung",
+  "DEVICE_LOAD": "Gerät",
+  "ZONE_LOAD": "Last",
+  "RENEWABLE_SOURCE": "Erzeugung",
+  "STORAGE_SYSTEM": "Speicher",
+  "EV_CHARGING": "Ladestation",
+  "HEATING_COOLING": "Heizung/Kühlung",
+  "SMART_APPLIANCE": "Smartes Gerät"
+}

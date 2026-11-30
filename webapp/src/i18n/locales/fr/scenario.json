@@ -1,0 +1,9 @@
+{
+  "home": "Maison",
+  "industrial": "Entreprise",
+  "ev": "Bornes de recharge",
+  "errorToken": "Un jeton d'administration est requis pour modifier le scénario.",
+  "errorSave": "Impossible d'enregistrer le scénario sur l'appareil.",
+  "errorNetwork": "Impossible d'écrire sur le hub : pas de connexion ou écriture non autorisée sur ce hub.",
+  "errorRejected": "Le hub a rejeté l'écriture (code {status})."
+}

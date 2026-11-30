@@ -1,0 +1,23 @@
+{
+  "title": "Journal du hub",
+  "intro": "Ce que le hub a enregistré lui-même : redémarrages et leurs causes, mises à jour, Wi-Fi, échecs d'interrogation des modules, clôtures d'heures et de jours. Les lignes sont techniques — pour un ingénieur ou le support ; appuyez sur « Copier » lorsque vous contactez le support.",
+  "firmware": "Firmware {version} · image {image} · partition {partition}",
+  "showFail": "Échecs",
+  "showEvent": "Événements",
+  "showAll": "Tout (depuis ce démarrage)",
+  "refresh": "Actualiser",
+  "copy": "Copier",
+  "copied": "Copié",
+  "failBoot": "Échecs enregistrés depuis le dernier démarrage : {n}.",
+  "noPersist": "Le hub ne peut pas lire ses fichiers journaux pour l'instant — seules les lignes depuis le dernier démarrage sont affichées.",
+  "error": "Le journal n'a pas pu être chargé : le hub ne répond pas ou son firmware ne conserve pas de journal.",
+  "loading": "Chargement du journal du hub…",
+  "empty": "Aucun enregistrement.",
+  "upTime": "{s} s après le démarrage",
+  "lvlFail": "échec",
+  "lvlEvent": "événement",
+  "lvlPeriodic": "routine",
+  "boot": "Démarrage n° {n}",
+  "bootCurrent": "Démarrage n° {n} · en cours",
+  "earlier": "Afficher les précédents"
+}

@@ -1,0 +1,5 @@
+{
+  "uncalibrated": "il canale non è calibrato",
+  "gain_unexpected": "il guadagno del canale non corrisponde al modello TA",
+  "unknown_model": "il modulo non conosce questo modello TA"
+}

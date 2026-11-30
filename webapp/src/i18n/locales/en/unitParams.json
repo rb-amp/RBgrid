@@ -50,7 +50,7 @@
   "evMin": "This station's idle after a session, min",
   "evHubHelper": "Empty or 0 — the hub's: {value} (“Settings → Charging stations”).",
   "minutes": "{n} min",
-  "evWInvalid": "Station threshold: whole watts from 0 to 100,000.",
+  "evWInvalid": "Station threshold: whole watts from 0 to {max}.",
   "evMinInvalid": "Idle time: whole minutes from 0 to 1440.",
   "ct": "Current sensor",
   "ctHelper": "Choose the sensor actually on the channel (the factory wrote the one it calibrated with — usually SCT-013-030). Its nominal current should cover the line's maximum; a much bigger sensor has a higher noise floor. Written into the module with the rest of the form — by «Save».",
