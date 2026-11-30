@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.3.1 — unreleased
+## v1.3.1 — 2026-12-01
 
 ### Remote nodes: Node 2
 Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.5 keeps working as before.
