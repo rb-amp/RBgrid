@@ -78,6 +78,12 @@ Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.
 - **`get_schema` capabilities:** `https` is false; the hub serves plain HTTP.
 - **Saving a Wi-Fi network** in the setup page restarts the hub as a planned restart: the open hour is kept, and the
   hub joins the new network right after the start.
+- **ESP32-S3 hubs report their chip.** `GET /api/v1/schema` adds `idf_target` (`esp32` / `esp32s3`), and `hw_profile`
+  follows the chip (`esp32s3-psram` on S3). Web app 1.3.2 checks firmware files against it, so an S3 hub takes its own
+  S3 files in *Hub firmware*, *Turn this hub into a node* and *Move this hub to ESPHome*.
+- **Hubs with many points keep the open hour and the lifetime totals across a restart.** The open-hour images and the
+  lifetime-totals snapshot are kept in the hub's config file system (they outgrew the settings memory, NVS, at about
+  18 points). The copies from earlier firmware are read once at the first start and then removed from NVS.
 - **AI assistant:**
   - `detect_anomalies` names the points without enough history (`channels_without_enough_history`);
   - `delete_point` says the point's history is erased with it;
