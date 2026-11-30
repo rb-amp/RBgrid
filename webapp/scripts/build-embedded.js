@@ -6,6 +6,12 @@
  *   npm run build:embedded            → build-embedded/kit/**  + build-embedded/ui-manifest.json
  *                                       + build-embedded/rbgrid-ui_v<version>.zip (kit/ + ui-manifest.json)
  *   (a production build hides the preview features — ESP-NOW…; REACT_APP_PREVIEW_FEATURES=true shows them)
+ *   LANG_REPO=https://lang.rbgrid.io/lang/{version} npm run build:embedded
+ *                                     → the kit carries English only and reads its language packs from
+ *                                       that versioned folder (operator 30.11; the set comes from
+ *                                       `npm run build:lang`, the hub stores the chosen one compressed —
+ *                                       firmware 1.3.1+). Without LANG_REPO the kit still carries
+ *                                       static/lang/ as before (until the cloud folder is live).
  *
  * What it does:
  *  1. CRA production build with REACT_APP_EMBEDDED=true (same-origin auto-connect, no device
@@ -67,6 +73,8 @@ execSync('npx react-scripts build', {
   env: {
     ...process.env,
     REACT_APP_EMBEDDED: 'true',
+    REACT_APP_UI_VERSION: pkg.version,
+    ...(process.env.LANG_REPO ? { REACT_APP_LANG_REPO: process.env.LANG_REPO } : {}),
     PUBLIC_URL: '.',
     BUILD_PATH: BUILD,
     GENERATE_SOURCEMAP: 'false',
@@ -77,6 +85,7 @@ execSync('npx react-scripts build', {
 
 // 2–4. select, compress, manifest
 const skip = (rel) =>
+  (!!process.env.LANG_REPO && rel.startsWith('static/lang/')) ||
   rel.endsWith('.map') || rel === 'robots.txt' || rel === 'asset-manifest.json' ||
   /(^|\/)mqtt\.[0-9a-f]+\.chunk\.js(\.LICENSE\.txt)?$/.test(rel);
 

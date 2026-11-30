@@ -1,0 +1,21 @@
+{
+  "title": "Home Assistant",
+  "intro": "Der Hub meldet sich per MQTT bei Home Assistant an (Discovery): Jeder Messpunkt erscheint in HA als Gerät mit seinen Sensoren. HA und der Hub müssen denselben MQTT-Broker nutzen, und die MQTT-Integration muss in HA eingeschaltet sein.",
+  "connected": "Der Hub ist mit dem Broker {uri} verbunden.",
+  "connectedDefault": "Der Hub ist mit dem Broker verbunden.",
+  "notConnected": "Das Gerät ist mit keinem MQTT-Broker verbunden — HA sieht es nicht. Geben Sie unten die Broker-Adresse ein.",
+  "mapTitle": "Was Sie im Energie-Dashboard von Home Assistant auswählen",
+  "colHa": "HA-Feld",
+  "colPick": "RBgrid-Sensor (Gerät · Sensor)",
+  "gridConsumption": "Netzbezug",
+  "returnToGrid": "Einspeisung ins Netz",
+  "cost": "Kosten (Entität mit der Summe)",
+  "compensation": "Vergütung für die Einspeisung",
+  "solar": "Solarmodule",
+  "devices": "Einzelne Geräte",
+  "deviceInside": "{device} (vorgelagertes Gerät: {parent})",
+  "notDay": "Wählen Sie die Sensoren ohne „(Day)“: Sie steigen nur an, und HA berechnet Tage und Monate selbst. „(Day)“-Sensoren setzen sich um Mitternacht zurück — sie sind für Karten gedacht, nicht für das Energie-Dashboard.",
+  "oldHub": "Hubs vor Firmware 1.1.2: HA bietet im Energie-Dashboard eventuell „Cost (Total)“ und „Revenue (Total)“ nicht an — sie haben den falschen Statistiktyp. Firmware 1.1.2 behebt das und nennt den zweiten „Export value“.",
+  "oldHubDemo": "HA bietet im Energie-Dashboard eventuell „Cost (Total)“ und „Revenue (Total)“ nicht an: Sie haben den falschen Statistiktyp.",
+  "noBroker": "Kein Broker gesetzt — MQTT ist aus, daher sieht Home Assistant den Hub nicht. Geben Sie unten die Broker-Adresse ein."
+}

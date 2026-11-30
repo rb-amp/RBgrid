@@ -1,0 +1,22 @@
+{
+  "title": "Réglages",
+  "panelSystem": "Site",
+  "panelTariff": "Tarif",
+  "panelUnits": "Points",
+  "tariffElsewhere": "Le forfait, les zones et les prix se règlent sur la page « Tarifs ».",
+  "openTariffs": "Ouvrir « Tarifs »",
+  "unitsElsewhere": "Les noms, rôles, phases, valeurs nominales et la limite d'entrée se trouvent sur la page de chaque point, sous « Points ».",
+  "openPoints": "Ouvrir « Points »",
+  "secSite": "Site",
+  "secUi": "Interface",
+  "secNetwork": "Réseau et heure",
+  "secIntegrations": "Intégrations",
+  "secSecurity": "Sécurité",
+  "secDevice": "Hub",
+  "sectionsAria": "Sections des réglages",
+  "aiElsewhere": "L'appairage des assistants IA et ce qu'ils peuvent faire se trouve sur sa propre page.",
+  "openAi": "Ouvrir Assistants IA",
+  "panelWizard": "Assistant de configuration",
+  "wizardText": "Guide pas à pas : connexion, site et heure, capteurs, tarif et intégrations.",
+  "openWizard": "Ouvrir l'assistant"
+}

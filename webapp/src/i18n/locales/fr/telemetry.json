@@ -1,0 +1,20 @@
+{
+  "title": "Télémétrie",
+  "intro": "Le flux de données en direct du hub : vers cette application et d'autres récepteurs.",
+  "profile": "Profil du flux",
+  "lean": "Allégé",
+  "full": "Complet",
+  "leanLower": "allégé",
+  "fullLower": "complet",
+  "leanHint": "Allégé : valeurs en temps réel seulement ; l'énergie et les montants sont lus à la demande — moins de charge pour le hub.",
+  "fullHint": "Complet : chaque trame contient les valeurs en temps réel plus l'énergie et les montants.",
+  "liveHint": "Bascule immédiatement, sans redémarrage.",
+  "switched": "Profil changé : {profile}.",
+  "switchFailed": "Impossible de changer de profil (pas de connexion, ou jeton d'administration requis).",
+  "state": "État",
+  "clients": "Applications connectées maintenant",
+  "techShow": "Détails techniques",
+  "techHide": "Masquer les détails techniques",
+  "frame": "Format des trames",
+  "firmwareOwned": "L'état et les paramètres techniques sont fixés par le firmware ; seul le profil est modifié ici."
+}

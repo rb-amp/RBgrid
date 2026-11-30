@@ -51,6 +51,8 @@ export interface RawSchema {
   build?: string;
   /** Hardware profile, e.g. "esp32-wrover-psram" / "wrover-16m". */
   hw_profile?: string;
+  /** ESP-IDF target of the running firmware ("esp32", "esp32s3"), when the hub reports it. */
+  idf_target?: string;
   /** History/stats storage readiness: "ready" | "migrating" | "pending_image_valid" | "incompatible". */
   storage_state?: string;
   storage_progress?: number;
@@ -159,6 +161,9 @@ export interface DeviceCapabilities {
   /** "full" | "oss" | null. OSS hides closed sections (don't trust schema for tariff — known mismatch). */
   build: string | null;
   hwProfile: string | null;
+  /** The hub's chip as ESP-IDF names it (schema `idf_target`: "esp32", "esp32s3"); null when the hub doesn't say.
+   *  hw_profile is not the chip: firmware 1.3.1 reports "esp32-wrover-psram" on every board. */
+  chipTarget: string | null;
   storageState: string | null;
   /** schema.stats_media; null on hubs that don't say (all before 1.3.x). */
   statsMedia: string | null;
@@ -228,6 +233,7 @@ export const BASELINE_CAPABILITIES: DeviceCapabilities = {
   flags: ALL_FLAGS.reduce((acc, f) => ({ ...acc, [f]: false }), {} as Record<CapabilityFlag, boolean>),
   build: null,
   hwProfile: null,
+  chipTarget: null,
   storageState: null,
   statsMedia: null,
   historySlots: null,
@@ -312,6 +318,7 @@ export function deriveCapabilities(schema: RawSchema | null): DeviceCapabilities
     transports: schema.transports ?? {},
     build: schema.build ?? null,
     hwProfile: schema.hw_profile ?? null,
+    chipTarget: typeof schema.idf_target === 'string' && schema.idf_target ? schema.idf_target : null,
     storageState: schema.storage_state ?? null,
     statsMedia: typeof schema.stats_media === 'string' ? schema.stats_media : null,
     historySlots: typeof schema.history_slots === 'number' && schema.history_slots >= 0 ? Math.floor(schema.history_slots) : null,

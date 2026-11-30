@@ -1,5 +1,100 @@
 # Changelog
 
+## v1.3.1 — unreleased
+
+### Remote nodes: Node 2
+Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.5 keeps working as before.
+- **Node firmware updates from the hub, over ESP-NOW.** No cable to the node:
+  - from a file, on the node's card in the web app;
+  - from a link to an image;
+  - to the latest release: the hub reads the node firmware list of the latest RBgrid release and picks the image for
+    the node's chip.
+  The hub checks the image's SHA-256 when one is given. About a minute for an 800 KB image. One node at a time.
+- **Safe to interrupt.** A transfer that stops halfway (hub or node restart, radio gap) leaves the node on its
+  running image. A new image that does not start rolls back by itself, and the hub reports it. Updating the hub
+  itself stops a node transfer that has not finished sending.
+- **The node list shows each node's firmware version and chip** (Node 2).
+- **More modules and inputs per node:** up to eight modules (addresses 0x50–0x57) and 16 inputs per node, with every
+  channel of a multi-channel module (UI7: all seven). Pairings and node settings from 1.3.0 are kept.
+- **Modules on a node, set up from the hub:** scan the node's I²C bus, and change a module's address. A node keeps
+  each module by its rbAmp UID, so a module at a new address keeps its points and their history.
+- **A module added to a paired node** brings its points by itself within about a minute of the node's start, with
+  no pairing again.
+- **Input on/off** in the node settings is kept for an input whose module is not on the bus at the moment; the input
+  stays off when the module returns.
+- **A hub becomes a node, and back, without a cable** (ESP32-S3 hubs):
+  - on the hub's firmware page, *Turn this hub into a node* takes the node firmware file. The board restarts as a node
+    and pairs with the hub whose pairing window is open. If it hears no hub within two minutes, it returns to the
+    hub firmware by itself. The hub's history stays on the board;
+  - on the parent hub, *Make it a hub again* on the node's firmware dialog sends a hub image over ESP-NOW.
+  The ordinary firmware update refuses the node file and points to this step.
+
+### Node firmware 2.0 (ships with this release)
+- Runs on ESP32-S3 boards with the hub's partition table: the RBgrid hub board, or an ESP32-S3 DevKitC-1 (N16R8).
+- The first install is over USB with all files; later updates come from the hub.
+- Source: the `node2/` folder of this repository (`node/` keeps Node 1.5).
+
+### Switch to ESPHome over the air
+- A hub on this firmware moves to RBgrid for ESPHome 1.3.1 or later without USB. The ESPHome build now uses this
+  hub's flash layout, so the hub keeps its Wi-Fi, points, tariff, settings, history and event log, and comes back on
+  the same network as an ESPHome device.
+- `POST /api/system/ota` with `X-FW-Role: esphome` and the RBgrid-for-ESPHome `.ota.bin` for the hub's chip. Reply
+  `role: "esphome"`. Refusals, with the hub left running as it was: `NOT_ESPHOME_IMAGE` (this firmware or the node
+  firmware), `ESPHOME_TOO_OLD` (an ESPHome image before 1.3.1, another flash layout). A plain upload of an ESPHome
+  image still gets `OTHER_PROJECT`, now pointing to the switch step.
+- Any upload of a file that is not an over-the-air image (a `.factory.bin` for the USB install, for example) gets
+  `NOT_OTA_IMAGE` with "use the .ota.bin file" before anything is written, on both chips.
+- A file built for the other chip gets `WRONG_CHIP`, naming the file to use, before anything is written.
+- Back from ESPHome: upload this firmware's `.bin` over the air from ESPHome; the hub returns with its settings, web
+  app kit and language pack.
+
+### Web app 1.3.2
+- On a Node 2 card: *Update firmware* (latest release, link or file, with progress), *Make it a hub again*, and
+  *Modules* (scan, change address).
+- On the hub's firmware page: *Turn this hub into a node* (ESP32-S3 hubs) and *Move this hub to ESPHome* (both
+  chips). The app checks the ESPHome file before sending it.
+- Economics and History keep the picked point when the window is resized between the phone and desktop layouts.
+- History no longer stays on "Loading…" when the point is changed during a request.
+
+### API
+- `POST /api/v1/espnow` actions:
+  - `ota` (`mac`, `url`, optional `sha256`; `latest: true` for the release image of the node's chip; `role: "hub"` for
+    a hub image);
+  - `ota_check` (reads the release's node firmware list);
+  - `module` (`op: "scan"`, or `op: "address"` with `from` and `to`).
+- `POST /api/v1/espnow/ota?mac=`: upload a node image.
+- `POST /api/system/ota`: header `X-FW-Role: node` installs the node firmware on the hub. Without it, an image of
+  another project is refused (`NODE_IMAGE` for the node firmware, `OTHER_PROJECT` otherwise).
+- `GET /api/v1/espnow`: `node_ota` (transfer progress and result), `node_latest` (the release's node images),
+  `node_module` (scan or address result); per node `version` and `chip`.
+- The AI assistant's node tool gains `module` (scan, change address). Node firmware updates stay on the hub's own
+  page, like the hub's: `hub_page_only` lists `node_firmware_update`.
+- **Language pack, compressed.** `POST /api/system/lang?code=xx` takes the published `xx.json.gz` as it is, with an
+  optional `sha256` of the body. The hub stores the compressed file (up to 200 KB) and serves it at
+  `/lang/xx.json.gz`; the web app unpacks it. `GET /api/system/lang` gives `sha256` and `"encoding":"gzip"`.
+  The uncompressed `/lang/xx.json` path is gone.
+
+### Fixed
+- **`get_schema` capabilities:** `https` is false; the hub serves plain HTTP.
+- **Saving a Wi-Fi network** in the setup page restarts the hub as a planned restart: the open hour is kept, and the
+  hub joins the new network right after the start.
+- **ESP32-S3 hubs report their chip.** `GET /api/v1/schema` adds `idf_target` (`esp32` / `esp32s3`), and `hw_profile`
+  follows the chip (`esp32s3-psram` on S3). Web app 1.3.2 checks firmware files against it, so an S3 hub takes its own
+  S3 files in *Hub firmware*, *Turn this hub into a node* and *Move this hub to ESPHome*.
+- **Hubs with many points keep the open hour and the lifetime totals across a restart.** The open-hour images and the
+  lifetime-totals snapshot are kept in the hub's config file system (they outgrew the settings memory, NVS, at about
+  18 points). The copies from earlier firmware are read once at the first start and then removed from NVS.
+- **AI assistant:**
+  - `detect_anomalies` names the points without enough history (`channels_without_enough_history`);
+  - `delete_point` says the point's history is erased with it;
+  - `list_nodes` describes its answer in the manifest.
+
+### Upgrade notes
+- **The hub firmware files:** `main_release.bin` for ESP32 (WROVER), `main_release_s3.bin` for ESP32-S3.
+- **What stays across the update:** configuration, tokens, history, node pairings.
+- **Language pack:** a pack stored by an earlier firmware is not used; the web app stores the compressed pack again.
+- **Nodes:** Node 1.5 needs no change. Node 2.0 is installed over USB once; after that it updates from the hub.
+
 ## v1.3.0 — 2026-11-26
 
 ### AI assistants

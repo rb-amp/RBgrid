@@ -1,0 +1,22 @@
+{
+  "title": "Impostazioni",
+  "panelSystem": "Sito",
+  "panelTariff": "Tariffa",
+  "panelUnits": "Punti",
+  "tariffElsewhere": "Il piano tariffario, le fasce e i prezzi si impostano nella pagina «Tariffe».",
+  "openTariffs": "Apri «Tariffe»",
+  "unitsElsewhere": "Nomi, ruoli, fasi, valori nominali e il limite di ingresso si trovano nella pagina di ciascun punto, alla voce «Punti».",
+  "openPoints": "Apri «Punti»",
+  "secSite": "Sito",
+  "secUi": "Interfaccia",
+  "secNetwork": "Rete e orario",
+  "secIntegrations": "Integrazioni",
+  "secSecurity": "Sicurezza",
+  "secDevice": "Dispositivo",
+  "sectionsAria": "Sezioni delle impostazioni",
+  "aiElsewhere": "L'abbinamento degli assistenti IA e ciò che possono fare si trova nella sua pagina.",
+  "openAi": "Apri Assistenti IA",
+  "panelWizard": "Procedura guidata",
+  "wizardText": "Guida passo passo tra collegamento, sito e orario, sensori, tariffa e integrazioni.",
+  "openWizard": "Apri la procedura guidata"
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Registro dell'hub",
+  "intro": "Ciò che l'hub ha registrato da sé: riavvii e relative cause, aggiornamenti, Wi-Fi, errori di interrogazione dei moduli, chiusure di ore e giorni. Le righe sono tecniche — per un tecnico o per l'assistenza; prema «Copia» quando contatta l'assistenza.",
+  "firmware": "Firmware {version} · immagine {image} · partizione {partition}",
+  "showFail": "Errori",
+  "showEvent": "Eventi",
+  "showAll": "Tutti (questo avvio)",
+  "refresh": "Aggiorna",
+  "copy": "Copia",
+  "copied": "Copiato",
+  "failBoot": "Errori registrati dall'ultimo avvio: {n}.",
+  "noPersist": "L'hub non riesce a leggere ora i suoi file di registro — si mostrano solo le righe dall'ultimo avvio.",
+  "error": "Il registro non si è caricato: l'hub non risponde oppure il suo firmware non conserva un registro.",
+  "loading": "Caricamento del registro dell'hub…",
+  "empty": "Nessuna registrazione.",
+  "upTime": "{s} s dopo l'avvio",
+  "lvlFail": "errore",
+  "lvlEvent": "evento",
+  "lvlPeriodic": "routine",
+  "boot": "Avvio n. {n}",
+  "bootCurrent": "Avvio n. {n} · attuale",
+  "earlier": "Mostra i precedenti"
+}

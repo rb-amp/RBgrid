@@ -2,6 +2,32 @@
 
 All notable changes to the RBGrid web interface. Newest first.
 
+## 1.3.2
+
+The web app for hub firmware 1.3.1. Requires hub API version 1. It ships together with hub firmware 1.3.1.
+
+On hub firmware 1.3.0 it works as 1.3.1 does, with three differences. The steps that need firmware 1.3.1 don't show: remote-node firmware and modules, turning the hub into a node, and moving the hub to ESPHome. The kit carries English only; 1.3.1 also carried Russian. Another language is downloaded from lang.rbgrid.io and kept in that browser only, so a browser without internet shows English.
+
+### Added
+- **Remote nodes — firmware and modules** (hub firmware 1.3.1, Node 2 and later; a node that reports only its old firmware number gets neither): each node shows its firmware version and chip. «Update firmware» offers the latest release's node firmware (the hub reads the release's list when the panel opens; the card says «update <version>» when one is out, and «no release information yet» while the latest release lists none), or updates from a link the hub downloads itself (with an optional SHA-256) or from a file uploaded through the hub, with progress (the hub downloading, sending to the node, the node checking and restarting) and the hub's final word; the transfer runs on the hub, so closing the dialog doesn't stop it, and the node card shows it too. «Modules» scans the node's bus (BASIC / STD modules with their inputs) and changes a module's address, offering the free ones in 0x50–0x57; the module keeps its points and history, and the node restarts for a few seconds when the change needs it.
+- **Turn this hub into a node** (hub firmware 1.3.1, ESP32-S3 hubs; the node firmware exists for the ESP32-S3 only): in Settings → Hub firmware, a separate step takes the RBgrid node firmware and sends it with the node role. Before it starts, it says what stops: the board's Wi-Fi, this page and the hub's own points; the hub's history stays on the board. Afterwards it doesn't wait for the hub to come back. It says what to do next: open pairing on the parent hub within 2 minutes, or the board goes back to the hub firmware by itself. On an ESP32 hub the step says why it isn't there. In the ordinary update, the node firmware is refused with a pointer to this step, and the hub's new refusals read in words.
+- **Make a node a hub again:** on the parent hub, the node's «Update firmware» offers «Make it a hub again» for an ESP32-S3 node: the node downloads the hub firmware from a link (with an optional SHA-256) and restarts as a hub.
+- **Interface languages:** German, French, Italian, Spanish and Portuguese (European), in addition to English and Russian. Pick one in Settings → Interface; the choice is stored on the hub, so everyone who opens it gets the same language.
+- **Languages come from the cloud:** the app on the hub carries English only. A chosen language is downloaded from lang.rbgrid.io, in the version made for this app, and kept on the hub compressed (hub firmware 1.3.1). After an app update, the hub's language is replaced on the first open with internet; without internet the language already on the hub is used, and any phrase it lacks reads in English. On hub firmware before 1.3.1 the language is kept in this browser only.
+- A language that isn't translated in full shows «N% translated» in the list.
+- **Move this hub to ESPHome** (hub firmware 1.3.1, ESP32 and ESP32-S3): in Settings → Hub firmware, next to «Turn this hub into a node», a step takes RBgrid for ESPHome 1.3.1 or later (`.ota.bin` for the hub's chip) and sends it with the ESPHome role. Before sending, the app checks the file the way the hub does: it must not be the hub's own firmware or the node firmware, it must carry the 1.3.1 memory layout, and it must fit the hub's chip. The confirmation says that Home Assistant control through ESPHome replaces this web app and that the data stays on the hub. Afterwards it doesn't wait for the page. It says where the hub went: the ESPHome integration in Home Assistant finds it as `rbgrid-hub-xxxxxx`, then the RBgrid integration from HACS. If ESPHome doesn't start, the hub goes back by itself; to return later, upload the hub firmware from ESPHome. In the ordinary update, an ESPHome file is refused with a pointer to this step, and the hub's ESPHome refusals read in words.
+
+### Changed
+- **Connecting an assistant:** the Claude Desktop extension's Node.js note says only what was checked: Claude Desktop's documentation says the app brings its own Node.js (as of November 2026), we checked that on Windows; if the extension doesn't start, install Node.js 20.3.0 or newer.
+- The charging-station threshold message writes its upper limit (100 000 W) by the language's own number rules.
+
+### Fixed
+- **Hub firmware on ESP32-S3 hubs:** the app took every hub for an ESP32 and refused the S3 firmware files: the hub's own update, the node firmware and RBgrid for ESPHome. It reads the hub's chip now when the hub reports it (hub firmware 1.3.1); otherwise the hub checks the file itself.
+- **Role switches don't hang on a lost reply:** the hub answers, waits a second and restarts, so its reply can be lost on the way. Once the whole file is sent, a hub that stops answering for 30 s while the request is still open counts as switched. A refusal still comes back as one. After the upload, the step says the hub is writing the file instead of staying at «100%».
+- A firmware file without a build date (ESPHome images) shows «build —» instead of an empty field.
+- **Economics and History keep the picked point when the window is resized:** crossing between the phone and desktop layouts rebuilt the page and put it back on the main input. The choice is kept for the browser tab now; a point this hub doesn't have falls back to the main input.
+- **«Loading…» no longer sticks in Economics:** a history request cut off by a change of point could leave the totals and the chart loading for good.
+
 ## 1.3.1
 
 The web app only, for hub firmware 1.3.0 (nothing new on the hub). Requires hub API version 1. The AI page's «Connect an assistant» card is brought up to the bridge's publication; the 1.3.0 card predates it (it said the bridge wasn't published and named an older Node.js).
@@ -31,7 +57,7 @@ For hub firmware 1.3.0. Requires hub API version 1. App changes since 1.2.0. The
   - pairing: the code an assistant asks for, big and copyable, with the assistant's name, its access and the time left; the page checks for new codes every few seconds while it is open;
   - paired assistants with their access, when paired and last used, and «Revoke»;
   - the newest calls: time, assistant, tool, result (error codes with a short text), duration; calls that changed settings are marked;
-  - **connect an assistant:** a tab per client (Claude Desktop, Claude Code, Cursor, VS Code, LM Studio, other) with the command or config to copy, the hub address filled in (its `.local` name, or its IP), an option to let the assistant only read; the remote path for Claude on the web or phone and ChatGPT is shown as coming later;
+  - **connect an assistant:** the hub's address to give an assistant (its `.local` name, or its IP); the remote path for Claude on the web or phone and ChatGPT is shown as coming later; no command or per-client steps (the bridge wasn't published when 1.3.0 was cut — see «Connecting an assistant» above and 1.3.1);
   - **Deny** on a pairing request; calls today per paired assistant;
   - **changes made by assistants:** the settings versions the hub keeps, with «Restore» showing what changes back before it applies;
   - **hub events:** the newest 20, as an assistant reads them.

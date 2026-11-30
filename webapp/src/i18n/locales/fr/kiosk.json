@@ -1,0 +1,8 @@
+{
+  "open": "Affichage mural (plein écran)",
+  "rotate": "Changer de tableau",
+  "every": "toutes les {s} s",
+  "off": "ne pas changer",
+  "alarms": "Alarmes : {n}",
+  "offline": "Pas de liaison : {names}"
+}

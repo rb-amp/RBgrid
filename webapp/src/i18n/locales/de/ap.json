@@ -1,0 +1,22 @@
+{
+  "title": "Access Point des Hubs",
+  "network": "Netz {ssid}",
+  "userSet": "Ihr Passwort",
+  "firstLogin": "Passwort der Erstanmeldung",
+  "remind": "Das eigene WLAN des Hubs verwendet noch das Passwort der Erstanmeldung. Legen Sie ein eigenes fest, damit nur Sie sich verbinden können.",
+  "newLabel": "Neues Access-Point-Passwort",
+  "help": "8–63 Zeichen: lateinische Buchstaben, Ziffern, Sonderzeichen. Gilt sofort mit dieser Schaltfläche, unabhängig von der Leiste des Abschnitts — Geräte im WLAN des Hubs verbinden sich neu.",
+  "bad": "8–63 Zeichen, nur lateinische Buchstaben, Ziffern und Sonderzeichen.",
+  "save": "Passwort ändern",
+  "reset": "Zurück zum Passwort der Erstanmeldung",
+  "confirmTitle": "WLAN-Passwort des Hubs ändern?",
+  "resetTitle": "Zum Passwort der Erstanmeldung zurückkehren?",
+  "confirmBody": "Telefone und Laptops, die mit dem eigenen WLAN des Hubs verbunden sind, werden getrennt und brauchen das neue Passwort.",
+  "saved": "Access-Point-Passwort geändert.",
+  "resetDone": "Das Passwort der Erstanmeldung ist wieder aktiv.",
+  "afterRestart": "Wirksam nach einem Neustart.",
+  "needToken": "Zum Ändern wird das Admin-Token benötigt (Einstellungen → Sicherheit).",
+  "rejected": "Der Hub hat das Passwort abgelehnt: 8–63 druckbare Zeichen.",
+  "saveError": "Passwort konnte nicht geändert werden (Hub nicht erreichbar?).",
+  "statusNeedsToken": "Der Hub zeigt nur mit dem Admin-Token (Einstellungen → Sicherheit) an, ob sein eigenes Passwort gesetzt ist."
+}

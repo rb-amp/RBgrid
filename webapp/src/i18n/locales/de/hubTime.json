@@ -1,0 +1,4 @@
+{
+  "differs": "Die Zeiten auf den Bildschirmen folgen der Uhr des Hubs ({hub}); Ihre ist {mine}. Steht der Hub da, wo Sie sind, stellen Sie seine Zeitzone ein — sonst sind Tag, Stunden und Tarifzonen verschoben.",
+  "change": "Zeitzone ändern →"
+}

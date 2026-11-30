@@ -1,0 +1,23 @@
+{
+  "rotateConfirm": "API-Token ändern? Aktive Sitzungen müssen das neue Token verwenden.",
+  "rotated": "Token geändert.",
+  "installed": "Token festgelegt — Schreibzugriffe brauchen es jetzt.",
+  "saveError": "Fehler (falsches aktuelles Token oder Gerät nicht erreichbar?).",
+  "clearConfirm": "API-Token löschen? Schreibzugriffe werden dann offen (ohne Autorisierung).",
+  "cleared": "Token gelöscht — die Autorisierung ist aus.",
+  "clearFailed": "Das Token konnte nicht gelöscht werden.",
+  "title": "Sicherheit",
+  "apiToken": "API-Token",
+  "unknown": "unbekannt",
+  "set": "gesetzt",
+  "notSet": "nicht gesetzt",
+  "newTokenLabel": "Neues Token (ändern)",
+  "setTokenLabel": "Token festlegen",
+  "placeholder": "Token einfügen",
+  "rotate": "Ändern",
+  "install": "Festlegen",
+  "aiNeedsToken": "KI-Assistenten brauchen ein API-Token: Solange keines gesetzt ist, lassen sie sich nicht einschalten.",
+  "aiOn": "KI-Assistenten: ein ({n} verbunden)",
+  "aiOff": "KI-Assistenten: aus",
+  "aiOpen": "KI-Assistenten"
+}

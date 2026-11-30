@@ -1,0 +1,21 @@
+{
+  "currency": "Devise",
+  "price": "Prix par kWh, {cur}",
+  "dayPrice": "Prix jour, {cur}",
+  "nightPrice": "Prix nuit (23–7 h), {cur}",
+  "twoZone": "Il existe un tarif de nuit (23:00–07:00)",
+  "inclVat": "Prix tel qu'il figure sur la facture — TVA incluse",
+  "vat": "TVA, %",
+  "sell": "Le réseau paie par kWh exporté, {cur} (le cas échéant)",
+  "sellHint": "Seulement avec des panneaux solaires et un contrat de rachat.",
+  "total": "Total : {price} TVA incluse.",
+  "totalTwo": "Total : jour {day}, nuit {night} TVA incluse.",
+  "stored": "Sur le hub : {net} HT + {vat} %.",
+  "save": "Enregistrer le tarif",
+  "saving": "Enregistrement…",
+  "saved": "Tarif enregistré sur le hub ✓ Tarifs complexes (taxes, plusieurs zones) — sur l'écran « Tarifs ».",
+  "failed": "Impossible d'enregistrer le tarif : le hub n'a pas répondu ou a refusé.",
+  "replaceTitle": "Remplacer le tarif du hub ?",
+  "replaceBody": "Le hub a déjà un forfait plus complet (taxes et contributions, compensation nette, abonnements fixes ou davantage de zones). Ce tarif rapide le remplace. Pour modifier quelques prix, modifiez plutôt le forfait dans Tarifs.",
+  "replace": "Remplacer"
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Rete",
+  "intro": "Il sistema di alimentazione del sito: determina le fasi che un punto può assumere e la scheda delle fasi in panoramica.",
+  "system": "Sistema di rete",
+  "auto": "Non impostato — conteggiato come monofase",
+  "kind1P": "Monofase",
+  "kindSPLIT": "Monofase diviso 120/240 V (USA)",
+  "kind3P": "Trifase",
+  "nominal": "Nominale: {v} · {hz} Hz",
+  "saved": "Sistema di rete salvato sul dispositivo.",
+  "error": "Impossibile salvare: {reason}",
+  "misfit": "Questi punti hanno una fase che il sistema di rete scelto non consente: {points}. Cambi la fase nella pagina del punto.",
+  "suggest": "Le fasi dei punti suggeriscono: {kind}. Scelga il sistema se è corretto.",
+  "notValidatedHelp": "L'hub misura e mostra le fasi. «Non validato sull'hardware» significa che non abbiamo ancora testato questo sistema sul nostro banco di prova con un contatore di riferimento. La nota scompare da sola dopo quel test.",
+  "confirmTitle": "Sistema di rete: {kind}?",
+  "confirmBody": "L'hub lo applica subito; le fasi dei punti vengono verificate rispetto a esso e la scheda delle fasi lo segue.",
+  "confirmMisfit": "L'hub lo applica subito. Questi punti sarebbero su una fase che questo impianto non ha: {points} — la loro fase andrà corretta.",
+  "confirmApply": "Applica"
+}

@@ -1,0 +1,21 @@
+{
+  "W": "W",
+  "kW": "kW",
+  "kWh": "kWh",
+  "Wh": "Wh",
+  "V": "V",
+  "A": "A",
+  "Hz": "Hz",
+  "var": "var",
+  "perKwh": "/kWh",
+  "perHour": "/h",
+  "perMonth": "/mese",
+  "h": "h",
+  "min": "min",
+  "pct": "%",
+  "mA": "mA",
+  "inductive": "in ritardo",
+  "capacitive": "in anticipo",
+  "pf": "PF",
+  "VA": "VA"
+}

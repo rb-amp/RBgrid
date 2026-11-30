@@ -1,0 +1,15 @@
+{
+  "0": "teilweiser Zeitraum",
+  "1": "Uhr nicht synchronisiert",
+  "2": "Sprung der Uhr",
+  "3": "Lücke in den Sensordaten",
+  "4": "neu berechnet",
+  "5": "Schätzung: geringere Genauigkeit (ein Sensorfenster über 6 h oder Leistung aus der Nennspannung)",
+  "6": "nur Verbrauch (eine Quelle ohne Richtung)",
+  "7": "Begrenzung: Der Strom erreichte die Grenze des Sensors — Energie zu niedrig gezählt",
+  "8": "aus dem alten Format übernommen",
+  "9": "das Modul hat neu gestartet — Energie vor dem Neustart wurde nicht gemessen",
+  "10": "die Firmware des Moduls hat sich geändert",
+  "11": "Sensor verkehrt herum — Verbrauch nicht gemessen",
+  "12": "enthält Energie aus einer Messpause, in dieser Stunde verbucht; ihre Kosten sind ungefähr: Welcher Tarif während der Pause galt, ist nicht bekannt"
+}

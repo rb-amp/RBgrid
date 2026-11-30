@@ -1,0 +1,23 @@
+{
+  "title": "Hub-Protokoll",
+  "intro": "Was der Hub selbst festgehalten hat: Neustarts und ihre Ursachen, Updates, WLAN, Abfragefehler der Module, Abschluss von Stunden und Tagen. Die Zeilen sind technisch — für Fachleute oder den Support; beim Kontakt mit dem Support „Kopieren“ drücken.",
+  "firmware": "Firmware {version} · Image {image} · Partition {partition}",
+  "showFail": "Fehler",
+  "showEvent": "Ereignisse",
+  "showAll": "Alle (dieser Start)",
+  "refresh": "Aktualisieren",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "failBoot": "Seit dem letzten Start protokollierte Fehler: {n}.",
+  "noPersist": "Der Hub kann seine Protokolldateien gerade nicht lesen — angezeigt werden nur Einträge seit dem letzten Start.",
+  "error": "Das Protokoll wurde nicht geladen: Der Hub antwortet nicht oder seine Firmware führt kein Protokoll.",
+  "loading": "Hub-Protokoll wird geladen…",
+  "empty": "Keine Einträge.",
+  "upTime": "{s} s nach dem Start",
+  "lvlFail": "Fehler",
+  "lvlEvent": "Ereignis",
+  "lvlPeriodic": "Routine",
+  "boot": "Start Nr. {n}",
+  "bootCurrent": "Start Nr. {n} · aktuell",
+  "earlier": "Früheres anzeigen"
+}

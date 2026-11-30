@@ -1,0 +1,20 @@
+{
+  "title": "Bus I2C",
+  "busN": "Bus {bus}",
+  "up": "actif",
+  "down": "arrêté",
+  "off": "désactivé",
+  "pins": "SDA GPIO{sda}, SCL GPIO{scl}",
+  "modules": "{n} modules",
+  "setup": "Configurer le bus 1",
+  "change": "Modifier les broches du bus 1",
+  "switchOff": "Désactiver le bus 1",
+  "offNeedsEmpty": "Le bus 1 peut être désactivé une fois qu'aucun module n'y est branché (actuellement {n}).",
+  "afterRestart": "Le hub vérifie les broches par rapport à sa carte et les utilise après un redémarrage.",
+  "reserved": "Non disponible : {list}.",
+  "save": "Enregistrer",
+  "cancel": "Annuler",
+  "restartNeeded": "Les nouvelles broches du bus sont enregistrées. Elles prennent effet après le redémarrage du hub.",
+  "refused": "Le hub a refusé : {why}",
+  "failed": "La requête n'a pas abouti : {why}"
+}

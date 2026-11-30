@@ -948,7 +948,7 @@ static cJSON *t_get_hub_info(const cJSON *a, rbllm_cx_t *cx)
     }
     {   /* kept on the hub's own page on purpose: they change the assistant's own access or link, or need a file */
         cJSON *hp = cJSON_AddArrayToObject(r, "hub_page_only");
-        const char *const HP[] = { "wifi", "admin_password", "assistant_access", "firmware_update", "factory_reset", "backup_restore", "language_pack", "mqtt_ca", "read_only" };
+        const char *const HP[] = { "wifi", "admin_password", "assistant_access", "firmware_update", "node_firmware_update", "switch_to_node", "switch_to_esphome", "factory_reset", "backup_restore", "language_pack", "mqtt_ca", "read_only" };
         for (size_t q = 0; q < sizeof(HP) / sizeof(HP[0]); q++) cJSON_AddItemToArray(hp, cJSON_CreateString(HP[q]));
     }
     cx->as_of = n;
@@ -2149,8 +2149,10 @@ static cJSON *t_detect_anomalies(const cJSON *a, rbllm_cx_t *cx)
     if (!c) { cJSON_Delete(r); free(p); return fail(cx, "internal", "out of memory", NULL); }
     char ev[220], h[5];
     int analysed = 0;
+    cJSON *thin = cJSON_CreateArray();   /* points where neither check had enough history */
     for (int i = 0; i < n; i++) {
         if (!sel[i] || late(cx)) continue;
+        int analysed_before = analysed;
         memset(c, 0, sizeof(*c));
         uid_hex(p[i].unit_id, h);
         /* night baseline: this week vs the week before, hours 01–05 local */
@@ -2191,12 +2193,14 @@ static cJSON *t_detect_anomalies(const cJSON *a, rbllm_cx_t *cx)
             }
             analysed++;
         }
+        if (analysed == analysed_before) cJSON_AddItemToArray(thin, cJSON_CreateString(h));
     }
     free(c); free(p);
-    if (late(cx)) { cJSON_Delete(r); return fail(cx, "timeout", "the history read took too long", "Pick fewer channels."); }
+    if (late(cx)) { cJSON_Delete(thin); cJSON_Delete(r); return fail(cx, "timeout", "the history read took too long", "Pick fewer channels."); }
     cJSON_AddNumberToObject(r, "checks_with_enough_data", analysed);
+    cJSON_AddItemToObject(r, "channels_without_enough_history", thin);
     note(cx, "Findings are heuristics over the stored hours and days, not measurements of a fault; say so when you report them.");
-    if (!analysed) { cx->gaps = true; note(cx, "Not enough history yet: the night check needs 14 days of hours, the day check 10 closed days."); }
+    if (cJSON_GetArraySize(thin)) { cx->gaps = true; note(cx, "Not enough history yet for the channels in channels_without_enough_history: nothing was checked there, so an empty result says nothing about them. The night check needs two full nights (01:00-05:00) in each of the last two weeks, the day check 10 closed days in the last 30."); }
     cx->as_of = today0;
     return r;
 }
@@ -4805,11 +4809,11 @@ static cJSON *t_list_nodes(const cJSON *a, rbllm_cx_t *cx)
 static cJSON *t_node_action(const cJSON *a, rbllm_cx_t *cx)
 {
     const char *act = cJSON_GetStringValue(cJSON_GetObjectItem(a, "action"));
-    static const char *const OK[] = { "hub_on", "hub_off", "pair", "pair_cancel", "remove", "disable", "enable", "configure" };
+    static const char *const OK[] = { "hub_on", "hub_off", "pair", "pair_cancel", "remove", "disable", "enable", "configure", "module" };   /* node firmware update (ota) stays on the hub page, like the hub's own */
     bool known = false;
     for (size_t i = 0; i < sizeof(OK) / sizeof(OK[0]); i++) if (act && !strcmp(act, OK[i])) known = true;
-    if (!known) return fail(cx, "invalid_args", "action: hub_on, hub_off, pair, pair_cancel, remove, disable, enable or configure", NULL);
-    bool needs_mac = !strcmp(act, "remove") || !strcmp(act, "disable") || !strcmp(act, "enable") || !strcmp(act, "configure");
+    if (!known) return fail(cx, "invalid_args", "action: hub_on, hub_off, pair, pair_cancel, remove, disable, enable, configure or module", NULL);
+    bool needs_mac = !strcmp(act, "remove") || !strcmp(act, "disable") || !strcmp(act, "enable") || !strcmp(act, "configure") || !strcmp(act, "module");
     if (needs_mac && !cJSON_GetStringValue(cJSON_GetObjectItem(a, "mac"))) return fail(cx, "invalid_args", "mac: the node's MAC from list_nodes", NULL);
     cJSON *ack = core_cmd("set", "espnow", a);
     char m[160];
@@ -4822,6 +4826,7 @@ static cJSON *t_node_action(const cJSON *a, rbllm_cx_t *cx)
     cJSON_AddBoolToObject(r, "done", true);
     cJSON_AddStringToObject(r, "action", act);
     if (rep) cJSON_AddItemToObject(r, "reply", rep);
+    if (!strcmp(act, "module")) note(cx, "The node answers in a second or two; list_nodes shows the result in node_module. After an address change in 0x50-0x57 the node restarts.");
     if (!strcmp(act, "pair")) note(cx, "The hub accepts a new node while the window is open: ask the user to power the node now; list_nodes shows it once paired.");
     cx->as_of = now_s();
     return r;
@@ -5064,7 +5069,8 @@ static const rbllm_tool_t TOOLS[] = {
       "When to call: for 'anything unusual?' or 'why is my bill higher'. What it returns: heuristic findings {type: night_baseline_rise | "
       "unusual_day, channel, evidence, confidence} from the stored hours and days. They are hints, not measured faults.",
       "{\"type\":\"object\",\"properties\":{\"channels\":" S_CHANNELS "},\"additionalProperties\":false}",
-      "{\"type\":\"object\",\"properties\":{\"findings\":{\"type\":\"array\"},\"checks_with_enough_data\":{\"type\":\"integer\"}}}",
+      "{\"type\":\"object\",\"properties\":{\"findings\":{\"type\":\"array\"},\"checks_with_enough_data\":{\"type\":\"integer\"},"
+      "\"channels_without_enough_history\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}",
       t_detect_anomalies },
     { "get_regional_context", RBLLM_SCOPE_READ,
       "When to call: when the user asks about dynamic or spot prices for their country. What it returns: the dynamic price sources the "
@@ -5191,13 +5197,20 @@ static const rbllm_tool_t TOOLS[] = {
       "When to call: when the user has remote metering nodes (ESP-NOW boards far from the hub) or wants to add one. What it returns: "
       "whether remote nodes are on, the pairing window, and each node with its MAC, state, link quality and channels.",
       "{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}",
-      "{\"type\":\"object\"}",
+      "{\"type\":\"object\",\"properties\":{\"running\":{\"type\":\"boolean\"},\"enabled\":{\"type\":\"string\",\"enum\":[\"auto\",\"on\",\"off\"]},"
+      "\"max_nodes\":{\"type\":\"integer\"},\"max_channels_per_node\":{\"type\":\"integer\"},\"channel\":{\"type\":\"integer\",\"description\":\"Wi-Fi channel\"},"
+      "\"pairing_open\":{\"type\":\"boolean\"},\"pairing_left_s\":{\"type\":\"integer\"},\"nodes_total\":{\"type\":\"integer\"},\"nodes_online\":{\"type\":\"integer\"},"
+      "\"nodes\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"mac\":{\"type\":\"string\"},\"online\":{\"type\":\"boolean\"},"
+      "\"disabled\":{\"type\":\"boolean\"},\"last_seen_s\":{\"type\":\"number\"},\"rssi_dbm\":{\"type\":\"number\"},\"fw\":{\"type\":\"string\"},\"version\":{\"type\":\"string\",\"description\":\"the node image version\"},\"chip\":{\"type\":\"string\",\"description\":\"esp32 or esp32s3: which node image it takes\"},"
+      "\"period_s\":{\"type\":\"integer\"},\"config_state\":{\"type\":\"string\",\"enum\":[\"none\",\"pending\",\"applied\",\"failed\"]},\"channels\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"ch\":{\"type\":\"integer\"},"
+      "\"ct_code\":{\"type\":\"integer\"},\"unit_id\":{\"type\":\"string\"},\"present\":{\"type\":\"boolean\"}}}}}}},"
+      "\"node_ota\":{\"type\":\"object\",\"description\":\"the last node firmware update, if any\"},\"node_module\":{\"type\":\"object\",\"description\":\"the last node module command (scan devices / address change), if any\"}}}",
       t_list_nodes },
     { "node_action", RBLLM_SCOPE_CONFIG,
       "When to call: to add or manage a remote node. What it does: hub_on / hub_off switch remote nodes on or off; pair opens a pairing "
       "window (seconds) for a new node, pair_cancel closes it; remove, disable, enable act on one node (mac); configure sets a node's "
-      "channels and period_s.",
-      "{\"type\":\"object\",\"properties\":{\"action\":{\"type\":\"string\",\"enum\":[\"hub_on\",\"hub_off\",\"pair\",\"pair_cancel\",\"remove\",\"disable\",\"enable\",\"configure\"]},"
+      "channels and period_s; module asks the node to scan its I2C bus (op scan) or change a module's address (op address, from, to).",
+      "{\"type\":\"object\",\"properties\":{\"action\":{\"type\":\"string\",\"enum\":[\"hub_on\",\"hub_off\",\"pair\",\"pair_cancel\",\"remove\",\"disable\",\"enable\",\"configure\",\"module\"]},\"op\":{\"type\":\"string\",\"enum\":[\"scan\",\"address\"],\"description\":\"module: scan or address\"},\"from\":{\"type\":\"integer\",\"description\":\"module address: current\"},\"to\":{\"type\":\"integer\",\"description\":\"module address: new, 0x08-0x77\"},"
       "\"mac\":{\"type\":\"string\"},\"seconds\":{\"type\":\"integer\",\"minimum\":10,\"maximum\":600},\"channels\":{\"type\":\"array\"},\"period_s\":{\"type\":\"integer\"}},\"required\":[\"action\"],\"additionalProperties\":false}",
       "{\"type\":\"object\",\"properties\":{\"done\":{\"type\":\"boolean\"},\"reply\":{\"type\":\"object\"}}}",
       t_node_action },

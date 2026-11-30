@@ -90,13 +90,16 @@ export function useHistory(
   const load = useCallback(async (quiet = false) => {
     const my = ++gen.current;
     const live = () => mounted.current && gen.current === my;
+    // A superseded request leaves `loading` to the one that replaced it, so every path clears it
+    // (30.11: a request cut off by «no point» left Economics on «Loading…» for good).
     if (!unitId) {
       setRecords([]);
+      setLoading(false);
       return;
     }
     if (isDemo()) {
       // The demo series honours the window like the hub does.
-      if (live()) { setRecords(inWindow(demoHistory(type, period, Math.min(200, Math.max(48, limit)), unitId), period, range, clock)); setHasMore(false); }
+      if (live()) { setRecords(inWindow(demoHistory(type, period, Math.min(200, Math.max(48, limit)), unitId), period, range, clock)); setHasMore(false); setLoading(false); }
       return;
     }
     if (!quiet) { setLoading(true); setError(null); }
@@ -161,8 +164,9 @@ export function useHistoryAll(
   const load = useCallback(async (quiet = false) => {
     const my = ++gen.current;
     const live = () => mounted.current && gen.current === my;
-    if (!unitId) { setFamilies(null); return; }
+    if (!unitId) { setFamilies(null); setLoading(false); return; }
     if (isDemo()) {
+      setLoading(false);
       setFamilies({
         electrical: inWindow(demoHistory('electrical', period, 48, unitId) as HistoryElectricalRecord[], period, range, clock),
         energy: inWindow(demoHistory('energy', period, 48, unitId) as HistoryEnergyRecord[], period, range, clock),

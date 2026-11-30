@@ -18,6 +18,7 @@ import TuneIcon from '@mui/icons-material/Tune';
 import BoltIcon from '@mui/icons-material/Bolt';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
+import BuildIcon from '@mui/icons-material/Construction';
 import { AppShell as DSAppShell, NavItem } from '@rbgrid/design-system';
 import { useConnection } from '../hooks/useConnection';
 import { disconnect, DEMO_ONLY } from '../services/connection';
@@ -65,6 +66,16 @@ const DemoSitePicker: React.FC = () => (
   >
     {demoVariantIds().map((id) => <MenuItem key={id} value={id}>{t(`demo.v_${id}`)}</MenuItem>)}
   </TextField>
+);
+
+/** The kit builder on the site (operator 30.11): the public demo links back to it — most visitors
+ *  who leave the site's page for the demo had no way back. Public demo build only. */
+const KIT_URL = 'https://rbgrid.io/kit';
+const BuildKitLink: React.FC = () => (
+  <Button component="a" href={KIT_URL} variant="outlined" size="small" fullWidth startIcon={<BuildIcon fontSize="small" />}
+    sx={{ mt: 1, justifyContent: 'flex-start', textTransform: 'none', fontWeight: 600 }}>
+    {t('shell.buildKit')}
+  </Button>
 );
 
 /** The device block at the foot of the rail. Pressing it opens the device menu (SPEC §4.2 N3): the
@@ -173,7 +184,7 @@ export const AppShell: React.FC = () => {
       moreLabel={t('shell.more')}
       navLabel={t('shell.navAria')}
       moreNavLabel={t('shell.moreNavAria')}
-      railTop={<>{searchField}{demo && <DemoSitePicker />}</>}
+      railTop={<>{searchField}{demo && <DemoSitePicker />}{demo && DEMO_ONLY && <BuildKitLink />}</>}
       headerRight={mobile ? (
         <Stack direction="row" alignItems="center" spacing={1}>
           <LinkStatus state={state} lastUpdate={tel.lastUpdate} demo={demo} compact />

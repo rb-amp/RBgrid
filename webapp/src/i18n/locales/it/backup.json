@@ -1,0 +1,23 @@
+{
+  "title": "Punto di ripristino",
+  "intro": "Una copia delle impostazioni dell'hub, conservata sull'hub: impostazioni, punti, tariffe, orario, moduli (senza token). Ne esiste uno solo: uno nuovo sostituisce il precedente. Lo salvi prima di grandi modifiche.",
+  "none": "Nessun punto di ripristino.",
+  "unsealed": "Il punto di ripristino è incompleto (un salvataggio si è interrotto a metà), quindi l'hub non lo ripristinerà. Ne salvi uno nuovo.",
+  "unknown": "Impossibile verificare se esiste un punto di ripristino.",
+  "at": "Salvato {when} · file: {n}",
+  "atUnknown": "Salvato (data sconosciuta) · file: {n}",
+  "save": "Salva punto di ripristino",
+  "restore": "Ripristina e riavvia",
+  "restoring": "Ripristino in corso…",
+  "saved": "Punto di ripristino salvato (file: {n}).",
+  "overwriteTitle": "Sostituire il punto di ripristino?",
+  "overwriteBody": "L'hub ha già un punto di ripristino. Quello nuovo lo sostituisce — il precedente non si può recuperare.",
+  "restoreTitle": "Ripristinare le impostazioni e riavviare l'hub?",
+  "restoreBody": "Le impostazioni, i punti e le tariffe attuali vengono sostituiti da quelli salvati, poi l'hub si riavvia (di nuovo in linea in 20–30 s). La misura dell'energia non si interrompe.",
+  "restored": "File ripristinati: {n}. L'hub si sta riavviando — di nuovo in linea in 20–30 s.",
+  "failed": "L'hub non è riuscito (nessuna connessione?).",
+  "saveFailed": "Impossibile salvare il punto di ripristino, e quello precedente non è più utilizzabile. Riprovi; se continua a non riuscire, la memoria dell'hub potrebbe essere guasta.",
+  "incomplete": "Il punto di ripristino salvato è incompleto (un salvataggio precedente si è interrotto a metà), quindi l'hub non lo ha usato. Non è stato cambiato nulla e non serve alcun riavvio. Salvi un nuovo punto di ripristino.",
+  "restoreFailed": "Il ripristino si è interrotto a metà e l'hub ha rimesso le impostazioni che aveva prima. Non è stato cambiato nulla e non serve alcun riavvio.",
+  "restoredNoReboot": "File ripristinati: {n}, ma il comando di riavvio non è andato a buon fine. Le impostazioni hanno effetto dopo il riavvio dell'hub."
+}

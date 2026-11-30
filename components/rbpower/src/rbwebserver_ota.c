@@ -66,10 +66,46 @@ static esp_err_t ota_upload(httpd_req_t *req);
  * OTA flash writes under a shared lock (the ESP-NOW period inject: home lock → hour image NVS commit) hold off. */
 static volatile bool s_ota_busy = false;
 bool rbwebserver_ota_in_progress(void) { return s_ota_busy; }
+/* rbgrid_app: a node firmware transfer that still uses the passive slot stops before this upload writes it. */
+void rbgrid_hub_ota_starting(void) __attribute__((weak));
+
+
+/* An RBgrid-for-ESPHome image carries this tag from 1.3.1 on (the standalone hub's flash layout). Older ESPHome images
+ * use another layout and would only roll back: they are refused before the boot partition is switched. */
+/* An ESP-IDF app image starts with the image header (magic 0xE9), and its first segment (the one
+ * esp_ota_get_partition_description reads) starts with esp_app_desc_t (magic 0xABCD5432) right after the 24-byte image
+ * header and the 8-byte segment header. A bootloader image, a merged factory image or any other file fails this. */
+static bool ota_first_chunk_is_app_image(const char *b, int n)
+{
+    if (n < 36 || (uint8_t)b[0] != 0xE9) return false;
+    uint32_t m; memcpy(&m, b + 32, sizeof(m));
+    return m == ESP_APP_DESC_MAGIC_WORD;
+}
+
+static bool ota_image_has_esphome_layout_tag(const esp_partition_t *p, size_t len)
+{
+    static const char tag[] = "RBGRID-ESPHOME-LAYOUT:standalone-v1";
+    const size_t tl = sizeof(tag) - 1;
+    uint8_t *buf = malloc(4096 + tl);
+    if (!buf) return false;
+    bool found = false;
+    size_t keep = 0;
+    for (size_t off = 0; off < len && !found; off += 4096) {
+        size_t n = len - off < 4096 ? len - off : 4096;
+        if (esp_partition_read(p, off, buf + keep, n) != ESP_OK) break;
+        size_t have = keep + n;
+        for (size_t i = 0; i + tl <= have; i++)
+            if (buf[i] == 'R' && memcmp(buf + i, tag, tl) == 0) { found = true; break; }
+        keep = have < tl - 1 ? have : tl - 1;
+        memmove(buf, buf + have - keep, keep);
+    }
+    free(buf);
+    return found;
+}
 
 esp_err_t rbwebserver_api_ota_handler(httpd_req_t *req)
 {
-    if (req->method == HTTP_POST) { s_ota_busy = true; rbled_process(RBLED_PROC_OTA, true); }
+    if (req->method == HTTP_POST) { s_ota_busy = true; rbled_process(RBLED_PROC_OTA, true); if (rbgrid_hub_ota_starting) rbgrid_hub_ota_starting(); }
     esp_err_t r = ota_upload(req);
     s_ota_busy = false;
     rbled_process(RBLED_PROC_OTA, false);   /* a successful upload restarts inside ota_upload; this runs on every failure path */
@@ -178,6 +214,34 @@ static esp_err_t ota_upload(httpd_req_t *req)
         if (r == HTTPD_SOCK_ERR_TIMEOUT && ++stalls <= 3) continue;   /* bounded: a stall pinned httpd forever */
         stalls = 0;
         if (r <= 0) { ok = false; break; }
+        if (woff == 0 && !ota_first_chunk_is_app_image(buf, r)) {
+            /* A .factory.bin (bootloader + partition table + app, for USB) or any non-app file: refuse before a
+             * byte is written, with the same words on both chips. On ESP32 such a file starts with 4 KB of 0xFF
+             * (esp_ota_write would fail with a bare write error); on ESP32-S3 it starts with the bootloader. */
+            if (!to_factory) esp_ota_abort(ota);
+            free(buf);
+            mbedtls_sha256_free(&sha);
+            rbpower_diag_printf("FAIL ota: not an over-the-air app image (a USB/factory image or another file) — refused");
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, "{\"status\":\"error\",\"error_code\":\"NOT_OTA_IMAGE\","
+                                    "\"message\":\"This file is not an over-the-air image. Use the .ota.bin file "
+                                    "(or the hub's .bin); a .factory.bin is for the USB install.\"}");
+            return ESP_OK;
+        }
+        unsigned img_chip = (r >= 14) ? ((uint8_t)buf[12] | ((uint8_t)buf[13] << 8)) : 0xFFFFu;
+        if (woff == 0 && img_chip != CONFIG_IDF_FIRMWARE_CHIP_ID) {
+            /* esp_image_header_t.chip_id (offset 12): an image built for the other chip (ESP32 vs ESP32-S3) */
+            if (!to_factory) esp_ota_abort(ota);
+            free(buf);
+            mbedtls_sha256_free(&sha);
+            rbpower_diag_printf("FAIL ota: image built for another chip (id %u, this hub %u) — refused",
+                                img_chip, (unsigned)CONFIG_IDF_FIRMWARE_CHIP_ID);
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, "{\"status\":\"error\",\"error_code\":\"WRONG_CHIP\","
+                                    "\"message\":\"This file is for another chip. Use the file for this hub's chip "
+                                    "(esp32s3 for an ESP32-S3 hub, esp32 for an ESP32 hub).\"}");
+            return ESP_OK;
+        }
         if (to_factory) {
             /* erase-ahead: make sure [woff, woff+r) is erased, one 64 KB block at a time */
             while (f_erased < woff + (size_t)r) {
@@ -232,6 +296,71 @@ static esp_err_t ota_upload(httpd_req_t *req)
             return ESP_OK;
         }
     }
+    /* Role switches (1.3.1): an image of another project is taken only when the uploader asks for it, and only an
+     * image that fits the asked role:
+     *  - X-FW-Role: node     → the RBgrid node firmware (project rbgrid_node). It confirms itself once it hears a hub
+     *                          within 120 s; otherwise the bootloader returns the board to this hub image.
+     *  - X-FW-Role: esphome  → RBgrid for ESPHome 1.3.1 or later (any other project than this hub's or the node's;
+     *                          the ready-made images are 'rbgrid-hub'). It uses this hub's flash layout, so NVS
+     *                          (energy anchors, Wi-Fi), history, event log and config stay; ESPHome confirms the
+     *                          image after a minute of running, otherwise the bootloader returns to this image.
+     * Anything else of another project is refused, so a stray upload never turns a hub into something else. The
+     * image is already written (esp_ota_end done) but the boot partition is not switched, so a refusal leaves the
+     * running hub image in charge. */
+    bool to_node = false, to_esphome = false;
+    {
+        char want_role[12] = {0};
+        httpd_req_get_hdr_value_str(req, "X-FW-Role", want_role, sizeof(want_role));
+        const esp_app_desc_t* me = esp_app_get_description();
+        esp_app_desc_t img;
+        bool have = esp_ota_get_partition_description(update, &img) == ESP_OK;
+        bool other = have && me && strncmp(img.project_name, me->project_name, sizeof(img.project_name)) != 0;
+        bool is_node = have && strncmp(img.project_name, "rbgrid_node", sizeof(img.project_name)) == 0;
+        bool ask_node = strcasecmp(want_role, "node") == 0;
+        bool ask_esphome = strcasecmp(want_role, "esphome") == 0;
+        if (want_role[0] && !ask_node && !ask_esphome) {
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, "{\"status\":\"error\",\"error_code\":\"BAD_ROLE\",\"message\":\"X-FW-Role takes 'node' or 'esphome'\"}");
+            return ESP_OK;
+        }
+        if (ask_node && !is_node) {
+            rbpower_diag_printf("FAIL ota: switch to node refused — the image is '%.31s', not the RBgrid node firmware",
+                                have ? img.project_name : "?");
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, "{\"status\":\"error\",\"error_code\":\"NOT_NODE_IMAGE\","
+                                    "\"message\":\"This file is not the RBgrid node firmware.\"}");
+            return ESP_OK;
+        }
+        if (ask_esphome && other && !is_node && !ota_image_has_esphome_layout_tag(update, (size_t)req->content_len)) {
+            rbpower_diag_printf("FAIL ota: switch to ESPHome refused — '%.31s' is an ESPHome image older than 1.3.1 "
+                                "(another flash layout)", img.project_name);
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, "{\"status\":\"error\",\"error_code\":\"ESPHOME_TOO_OLD\","
+                                    "\"message\":\"This RBgrid for ESPHome image is older than 1.3.1. Use 1.3.1 or later.\"}");
+            return ESP_OK;
+        }
+        if (ask_esphome && (!other || is_node)) {
+            rbpower_diag_printf("FAIL ota: switch to ESPHome refused — the image is '%.31s', not RBgrid for ESPHome",
+                                have ? img.project_name : "?");
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, "{\"status\":\"error\",\"error_code\":\"NOT_ESPHOME_IMAGE\","
+                                    "\"message\":\"This file is not RBgrid for ESPHome.\"}");
+            return ESP_OK;
+        }
+        if (other && !ask_node && !ask_esphome) {
+            rbpower_diag_printf("FAIL ota: image of another project '%.31s' refused (running '%.31s')",
+                                img.project_name, me->project_name);
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, is_node
+                ? "{\"status\":\"error\",\"error_code\":\"NODE_IMAGE\",\"message\":\"This is the RBgrid node firmware. "
+                  "To turn this hub into a node, use the switch-to-node step.\"}"
+                : "{\"status\":\"error\",\"error_code\":\"OTHER_PROJECT\",\"message\":\"This file is not RBgrid hub firmware. "
+                  "To move this hub to ESPHome, use the switch-to-ESPHome step.\"}");
+            return ESP_OK;
+        }
+        to_node = ask_node;
+        to_esphome = ask_esphome;
+    }
     if (want_ver[0]) {
         esp_app_desc_t desc;
         if (esp_ota_get_partition_description(update, &desc) != ESP_OK ||
@@ -254,18 +383,19 @@ static esp_err_t ota_upload(httpd_req_t *req)
         httpd_resp_sendstr(req, eb);
         return ESP_OK;
     }
-    char body[192];
+    char body[224];
     snprintf(body, sizeof(body),
-             "{\"status\":\"ok\",\"message\":\"flashed, rebooting\",\"partition\":\"%s\",\"rollback\":\"%s\"}",
-             update->label, to_factory ? "none" : "auto");
+             "{\"status\":\"ok\",\"message\":\"flashed, rebooting\",\"partition\":\"%s\",\"rollback\":\"%s\",\"role\":\"%s\"}",
+             update->label, to_factory ? "none" : "auto", to_node ? "node" : to_esphome ? "esphome" : "hub");
     httpd_resp_sendstr(req, body);
     ESP_LOGW(TAG, "OTA applied to '%s' — rebooting in 1s", update->label);
     {
         esp_app_desc_t nd;
         bool hv = esp_ota_get_partition_description(update, &nd) == ESP_OK;
-        rbpower_diag_printf("ota: %d bytes into '%s' (from '%s'), version '%.31s', rollback=%s — rebooting",
+        rbpower_diag_printf("ota: %d bytes into '%s' (from '%s'), version '%.31s', rollback=%s%s — rebooting",
                             req->content_len, update->label, running ? running->label : "?",
-                            hv ? nd.version : "?", to_factory ? "none" : "auto");
+                            hv ? nd.version : "?", to_factory ? "none" : "auto",
+                            to_node ? ", switching this hub to a node" : to_esphome ? ", switching this hub to ESPHome" : "");
     }
     vTaskDelay(pdMS_TO_TICKS(1000));   // let the response flush
     /* Planned restart: persist the open hour (PARTIAL record) before going down — field OTA is

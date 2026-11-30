@@ -2,18 +2,58 @@
   "builtin": "en",
   "languages": [
     {
+      "code": "de",
+      "label": "Deutsch",
+      "intl": "de-DE",
+      "hash": "687b16e24d",
+      "file": "de.json",
+      "bytes": 172352
+    },
+    {
       "code": "en",
       "label": "English",
       "intl": "en-GB",
-      "hash": "5a817c266e"
+      "hash": "478469342f"
+    },
+    {
+      "code": "es",
+      "label": "Español",
+      "intl": "es-ES",
+      "hash": "ddc2d4f78c",
+      "file": "es.json",
+      "bytes": 167000
+    },
+    {
+      "code": "fr",
+      "label": "Français",
+      "intl": "fr-FR",
+      "hash": "145624c332",
+      "file": "fr.json",
+      "bytes": 174585
+    },
+    {
+      "code": "it",
+      "label": "Italiano",
+      "intl": "it-IT",
+      "hash": "cbfdcb83c5",
+      "file": "it.json",
+      "bytes": 167976
+    },
+    {
+      "code": "pt",
+      "label": "Português",
+      "intl": "pt-PT",
+      "hash": "04d18d2087",
+      "file": "pt.json",
+      "bytes": 168263
     },
     {
       "code": "ru",
       "label": "Русский",
       "intl": "ru-RU",
-      "hash": "5ba85c6673",
+      "hash": "912adaad42",
       "file": "ru.json",
-      "bytes": 214869
+      "bytes": 227338
     }
   ]
 }

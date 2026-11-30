@@ -1,0 +1,12 @@
+{
+  "MAIN_SUPPLY": "tout le site — ce qui vient du réseau",
+  "ALTERNATIVE_SUPPLY": "une seconde source : groupe électrogène, ligne de secours",
+  "CIRCUIT_BREAKER": "un groupe du tableau derrière un disjoncteur",
+  "DEVICE_LOAD": "une ligne ou un appareil seul : cuisine, chauffe-eau, pompe",
+  "ZONE_LOAD": "une pièce ou un étage entier",
+  "RENEWABLE_SOURCE": "produit de l'énergie : panneaux solaires, éolien",
+  "STORAGE_SYSTEM": "une batterie — charge et décharge",
+  "EV_CHARGING": "une borne de recharge pour VE",
+  "HEATING_COOLING": "chauffage, climatisation, chauffage au sol",
+  "SMART_APPLIANCE": "un appareil avec sa propre commande"
+}

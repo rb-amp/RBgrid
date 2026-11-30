@@ -1,0 +1,9 @@
+{
+  "home": "Casa",
+  "industrial": "Empresa",
+  "ev": "Estações de carregamento",
+  "errorToken": "É necessário um token de administrador para alterar o cenário.",
+  "errorSave": "Não foi possível guardar o cenário no dispositivo.",
+  "errorNetwork": "Não foi possível escrever no hub: sem ligação ou a escrita neste hub não é permitida.",
+  "errorRejected": "O hub rejeitou a escrita (código {status})."
+}

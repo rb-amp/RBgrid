@@ -1,0 +1,22 @@
+{
+  "title": "Point d'accès du hub",
+  "network": "Réseau {ssid}",
+  "userSet": "votre mot de passe",
+  "firstLogin": "mot de passe de première connexion",
+  "remind": "Le Wi-Fi propre du hub utilise encore le mot de passe de première connexion. Définissez le vôtre pour que vous seul puissiez vous y connecter.",
+  "newLabel": "Nouveau mot de passe du point d'accès",
+  "help": "8 à 63 caractères : lettres latines, chiffres, symboles. S'applique immédiatement avec ce bouton, en dehors de la barre de la section — les appareils sur le Wi-Fi du hub se reconnectent.",
+  "bad": "8 à 63 caractères : lettres latines, chiffres et symboles uniquement.",
+  "save": "Modifier le mot de passe",
+  "reset": "Revenir au mot de passe de première connexion",
+  "confirmTitle": "Modifier le mot de passe Wi-Fi du hub ?",
+  "resetTitle": "Revenir au mot de passe de première connexion ?",
+  "confirmBody": "Les téléphones et ordinateurs connectés au Wi-Fi propre du hub seront déconnectés et devront saisir le nouveau mot de passe.",
+  "saved": "Mot de passe du point d'accès modifié.",
+  "resetDone": "Le mot de passe de première connexion est rétabli.",
+  "afterRestart": "Prend effet après un redémarrage.",
+  "needToken": "La modification nécessite le jeton d'administration (Réglages → Sécurité).",
+  "rejected": "Le hub a refusé le mot de passe : 8 à 63 caractères imprimables.",
+  "saveError": "Impossible de modifier le mot de passe (hub injoignable ?).",
+  "statusNeedsToken": "Le hub n'indique si son propre mot de passe est défini qu'avec le jeton d'administration (Réglages → Sécurité)."
+}

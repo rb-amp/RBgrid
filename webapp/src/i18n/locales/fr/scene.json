@@ -1,0 +1,11 @@
+{
+  "aria": "Scène de la maison : {summary}",
+  "gridImport": "Réseau · import",
+  "gridExport": "Réseau · export",
+  "houseShare": "Maison · {pct} % du solaire",
+  "legendAria": "Valeurs de la scène",
+  "note": "L'épaisseur des traits indique la puissance. La taille des objets n'a pas de signification.",
+  "toggleAria": "Vue du schéma de la maison",
+  "viewSchema": "Schéma",
+  "viewScene": "Scène"
+}

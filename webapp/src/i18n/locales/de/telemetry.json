@@ -1,0 +1,20 @@
+{
+  "title": "Telemetrie",
+  "intro": "Der Live-Datenstrom des Hubs: an diese App und an andere Empfänger.",
+  "profile": "Stream-Profil",
+  "lean": "Schlank",
+  "full": "Voll",
+  "leanLower": "schlank",
+  "fullLower": "voll",
+  "leanHint": "Schlank: nur Echtzeitwerte; Energie und Geld werden bei Bedarf abgefragt — weniger Last für den Hub.",
+  "fullHint": "Voll: Jedes Datenpaket enthält Echtzeitwerte sowie Energie und Geld.",
+  "liveHint": "Wird sofort umgeschaltet, ohne Neustart.",
+  "switched": "Profil umgeschaltet: {profile}.",
+  "switchFailed": "Das Profil konnte nicht umgeschaltet werden (keine Verbindung oder Admin-Token nötig).",
+  "state": "Zustand",
+  "clients": "Jetzt verbundene Apps",
+  "techShow": "Technische Details",
+  "techHide": "Technische Details ausblenden",
+  "frame": "Paketformat",
+  "firmwareOwned": "Zustand und technische Parameter setzt die Firmware; hier wird nur das Profil geändert."
+}

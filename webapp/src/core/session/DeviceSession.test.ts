@@ -48,6 +48,7 @@ class FakeTransport implements DeviceTransport {
   async postOta() { return { status: 'ok', message: '', partition: 'ota_0' }; }
   async getEspnow() { return null; }
   async espnowAction() { return { ok: true }; }
+  async postNodeOta() { return { ok: true }; }
   async exportCsv() { return null; }
 }
 

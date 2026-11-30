@@ -1,0 +1,4 @@
+{
+  "differs": "Gli orari delle schermate seguono l'orologio dell'hub ({hub}); sul suo dispositivo sono le {mine}. Se l'hub si trova dove si trova lei, imposti il fuso orario dell'hub — altrimenti giorno, ore e fasce tariffarie risultano sfalsati.",
+  "change": "Cambia il fuso orario →"
+}

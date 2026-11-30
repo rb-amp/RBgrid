@@ -1,0 +1,10 @@
+{
+  "SIMPLE": "Tarifa simples",
+  "TWO_ZONE": "Bi-horária (dia/noite)",
+  "THREE_ZONE": "Tri-horária",
+  "MULTI_ZONE": "Multizona",
+  "PROGRESSIVE": "Progressivo",
+  "SEASONAL": "Sazonal",
+  "DYNAMIC": "Dinâmico",
+  "CUSTOM": "Personalizado"
+}

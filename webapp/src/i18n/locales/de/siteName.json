@@ -1,0 +1,12 @@
+{
+  "title": "Standort",
+  "name": "Name",
+  "namePh": "z. B. Mein Haus",
+  "place": "Ort",
+  "placePh": "z. B. Berlin",
+  "save": "Speichern",
+  "saving": "Wird gespeichert…",
+  "saved": "Auf dem Hub gespeichert ✓",
+  "failed": "Konnte nicht gespeichert werden: Der Hub hat nicht geantwortet oder abgelehnt.",
+  "unsaved": "Nicht gespeichert"
+}

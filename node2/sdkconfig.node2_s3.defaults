@@ -1,0 +1,11 @@
+# RBgrid Node 2 — ESP32-S3 N16R8 (hub board / Mini Hub / DevKitC-1), 16 MB flash, the hub's partition table.
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_s3.csv"
+# The hub keeps its partition table at 0x10000 (its bootloader looks there); the node app must read it there too.
+CONFIG_PARTITION_TABLE_OFFSET=0x10000
+# A node image arriving over the air confirms itself only after it hears a hub (rollback otherwise).
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y

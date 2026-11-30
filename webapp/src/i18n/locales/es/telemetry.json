@@ -1,0 +1,20 @@
+{
+  "title": "Telemetría",
+  "intro": "El flujo de datos en vivo del hub: para esta app y otros receptores.",
+  "profile": "Perfil del flujo",
+  "lean": "Ligero",
+  "full": "Completo",
+  "leanLower": "ligero",
+  "fullLower": "completo",
+  "leanHint": "Ligero: solo valores en tiempo real; la energía y el dinero se leen bajo demanda — menos carga para el hub.",
+  "fullHint": "Completo: cada trama lleva valores en tiempo real más energía y dinero.",
+  "liveHint": "Cambia al instante, sin reiniciar.",
+  "switched": "Perfil cambiado: {profile}.",
+  "switchFailed": "No se pudo cambiar el perfil (sin conexión, o hace falta un token de administrador).",
+  "state": "Estado",
+  "clients": "Apps conectadas ahora",
+  "techShow": "Datos técnicos",
+  "techHide": "Ocultar datos técnicos",
+  "frame": "Formato de trama",
+  "firmwareOwned": "El firmware define el estado y los parámetros técnicos; aquí solo se cambia el perfil."
+}

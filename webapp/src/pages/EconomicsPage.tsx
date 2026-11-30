@@ -10,6 +10,7 @@ import { useTariffPlan } from '../hooks/useTariffPlan';
 import { useDsTokens } from '../theme/useDsTokens';
 import { StackedBar, zoneColorOf } from '../components/charts/StackedBar';
 import React, { useEffect, useMemo, useState } from 'react';
+import { useSessionState } from '../hooks/useLocalStorage';
 import { StatsMediaAlert } from '../components/common/StatsMediaAlert';
 import { unitMetricValue } from '../entities/model';
 import type { WindowTotals } from './historyWindow';
@@ -86,10 +87,12 @@ export const EconomicsPage: React.FC = () => {
     const role = c?.role ? roleLabel(c.role) : '';
     return role && role !== name ? `${name} · ${role}` : name;
   };
-  const [unitId, setUnitId] = useState<string | null>(null);
+  // The picked point is kept for the tab's session: the shell re-mounts the page across the phone /
+  // desktop layouts, and a resize dropped the choice back to the input (30.11). A kept point this hub
+  // doesn't list (yet, or another hub) is not shown and not forgotten; the input stands in for it.
+  const [wanted, setWanted] = useSessionState<string | null>('rbgrid.economics_point', null);
   // A BASIC point counts consumption only (root dd861a54): no export, revenue or net figures.
   const hardware = useHardware();
-  const basicUnit = !!unitId && pointHardware(unitId, hardware.sensors, hardware.modules).basic;
   // The period is the one History uses (UI redesign N4): one picker, shared for the tab's session.
   const [win, setWin] = usePeriodWindow();
   const period: TotalsPeriod = WIN_PERIOD[win];
@@ -107,8 +110,9 @@ export const EconomicsPage: React.FC = () => {
   // Its history/money as one series — all phases summed where the hub can (hooks/useInputSeries).
   const inputSeries = useInputSeries(mainId);
   const seriesOf = (id: string | null) => (id != null && id === mainId ? inputSeries : id);
-  // Default = the main input; re-pick once units-config arrives if the first guess was a bus.
-  useEffect(() => { if ((!unitId || !units.includes(unitId)) && units.length) setUnitId(mainId ?? units[0]); }, [units, unitId, mainId]);
+  // Default = the main input (the first point until the input is known).
+  const unitId: string | null = wanted && units.includes(wanted) ? wanted : (mainId ?? units[0] ?? null);
+  const basicUnit = !!unitId && pointHardware(unitId, hardware.sensors, hardware.modules).basic;
   const eco = useEconomics(seriesOf(unitId));
   // The net-metering credit means nothing while the plan has net metering off; the progressive block
   // has no setting in Tariffs — shown only when the hub runs one (docs review 04.11).
@@ -157,7 +161,7 @@ export const EconomicsPage: React.FC = () => {
       <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12} sm={6}>
           <FormField
-            label={t('economics.point')} value={unitId ?? ''} onChange={setUnitId}
+            label={t('economics.point')} value={unitId ?? ''} onChange={setWanted}
             options={units.length ? units.map((u) => ({ value: u, label: pointLabel(u) })) : [{ value: '', label: t('economics.noPoints') }]}
           />
         </Grid>

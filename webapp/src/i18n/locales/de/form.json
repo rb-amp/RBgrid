@@ -1,0 +1,14 @@
+{
+  "required": "Pflichtfeld",
+  "notNumber": "Geben Sie eine Zahl ein, z. B. 6,43",
+  "min": "Mindestens {min}",
+  "max": "Höchstens {max}",
+  "decimals": "Höchstens {n} Nachkommastellen",
+  "fixErrors": "Korrigieren Sie die rot markierten Felder",
+  "noChanges": "Keine Änderungen",
+  "leaveTitle": "Ohne Speichern verlassen?",
+  "leaveBody": "Diese Seite hat nicht gespeicherte Änderungen — sie gehen verloren.",
+  "leave": "Ohne Speichern verlassen",
+  "timeFormat": "Format HH:MM, z. B. 23:00",
+  "stay": "Bleiben"
+}

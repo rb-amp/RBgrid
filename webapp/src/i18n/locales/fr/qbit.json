@@ -1,0 +1,15 @@
+{
+  "0": "période partielle",
+  "1": "horloge non synchronisée",
+  "2": "saut d'horloge",
+  "3": "trou dans les données du capteur",
+  "4": "recalculé",
+  "5": "estimation : précision réduite (fenêtre de capteur de plus de 6 h, ou puissance à partir de la tension nominale)",
+  "6": "consommation seule (source sans sens)",
+  "7": "écrêtage : le courant a atteint la limite du capteur — énergie sous-comptée",
+  "8": "migré depuis l'ancien format",
+  "9": "le module a redémarré — l'énergie avant son redémarrage n'a pas été mesurée",
+  "10": "le firmware du module a changé",
+  "11": "capteur inversé — consommation non mesurée",
+  "12": "comprend de l'énergie provenant d'une interruption de mesure, comptée dans cette heure ; son coût est approximatif : le tarif appliqué pendant l'interruption n'est pas connu"
+}

@@ -4,15 +4,17 @@
  * pack exists → English (i18n.applyHubLang). Changed in «Настройки → Интерфейс», which writes it
  * to the hub. Demo has no hub language: the browser's.
  *
- * When the app is served by the hub itself and the hub can store a pack (schema endpoint
- * /api/system/lang), the language pack lives on the hub: read from there, fetched from the
- * repository and stored there when missing (one alternative language at a time).
+ * When the app is served by the hub itself and the hub stores packs compressed (schema endpoint
+ * /api/system/lang whose GET says "encoding":"gzip" — operator 30.11: stored and served
+ * compressed, the app unpacks), the language pack lives on the hub: read from there as gzip bytes,
+ * fetched from the repository and stored there when missing or older than this app's version
+ * (one alternative language at a time). Older firmware: the pack stays in this browser only.
  */
 import { useEffect } from 'react';
 import { useCapabilities, useConfigShadow } from '../core';
 import { isDemo, getBaseUrl, deviceSameOrigin } from '../services/connection';
 import { tokenStore } from '../core/auth/authWiring';
-import { applyHubLang, langFromDevice, setHubLangStore, LangPack } from './i18n';
+import { applyHubLang, langFromDevice, setHubLangStore } from './i18n';
 
 const LANG_STORE = '/api/system/lang';
 
@@ -27,13 +29,21 @@ export const DeviceLanguage: React.FC = () => {
     if (!hubStores) { setHubLangStore(null); return; }
     const base = getBaseUrl();
     setHubLangStore({
-      async get(code) {
-        const r = await fetch(`${base}/lang/${code}.json`, { cache: 'no-cache' });
-        return r.ok ? ((await r.json()) as LangPack) : null;
+      async info() {
+        try {
+          const r = await fetch(`${base}${LANG_STORE}`, { cache: 'no-cache' });
+          const j = r.ok ? ((await r.json()) as { code?: string | null; sha256?: string | null; encoding?: string }) : null;
+          return j?.encoding === 'gzip' ? { code: j.code ?? null, sha256: j.sha256 ?? null } : null;
+        } catch { return null; }
       },
-      async put(pack) {
-        await fetch(`${base}${LANG_STORE}?code=${pack.code}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json', ...tokenStore.authHeader() }, body: JSON.stringify(pack),
+      async get(code) {
+        const r = await fetch(`${base}/lang/${code}.json.gz`, { cache: 'no-cache' });
+        return r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
+      },
+      async put(code, gz, sha256) {
+        const q = new URLSearchParams({ code, ...(sha256 ? { sha256 } : {}) });
+        await fetch(`${base}${LANG_STORE}?${q}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/gzip', ...tokenStore.authHeader() }, body: gz as BodyInit,
         });
       },
     });

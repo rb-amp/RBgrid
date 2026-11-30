@@ -198,7 +198,7 @@ export const UnitParamsPanel: React.FC<{ apiId: string | null }> = ({ apiId }) =
     ? (ratedW > breakerKw * 1.05 ? 'above' : isInput && ratedW < breakerKw * 0.5 ? 'below' : null) : null;
   if (ratedW == null) errors.push(t('unitParams.ratedInvalid'));
   if (maxA == null) errors.push(t('unitParams.maxAInvalid'));
-  if (isStation && hasEvFields && evW == null) errors.push(t('unitParams.evWInvalid'));
+  if (isStation && hasEvFields && evW == null) errors.push(t('unitParams.evWInvalid', { max: (100000).toLocaleString(intlLocale()) }));
   if (isStation && hasEvFields && evMin == null) errors.push(t('unitParams.evMinInvalid'));
 
   const next: JsonObject = {

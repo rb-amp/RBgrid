@@ -1,0 +1,19 @@
+{
+  "title": "Netz",
+  "intro": "Das Versorgungssystem des Standorts: Es legt fest, welche Phasen ein Messpunkt annehmen kann, und die Phasenkarte auf der Übersicht.",
+  "system": "Netzsystem",
+  "auto": "Nicht gesetzt — als einphasig gerechnet",
+  "kind1P": "Einphasig",
+  "kindSPLIT": "Splitphase 120/240 V (USA)",
+  "kind3P": "Dreiphasig",
+  "nominal": "Nennwert: {v} · {hz} Hz",
+  "saved": "Netzsystem auf dem Gerät gespeichert.",
+  "error": "Konnte nicht gespeichert werden: {reason}",
+  "misfit": "Diese Messpunkte haben eine Phase, die das gewählte Netzsystem nicht zulässt: {points}. Ändern Sie die Phase auf der Seite des Messpunkts.",
+  "suggest": "Die Phasen der Messpunkte deuten auf: {kind}. Wählen Sie das System, wenn das stimmt.",
+  "notValidatedHelp": "Der Hub misst und zeigt die Phasen. „Am Gerät nicht geprüft“ heißt, dass wir dieses System noch nicht auf unserem Prüfstand gegen ein Referenzgerät gefahren haben. Der Hinweis verschwindet danach von selbst.",
+  "confirmTitle": "Netzsystem: {kind}?",
+  "confirmBody": "Der Hub übernimmt es sofort; die Phasen der Messpunkte werden dagegen geprüft, und die Phasenkarte richtet sich danach.",
+  "confirmMisfit": "Der Hub übernimmt es sofort. Diese Messpunkte säßen auf einer Phase, die dieses System nicht hat: {points} — deren Phase muss korrigiert werden.",
+  "confirmApply": "Übernehmen"
+}

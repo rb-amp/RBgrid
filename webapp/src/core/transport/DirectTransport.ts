@@ -388,7 +388,7 @@ export class DirectTransport implements DeviceTransport {
   }
 
   async postOta(image: ArrayBuffer | Blob, opts?: OtaOptions): Promise<OtaResult> {
-    if (isDemo()) return { status: 'ok', message: 'flashed, rebooting', partition: 'ota_0' };
+    if (isDemo()) return { status: 'ok', message: 'flashed, rebooting', partition: 'ota_0', ...(opts?.role ? { role: opts.role } : {}) };
     const base = getBaseUrl();
     if (!base) throw new Error('OTA: no device base URL');
     const headers: Record<string, string> = {
@@ -398,6 +398,7 @@ export class DirectTransport implements DeviceTransport {
     const fw: Record<string, string> = {};
     if (opts?.sha256) fw['X-FW-SHA256'] = opts.sha256;
     if (opts?.version) fw['X-FW-Version'] = opts.version;
+    if (opts?.role) fw['X-FW-Role'] = opts.role;
     // No in-band progress; surface upload progress via XHR events. ≥120s: ~1.5MB + validate.
     const send = (extra: Record<string, string>) => axios.post<Record<string, unknown>>(`${base}/api/system/ota`, image, {
       headers: { ...headers, ...extra },
@@ -413,12 +414,13 @@ export class DirectTransport implements DeviceTransport {
       // Hubs before 0d67ae6f don't list X-FW-* in their CORS preflight: cross-origin the browser
       // drops the upload unsent — send it once more without them.
       const e = err as { response?: unknown; code?: string };
-      if (!Object.keys(fw).length || deviceSameOrigin() || e.response || e.code === 'ECONNABORTED' || e.code === 'ETIMEDOUT') throw err;
+      // Never resend a role switch without its role: the hub would take it as an ordinary update (and refuse it).
+      if (opts?.role || !Object.keys(fw).length || deviceSameOrigin() || e.response || e.code === 'ECONNABORTED' || e.code === 'ETIMEDOUT') throw err;
       res = await send({});
     }
     // ⚠ The device self-reboots ~1s after this 200 → caller should poll GET /version.
-    const b = (res.data.data ?? res.data) as { status?: string; message?: string; partition?: string };
-    return { status: String(b.status ?? 'ok'), message: String(b.message ?? ''), partition: String(b.partition ?? '') };
+    const b = (res.data.data ?? res.data) as { status?: string; message?: string; partition?: string; role?: string };
+    return { status: String(b.status ?? 'ok'), message: String(b.message ?? ''), partition: String(b.partition ?? ''), ...(b.role ? { role: String(b.role) } : {}) };
   }
 
   async getEspnow(): Promise<EspnowStatus | null> {
@@ -444,6 +446,28 @@ export class DirectTransport implements DeviceTransport {
       // fw 1.1.7 refuses with {ok:false, error, message} on 400/409/503 — that's an answer, not a lost request.
       const data = (err as { response?: { data?: unknown } }).response?.data as EspnowActionResult | undefined;
       if (data && typeof data === 'object' && data.ok === false) return data;
+      throw err;
+    }
+  }
+
+  async postNodeOta(mac: string, image: ArrayBuffer | Blob, onProgress?: (fraction: number) => void): Promise<EspnowActionResult> {
+    if (isDemo()) return { ok: true, state: 'sending' };
+    const base = getBaseUrl();
+    if (!base) return { ok: false, message: 'not connected' };
+    try {
+      const res = await axios.post<EspnowActionResult>(`${base}/api/v1/espnow/ota`, image, {
+        params: { mac },
+        headers: { ...tokenStore.authHeader(), 'Content-Type': 'application/octet-stream' },
+        timeout: 120000,
+        onUploadProgress: onProgress ? (e) => { if (e.total) onProgress(e.loaded / e.total); } : undefined,
+      });
+      return { ok: true, ...(res.data ?? {}) };
+    } catch (err) {
+      // 409 = not started: the reason is in node_ota.message (or the usual {ok:false, error, message}).
+      const data = (err as { response?: { data?: unknown } }).response?.data as EspnowActionResult | undefined;
+      if (data && typeof data === 'object') {
+        return { ...data, ok: false, message: data.message ?? data.node_ota?.message };
+      }
       throw err;
     }
   }

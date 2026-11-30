@@ -1,0 +1,20 @@
+{
+  "title": "Reste à configurer",
+  "progress": "{done} sur {of} terminé(s)",
+  "wizard": "Assistant pas à pas",
+  "optional": "facultatif",
+  "notNeeded": "Inutile",
+  "notNeededFor": "« {what} » inutile",
+  "site": "Nom du site",
+  "siteHint": "Le nom de ce site dans l'application et dans Home Assistant.",
+  "time": "Heure du hub",
+  "timeHint": "Fuseau horaire et synchronisation — les jours, zones tarifaires et historique en dépendent.",
+  "points": "Points de mesure",
+  "pointsHint": "Associez les voies des modules à des lignes : ce que chacune mesure.",
+  "tariff": "Tarif",
+  "tariffHint": "Vos propres prix au lieu de l'exemple d'usine — les montants sont alors justes.",
+  "security": "Jeton d'accès",
+  "securityHint": "Un mot de passe pour modifier les réglages du hub par le réseau.",
+  "integrations": "Intégrations",
+  "integrationsHint": "Home Assistant, MQTT, assistants IA — si vous en avez besoin."
+}

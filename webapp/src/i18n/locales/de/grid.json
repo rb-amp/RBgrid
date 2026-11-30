@@ -1,0 +1,6 @@
+{
+  "1P": "einphasig",
+  "SPLIT": "Splitphase {v}/{ll} V",
+  "3P": "dreiphasig {v}/{ll} V",
+  "notValidated": " — am Gerät nicht geprüft"
+}

@@ -1,0 +1,22 @@
+{
+  "imported": "Aus dem Netz bezogen",
+  "exported": "In das Netz eingespeist",
+  "currentHour": "Aktuelle / teilweise Stunde",
+  "gridImport": "Netz",
+  "gridExport": "Einspeisung ins Netz",
+  "solar": "Erzeugung (Solar)",
+  "loads": "Verbraucher",
+  "noData": "Keine Daten",
+  "unmetered": "Kein eigener Sensor",
+  "fromSolar": "Aus Solar",
+  "fromGrid": "Aus dem Netz",
+  "parkingPower": "Leistung des Parkplatzes (Stundenmittel)",
+  "partialHour": "Teilweise Stunde (Datensatz kürzer als eine Stunde)",
+  "inputLimit": "Eingangsgrenze",
+  "group": "Gruppe von Messpunkten",
+  "exportedDown": "Eingespeist (nach unten)",
+  "partialPeriod": "Unvollständiger Zeitraum",
+  "yesterday": "Gestern",
+  "house": "Haus verbraucht",
+  "solarProduced": "Solar erzeugt"
+}

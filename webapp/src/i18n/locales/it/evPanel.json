@@ -1,0 +1,5 @@
+{
+  "title": "Stazioni di ricarica",
+  "intro": "Come l'app conta le sessioni di ricarica sui punti con il ruolo «Ricarica EV»: una stazione è in carica mentre la sua potenza supera la soglia; una sessione termina quando la potenza resta sotto la soglia più a lungo del tempo di riposo. Il prezzo è quello con cui si calcolano le commissioni di ricarica.",
+  "note": "Valori predefiniti per tutte le stazioni di questo hub; una stazione può averne di propri nei parametri del punto. Si salva con «Salva», subito."
+}

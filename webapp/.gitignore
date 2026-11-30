@@ -43,3 +43,6 @@ ds-bundle/
 /build-webapp-zip
 /release-artifacts
 /build-public
+/build-lang
+/i18n-check
+/build-lang-release

@@ -1,0 +1,23 @@
+{
+  "title": "Registo do hub",
+  "intro": "O que o próprio hub registou: reinícios e as suas causas, atualizações, Wi-Fi, falhas de leitura dos módulos, fecho de horas e dias. As linhas são técnicas — para um engenheiro ou para o apoio; prima «Copiar» ao contactar o apoio.",
+  "firmware": "Firmware {version} · imagem {image} · partição {partition}",
+  "showFail": "Falhas",
+  "showEvent": "Eventos",
+  "showAll": "Todos (este arranque)",
+  "refresh": "Atualizar",
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "failBoot": "Falhas registadas desde o último arranque: {n}.",
+  "noPersist": "O hub não consegue ler agora os seus ficheiros de registo — só são mostradas as linhas desde o último arranque.",
+  "error": "O registo não carregou: o hub não responde ou o firmware não guarda registo.",
+  "loading": "A carregar o registo do hub…",
+  "empty": "Sem registos.",
+  "upTime": "{s} s após o arranque",
+  "lvlFail": "falha",
+  "lvlEvent": "evento",
+  "lvlPeriodic": "rotina",
+  "boot": "Arranque n.º {n}",
+  "bootCurrent": "Arranque n.º {n} · atual",
+  "earlier": "Mostrar anteriores"
+}

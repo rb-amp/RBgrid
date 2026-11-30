@@ -1,0 +1,20 @@
+{
+  "title": "Da configurare",
+  "progress": "{done} di {of} completati",
+  "wizard": "Procedura guidata passo passo",
+  "optional": "facoltativo",
+  "notNeeded": "Non necessario",
+  "notNeededFor": "«{what}» non necessario",
+  "site": "Nome del sito",
+  "siteHint": "Come si chiama questo sito nell'app e in Home Assistant.",
+  "time": "Orario dell'hub",
+  "timeHint": "Fuso orario e sincronizzazione — giorni, fasce tariffarie e storico dipendono da essi.",
+  "points": "Punti di misura",
+  "pointsHint": "Associ i canali dei moduli alle linee: che cosa misura ciascuno.",
+  "tariff": "Tariffa",
+  "tariffHint": "I suoi prezzi al posto del campione di fabbrica — così il denaro viene calcolato correttamente.",
+  "security": "Token di accesso",
+  "securityHint": "Una password per modificare le impostazioni dell'hub sulla rete.",
+  "integrations": "Integrazioni",
+  "integrationsHint": "Home Assistant, MQTT, assistenti IA — se li usa."
+}

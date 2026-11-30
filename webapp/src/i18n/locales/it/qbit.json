@@ -1,0 +1,15 @@
+{
+  "0": "periodo parziale",
+  "1": "orologio non sincronizzato",
+  "2": "salto dell'orologio",
+  "3": "lacuna nei dati del sensore",
+  "4": "ricalcolato",
+  "5": "stima: precisione minore (una finestra del sensore oltre 6 h, oppure potenza dalla tensione nominale)",
+  "6": "solo consumo (una fonte senza direzione)",
+  "7": "saturazione: la corrente ha raggiunto il limite del sensore — energia misurata per difetto",
+  "8": "migrato dal vecchio formato",
+  "9": "il modulo si è riavviato — l'energia prima del riavvio non è stata misurata",
+  "10": "il firmware del modulo è cambiato",
+  "11": "sensore invertito — consumo non misurato",
+  "12": "include energia da un'interruzione della misura, conteggiata in quest'ora; il suo costo è approssimativo: non si sa quale tariffa fosse in vigore durante l'interruzione"
+}

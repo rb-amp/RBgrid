@@ -50,5 +50,6 @@
   "eventsBell": "Events: {n} active",
   "collapse": "Collapse the menu",
   "expand": "Expand the menu",
-  "demoSite": "Preview"
+  "demoSite": "Preview",
+  "buildKit": "Build your kit"
 }

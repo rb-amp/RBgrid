@@ -1,0 +1,6 @@
+{
+  "mainInput": "Ingresso principale",
+  "voltageBus": "Bus di tensione",
+  "pointN": "Punto {id}",
+  "unnamedChannel": "Senza nome · sensore {amps} A (modulo {module}, {jack})"
+}

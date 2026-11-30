@@ -1,0 +1,21 @@
+{
+  "currency": "Valuta",
+  "price": "Prezzo per kWh, {cur}",
+  "dayPrice": "Prezzo diurno, {cur}",
+  "nightPrice": "Prezzo notturno (23–7), {cur}",
+  "twoZone": "È prevista una tariffa notturna (23:00–07:00)",
+  "inclVat": "Prezzo come in bolletta — IVA inclusa",
+  "vat": "IVA, %",
+  "sell": "La rete paga per ogni kWh esportato, {cur} (se previsto)",
+  "sellHint": "Solo con pannelli solari e un contratto di immissione.",
+  "total": "Totale: {price} IVA inclusa.",
+  "totalTwo": "Totale: giorno {day}, notte {night} IVA inclusa.",
+  "stored": "Sull'hub: {net} IVA esclusa + {vat} %.",
+  "save": "Salva la tariffa",
+  "saving": "Salvataggio…",
+  "saved": "Tariffa salvata sull'hub ✓ Tariffe complesse (oneri, più fasce) — nella schermata «Tariffe».",
+  "failed": "Impossibile salvare la tariffa: l'hub non ha risposto o ha rifiutato.",
+  "replaceTitle": "Sostituire la tariffa dell'hub?",
+  "replaceBody": "L'hub ha già un piano più completo (tasse e oneri, scambio sul posto, quote fisse o più fasce). Questa tariffa rapida lo sostituisce. Per cambiare solo alcuni prezzi, modifichi invece il piano in Tariffe.",
+  "replace": "Sostituisci"
+}

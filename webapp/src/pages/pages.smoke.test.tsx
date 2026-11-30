@@ -58,6 +58,7 @@ function fakeTransport(over: Partial<Record<string, Record<string, unknown>>> = 
     postOta: async () => ({ status: 'ok', message: '', partition: 'ota_0' }),
     getEspnow: async () => mockEspnow(),
     espnowAction: async () => ({ ok: true }),
+    postNodeOta: async () => ({ ok: true }),
     exportCsv: async () => null,
   };
 }

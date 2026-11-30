@@ -1,0 +1,5 @@
+{
+  "uncalibrated": "la voie n'est pas étalonnée",
+  "gain_unexpected": "le gain de la voie ne correspond pas au modèle de TC",
+  "unknown_model": "le module ne connaît pas ce modèle de TC"
+}

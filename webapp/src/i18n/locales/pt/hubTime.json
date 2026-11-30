@@ -1,0 +1,4 @@
+{
+  "differs": "As horas nos ecrãs seguem o relógio do hub ({hub}); o seu é {mine}. Se o hub estiver onde você está, defina o fuso horário do hub — caso contrário, o dia, as horas e as zonas tarifárias ficam deslocados.",
+  "change": "Alterar o fuso →"
+}

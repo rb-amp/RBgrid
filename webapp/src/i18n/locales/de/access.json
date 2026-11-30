@@ -1,0 +1,8 @@
+{
+  "full": "Das eigene WLAN {ssid} des Hubs verwendet noch das Einrichtungspasswort, und es ist kein Admin-Token gesetzt — jeder in der Nähe kann sich verbinden und den Hub ändern. Legen Sie ein eigenes Access-Point-Passwort und ein API-Token fest.",
+  "token": "Kein Admin-Token gesetzt — wer den Hub erreicht, kann ihn ändern. Legen Sie ein API-Token fest.",
+  "ap": "Das eigene WLAN {ssid} des Hubs verwendet noch das Einrichtungspasswort — jeder in der Nähe kann sich damit verbinden. Legen Sie ein eigenes Passwort für den Access Point fest.",
+  "toAp": "Access-Point-Passwort",
+  "toToken": "API-Token",
+  "hide": "Ausblenden"
+}

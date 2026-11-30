@@ -1,0 +1,9 @@
+{
+  "variant": "Demo-Standort",
+  "v_heatpump-ev": "Haus mit Wärmepumpe und E-Auto",
+  "v_home": "Haus mit Solar",
+  "v_home-nosolar": "Wohnung: Eingang + fünf Stromkreise",
+  "v_business": "Werkstatt, dreiphasig",
+  "v_ev": "Parkplatz mit Ladestationen",
+  "v_us": "Haus in den USA (120/240 V)"
+}

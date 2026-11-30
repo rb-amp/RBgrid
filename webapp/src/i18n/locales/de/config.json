@@ -1,0 +1,22 @@
+{
+  "title": "Einstellungen",
+  "panelSystem": "Standort",
+  "panelTariff": "Tarif",
+  "panelUnits": "Messpunkte",
+  "tariffElsewhere": "Tarifplan, Zonen und Preise werden auf der Seite „Tarife“ festgelegt.",
+  "openTariffs": "„Tarife“ öffnen",
+  "unitsElsewhere": "Namen, Rollen, Phasen, Nennwerte und die Eingangsgrenze stehen auf der Seite jedes Messpunkts unter „Messpunkte“.",
+  "openPoints": "„Messpunkte“ öffnen",
+  "secSite": "Standort",
+  "secUi": "Oberfläche",
+  "secNetwork": "Netzwerk und Zeit",
+  "secIntegrations": "Integrationen",
+  "secSecurity": "Sicherheit",
+  "secDevice": "Gerät",
+  "sectionsAria": "Einstellungsbereiche",
+  "aiElsewhere": "Das Koppeln von KI-Assistenten und was sie dürfen, steht auf einer eigenen Seite.",
+  "openAi": "KI-Assistenten öffnen",
+  "panelWizard": "Einrichtungsassistent",
+  "wizardText": "Führt Schritt für Schritt durch Verbindung, Standort und Zeit, Sensoren, Tarif und Integrationen.",
+  "openWizard": "Assistenten öffnen"
+}

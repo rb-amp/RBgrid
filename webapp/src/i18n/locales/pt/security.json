@@ -1,0 +1,23 @@
+{
+  "rotateConfirm": "Alterar o token de API? As sessões atuais terão de usar o novo token.",
+  "rotated": "Token alterado.",
+  "installed": "Token definido — as escritas passam a exigi-lo.",
+  "saveError": "Erro (token atual errado ou dispositivo inacessível?).",
+  "clearConfirm": "Apagar o token de API? As escritas ficam abertas (sem autorização).",
+  "cleared": "Token apagado — a autorização está desligada.",
+  "clearFailed": "Não foi possível apagar o token.",
+  "title": "Segurança",
+  "apiToken": "Token de API",
+  "unknown": "desconhecido",
+  "set": "definido",
+  "notSet": "não definido",
+  "newTokenLabel": "Novo token (alterar)",
+  "setTokenLabel": "Definir token",
+  "placeholder": "cole o token",
+  "rotate": "Alterar",
+  "install": "Definir",
+  "aiNeedsToken": "Os assistentes de IA precisam de um token de API: enquanto não houver um, não podem ser ativados.",
+  "aiOn": "Assistentes de IA: ativados ({n} ligados)",
+  "aiOff": "Assistentes de IA: desligados",
+  "aiOpen": "Assistentes de IA"
+}

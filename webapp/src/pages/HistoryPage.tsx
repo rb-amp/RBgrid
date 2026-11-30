@@ -11,7 +11,7 @@ import { nestedKeys } from '../entities/nesting';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import { StatsMediaAlert } from '../components/common/StatsMediaAlert';
-import { useSessionData } from '../hooks/useLocalStorage';
+import { useSessionData, useSessionState } from '../hooks/useLocalStorage';
 import { HelpTip } from '../components/common/HelpTip';
 import {
   Box, Typography, Stack, Button, Chip, Alert, CircularProgress, Popover, List, ListItemButton, ListItemText, Checkbox, Menu,
@@ -726,7 +726,8 @@ export const HistoryPage: React.FC = () => {
     const supply = (p: UnitEntityGroup) => (isSupplyRole(joinEarly.forGroup(p)?.role) || isMainKey(p.unitKey) ? 0 : 1);
     return [...points].sort((x, y) => supply(x) - supply(y) || (x.unitKey < y.unitKey ? -1 : x.unitKey > y.unitKey ? 1 : 0)).map((p) => p.unitKey);
   }, [points, joinEarly]);
-  const [selected, setSelected] = useState<string[]>([]);
+  // Kept for the tab's session: a resize across the phone / desktop layouts re-mounts the page (30.11).
+  const [selected, setSelected] = useSessionState<string[]>('rbgrid.history_points', []);
   // Any point can be picked, up to MAX_SERIES at once (UI redesign U7). A point keeps its colour
   // while it stays selected (colour follows the entity, not its rank); a freed colour is reused.
   const slotRef = useRef<Record<string, number>>({});
@@ -784,9 +785,13 @@ export const HistoryPage: React.FC = () => {
   const totalsMetric = metric.value === 'energy' || metric.value === 'money';
 
   // Default-select the first point once telemetry arrives.
+  // A kept choice this hub doesn't have (another hub in this tab) is dropped once the points are known.
   useEffect(() => {
-    if (!selected.length && orderedKeys.length) setSelected([orderedKeys[0]]);
-  }, [orderedKeys, selected.length]);
+    if (!orderedKeys.length) return;
+    const known = selected.filter((k) => orderedKeys.includes(k));
+    if (!known.length) setSelected([orderedKeys[0]]);
+    else if (known.length !== selected.length) setSelected(known);
+  }, [orderedKeys, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Opened from another chart's «As a table» (?point=&win=&metric=&view=): applied once the
   // points are known, then dropped from the address so Back/refresh keep the user's own choice.

@@ -1,0 +1,12 @@
+{
+  "title": "Verbrauchergruppen",
+  "intro": "Gruppen fassen Messpunkte im Energieflussschema zusammen (Reiter). Einen Messpunkt fügen Sie auf seiner Seite im Feld „Gruppe“ einer Gruppe hinzu.",
+  "empty": "Noch keine Gruppen.",
+  "name": "Name der Gruppe {id}",
+  "points_one": "{count} Messpunkt",
+  "points_other": "{count} Messpunkte",
+  "remove": "Gruppe {name} entfernen",
+  "add": "Gruppe hinzufügen",
+  "saved": "Gruppen auf dem Gerät gespeichert.",
+  "orphaned": "Entfernte Gruppen haben noch Messpunkte ({names}) — sie erscheinen ohne Gruppennamen. Nehmen Sie sie auf der Messpunktseite aus der Gruppe."
+}

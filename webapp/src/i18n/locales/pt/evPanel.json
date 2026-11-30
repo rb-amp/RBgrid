@@ -1,0 +1,5 @@
+{
+  "title": "Estações de carregamento",
+  "intro": "Como a aplicação conta as sessões de carregamento nos pontos com a função «Carregamento de VE»: uma estação está a carregar enquanto a potência estiver acima do limiar; uma sessão termina quando a potência fica abaixo dele durante mais tempo do que o tempo de repouso. O preço é aquele pelo qual são contadas as taxas de carregamento.",
+  "note": "Predefinições para todas as estações deste hub; uma estação pode ter as suas próprias nos parâmetros do ponto. Guardado com «Guardar», de imediato."
+}

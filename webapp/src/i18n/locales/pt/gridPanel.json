@@ -1,0 +1,19 @@
+{
+  "title": "Rede",
+  "intro": "O sistema de alimentação da instalação: define as fases que um ponto pode ocupar e o cartão de fases na visão geral.",
+  "system": "Sistema da rede",
+  "auto": "Não definido — contado como monofásico",
+  "kind1P": "Monofásico",
+  "kindSPLIT": "Fase dividida 120/240 V (EUA)",
+  "kind3P": "Trifásico",
+  "nominal": "Nominal: {v} · {hz} Hz",
+  "saved": "Sistema da rede guardado no dispositivo.",
+  "error": "Não foi possível guardar: {reason}",
+  "misfit": "Estes pontos têm uma fase que o sistema de rede escolhido não permite: {points}. Altere a fase na página do ponto.",
+  "suggest": "As fases dos pontos sugerem: {kind}. Escolha o sistema se estiver correto.",
+  "notValidatedHelp": "O hub mede e mostra as fases. «Não validado em hardware» significa que ainda não testámos este sistema na nossa bancada de ensaio contra um contador de referência. A nota desaparece sozinha após esse teste.",
+  "confirmTitle": "Sistema da rede: {kind}?",
+  "confirmBody": "O hub aplica-o de imediato; as fases dos pontos são verificadas em relação a ele e o cartão de fases segue-o.",
+  "confirmMisfit": "O hub aplica-o de imediato. Estes pontos ficariam numa fase que este sistema não tem: {points} — a sua fase terá de ser corrigida.",
+  "confirmApply": "Aplicar"
+}

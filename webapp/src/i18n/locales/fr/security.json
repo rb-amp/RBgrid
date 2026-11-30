@@ -1,0 +1,23 @@
+{
+  "rotateConfirm": "Modifier le jeton API ? Les sessions en cours devront utiliser le nouveau jeton.",
+  "rotated": "Jeton modifié.",
+  "installed": "Jeton défini — les écritures l'exigent désormais.",
+  "saveError": "Erreur (jeton actuel incorrect ou appareil injoignable ?).",
+  "clearConfirm": "Supprimer le jeton API ? Les écritures deviendront libres (aucune autorisation).",
+  "cleared": "Jeton supprimé — autorisation désactivée.",
+  "clearFailed": "Impossible de supprimer le jeton.",
+  "title": "Sécurité",
+  "apiToken": "Jeton API",
+  "unknown": "inconnu",
+  "set": "défini",
+  "notSet": "non défini",
+  "newTokenLabel": "Nouveau jeton (modification)",
+  "setTokenLabel": "Définir le jeton",
+  "placeholder": "collez le jeton",
+  "rotate": "Modifier",
+  "install": "Définir",
+  "aiNeedsToken": "Les assistants IA nécessitent un jeton API : tant qu'il n'est pas défini, ils ne peuvent pas être activés.",
+  "aiOn": "Assistants IA : activés ({n} connectés)",
+  "aiOff": "Assistants IA : désactivés",
+  "aiOpen": "Assistants IA"
+}

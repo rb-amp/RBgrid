@@ -1,0 +1,20 @@
+{
+  "title": "Noch einzurichten",
+  "progress": "{done} von {of} erledigt",
+  "wizard": "Schritt-für-Schritt-Assistent",
+  "optional": "optional",
+  "notNeeded": "Nicht nötig",
+  "notNeededFor": "„{what}“ nicht nötig",
+  "site": "Name des Standorts",
+  "siteHint": "Wie dieser Standort in der App und in Home Assistant heißt.",
+  "time": "Zeit des Hubs",
+  "timeHint": "Zeitzone und Synchronisierung — Tage, Tarifzonen und Verlauf hängen davon ab.",
+  "points": "Messpunkte",
+  "pointsHint": "Ordnen Sie die Kanäle der Module Leitungen zu: was jeder misst.",
+  "tariff": "Tarif",
+  "tariffHint": "Ihre eigenen Preise statt des Beispiels ab Werk — dann wird das Geld richtig gerechnet.",
+  "security": "Zugriffs-Token",
+  "securityHint": "Ein Passwort, um die Einstellungen des Hubs über das Netz zu ändern.",
+  "integrations": "Integrationen",
+  "integrationsHint": "Home Assistant, MQTT, KI-Assistenten — falls Sie sie brauchen."
+}

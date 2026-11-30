@@ -1,0 +1,12 @@
+{
+  "MAIN_SUPPLY": "Entrée réseau",
+  "ALTERNATIVE_SUPPLY": "Entrée de secours",
+  "CIRCUIT_BREAKER": "Disjoncteur",
+  "DEVICE_LOAD": "Appareil",
+  "ZONE_LOAD": "Charge",
+  "RENEWABLE_SOURCE": "Production",
+  "STORAGE_SYSTEM": "Stockage",
+  "EV_CHARGING": "Borne de recharge",
+  "HEATING_COOLING": "Chauffage/climatisation",
+  "SMART_APPLIANCE": "Appareil intelligent"
+}

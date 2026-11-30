@@ -50,6 +50,41 @@ export interface EspnowNode {
   config_state?: 'none' | 'applied' | 'pending' | 'failed';
   /** The channel settings the hub holds for the node (from its CONFIG_ACK); preferred over channels[]. */
   config?: { ch: number; enabled?: boolean; ct_code?: number }[];
+  /** Node 2 and later (fw 1.3.1): the node's firmware version, e.g. "2.0-dev.11" — only such a node updates over the air. */
+  version?: string;
+  /** Node 2 and later: the chip, e.g. "esp32s3" — picks the node image in the release manifest. */
+  chip?: string;
+}
+
+/** fw 1.3.1: the node firmware transfer. Kept after it ends; a new run = a non-final state or a changed record. */
+export type NodeOtaState = 'downloading' | 'offer' | 'sending' | 'verifying' | 'restarting' | 'confirmed' | 'failed';
+export interface NodeOtaStatus {
+  mac: string;
+  state: NodeOtaState | string;
+  size?: number;
+  received?: number;
+  sent?: number;
+  resends?: number;
+  elapsed_s?: number;
+  node_version?: string;
+  message?: string;
+}
+
+/** fw 1.3.1: a module found on a node's bus. */
+export interface NodeModuleDevice {
+  addr: number;
+  addr_hex: string;
+  kind: 'rbamp_basic' | 'rbamp_std' | 'other' | string;
+  inputs?: number;
+}
+/** fw 1.3.1: the last bus operation on a node (scan / address). */
+export interface NodeModuleStatus {
+  mac: string;
+  op: 'scan' | 'address' | string;
+  state: 'waiting' | 'done' | 'no answer' | string;
+  ok?: boolean;
+  message?: string;
+  devices?: NodeModuleDevice[];
 }
 
 /** auto = the radio starts by itself once a node is registered (fw 1.1.7). */
@@ -78,9 +113,25 @@ export interface EspnowStatus {
   rt_recv: number;
   stats_recv: number;
   nodes: EspnowNode[];
+  /** fw 1.3.1: the last node firmware transfer. */
+  node_ota?: NodeOtaStatus;
+  /** fw 1.3.1: the last bus operation on a node. */
+  node_module?: NodeModuleStatus;
+  /** fw 1.3.1: the release's node manifest as the hub read it (`ota_check`). */
+  node_latest?: NodeLatestStatus;
 }
 
-export type EspnowAction = 'pair' | 'pair_cancel' | 'hub_on' | 'hub_off' | 'add' | 'remove' | 'disable' | 'enable' | 'latch' | 'configure';
+/** fw 1.3.1: what `ota_check` found — the newest node images of the latest release. */
+export interface NodeLatestStatus {
+  state: 'checking' | 'ok' | 'failed' | string;
+  manifest_url?: string;
+  message?: string;
+  /** unix seconds */
+  checked?: number;
+  images?: { chip: string; version: string; url?: string; sha256?: string; summary?: string }[];
+}
+
+export type EspnowAction = 'pair' | 'pair_cancel' | 'hub_on' | 'hub_off' | 'add' | 'remove' | 'disable' | 'enable' | 'latch' | 'configure' | 'ota' | 'module' | 'ota_check';
 
 export interface EspnowActionParams {
   mac?: string;
@@ -90,6 +141,18 @@ export interface EspnowActionParams {
   channels?: { ch: number; ct_code: number }[];
   /** configure (planned F3/F5). */
   config?: EspnowNodeConfig;
+  /** ota (fw 1.3.1): the hub downloads the node image itself. */
+  url?: string;
+  /** ota: 64 hex, optional. */
+  sha256?: string;
+  /** ota (fw 1.3.1): take the url and sha256 from the hub's `node_latest` entry for the node's chip. */
+  latest?: boolean;
+  /** ota: "hub" turns the node board into a hub (not offered in the app). */
+  role?: 'hub';
+  /** module (fw 1.3.1): a bus scan, or an address change from → to (0x08–0x77). */
+  op?: 'scan' | 'address';
+  from?: number | string;
+  to?: number | string;
 }
 
 
@@ -97,7 +160,7 @@ export interface EspnowActionParams {
  *  `add` register a node's points at once, with history). */
 
 /** Error codes of `{ok:false, error, message}` (HTTP 400/409/503, or the MQTT ack's reply). */
-export type EspnowErrorCode = 'BAD_REQUEST' | 'NOT_FOUND' | 'PERIOD_UNSUPPORTED' | 'ESPNOW_DISABLED' | 'ESPNOW_OFF' | 'ESPNOW_START_FAILED' | 'REGISTRY';
+export type EspnowErrorCode = 'BAD_REQUEST' | 'NOT_FOUND' | 'PERIOD_UNSUPPORTED' | 'ESPNOW_DISABLED' | 'ESPNOW_OFF' | 'ESPNOW_START_FAILED' | 'REGISTRY' | 'BUSY' | 'NO_LATEST';
 
 export interface EspnowActionResult {
   ok: boolean;
@@ -112,4 +175,10 @@ export interface EspnowActionResult {
   removed_units?: number;
   latched?: boolean;
   reboot_to_register?: boolean;
+  /** ota / module (fw 1.3.1): "downloading" / "sent". */
+  state?: string;
+  /** module address (fw 1.3.1): the node restarts to take its modules (offline for a few seconds). */
+  node_restarting?: boolean;
+  /** ota upload: the hub's transfer record (409 = not started, see its message). */
+  node_ota?: NodeOtaStatus;
 }

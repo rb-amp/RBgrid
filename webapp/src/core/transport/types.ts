@@ -88,6 +88,8 @@ export interface OtaResult {
   status: string;
   message: string;
   partition: string;
+  /** fw 1.3.1: "node" / "esphome" when the hub took the node firmware or RBgrid for ESPHome (X-FW-Role). */
+  role?: string;
 }
 
 /** Options for an OTA upload. `onProgress` fires on upload events (there is no in-band progress). */
@@ -96,6 +98,9 @@ export interface OtaOptions {
   sha256?: string;
   /** Checked against the image's esp_app_desc before set_boot. */
   version?: string;
+  /** fw 1.3.1: `X-FW-Role` — `node`: the hub takes the RBgrid node firmware and restarts as a node;
+   *  `esphome`: it takes RBgrid for ESPHome 1.3.1+ and restarts as an ESPHome device (no web app any more). */
+  role?: 'node' | 'esphome';
   onProgress?: (fraction: number) => void;
 }
 
@@ -175,6 +180,8 @@ export interface DeviceTransport {
   getEspnow(): Promise<EspnowStatus | null>;
   /** ESP-NOW node action (POST /api/v1/espnow {action,...}); auth-guarded. */
   espnowAction(action: EspnowAction, params?: EspnowActionParams): Promise<EspnowActionResult>;
+  /** fw 1.3.1: upload a node image (POST /api/v1/espnow/ota?mac=, raw .bin); 409 = not started. Direct/HTTP only. */
+  postNodeOta(mac: string, image: ArrayBuffer | Blob, onProgress?: (fraction: number) => void): Promise<EspnowActionResult>;
   /** Streamed CSV export (GET /api/v1/export.csv); HTTP/Direct only. null on error. */
   exportCsv(params: { unit: string; period: string; type: string; from?: number; to?: number }): Promise<Blob | null>;
 }
