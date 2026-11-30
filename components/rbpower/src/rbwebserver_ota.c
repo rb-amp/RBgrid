@@ -72,6 +72,16 @@ void rbgrid_hub_ota_starting(void) __attribute__((weak));
 
 /* An RBgrid-for-ESPHome image carries this tag from 1.3.1 on (the standalone hub's flash layout). Older ESPHome images
  * use another layout and would only roll back: they are refused before the boot partition is switched. */
+/* An ESP-IDF app image starts with the image header (magic 0xE9), and its first segment (the one
+ * esp_ota_get_partition_description reads) starts with esp_app_desc_t (magic 0xABCD5432) right after the 24-byte image
+ * header and the 8-byte segment header. A bootloader image, a merged factory image or any other file fails this. */
+static bool ota_first_chunk_is_app_image(const char *b, int n)
+{
+    if (n < 36 || (uint8_t)b[0] != 0xE9) return false;
+    uint32_t m; memcpy(&m, b + 32, sizeof(m));
+    return m == ESP_APP_DESC_MAGIC_WORD;
+}
+
 static bool ota_image_has_esphome_layout_tag(const esp_partition_t *p, size_t len)
 {
     static const char tag[] = "RBGRID-ESPHOME-LAYOUT:standalone-v1";
@@ -204,6 +214,20 @@ static esp_err_t ota_upload(httpd_req_t *req)
         if (r == HTTPD_SOCK_ERR_TIMEOUT && ++stalls <= 3) continue;   /* bounded: a stall pinned httpd forever */
         stalls = 0;
         if (r <= 0) { ok = false; break; }
+        if (woff == 0 && !ota_first_chunk_is_app_image(buf, r)) {
+            /* A .factory.bin (bootloader + partition table + app, for USB) or any non-app file: refuse before a
+             * byte is written, with the same words on both chips. On ESP32 such a file starts with 4 KB of 0xFF
+             * (esp_ota_write would fail with a bare write error); on ESP32-S3 it starts with the bootloader. */
+            if (!to_factory) esp_ota_abort(ota);
+            free(buf);
+            mbedtls_sha256_free(&sha);
+            rbpower_diag_printf("FAIL ota: not an over-the-air app image (a USB/factory image or another file) — refused");
+            httpd_resp_set_status(req, "400 Bad Request");
+            httpd_resp_sendstr(req, "{\"status\":\"error\",\"error_code\":\"NOT_OTA_IMAGE\","
+                                    "\"message\":\"This file is not an over-the-air image. Use the .ota.bin file "
+                                    "(or the hub's .bin); a .factory.bin is for the USB install.\"}");
+            return ESP_OK;
+        }
         if (to_factory) {
             /* erase-ahead: make sure [woff, woff+r) is erased, one 64 KB block at a time */
             while (f_erased < woff + (size_t)r) {
