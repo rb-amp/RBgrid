@@ -131,7 +131,8 @@ esp_err_t rbwebserver_api_version_handler(httpd_req_t *req);
  * the only usable target is the factory slot. An image of another project is refused (OTHER_PROJECT, or NODE_IMAGE
  * for the RBgrid node firmware) unless X-FW-Role: node is sent with the node firmware: then the hub switches to
  * the node role (reply role "node"); the node image returns the board to the hub image if it hears no hub in
- * 120 s. On success the response is sent, open hours are
+ * 120 s. X-FW-Role: esphome with an RBgrid-for-ESPHome image (1.3.1+, same flash layout) switches the hub to ESPHome
+ * (reply role "esphome"); NOT_ESPHOME_IMAGE for this hub's own or the node firmware. On success the response is sent, open hours are
  * flushed and the hub restarts (the function does not return in that case).
  *
  * @param[in] req  HTTP request (body = raw firmware image).
