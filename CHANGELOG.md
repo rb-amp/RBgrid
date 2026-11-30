@@ -45,10 +45,13 @@ Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.
 - Back from ESPHome: upload this firmware's `.bin` over the air from ESPHome; the hub returns with its settings, web
   app kit and language pack.
 
-### Web app 1.3.3
+### Web app 1.3.6
 - On a Node 2 card: *Update firmware* (latest release, link or file, with progress), *Make it a hub again*, and
   *Modules* (scan, change address).
-- On the hub's firmware page: *Turn this hub into a node* (ESP32-S3 hubs).
+- On the hub's firmware page: *Turn this hub into a node* (ESP32-S3 hubs) and *Move this hub to ESPHome* (both
+  chips). The app checks the ESPHome file before sending it.
+- Economics and History keep the picked point when the window is resized between the phone and desktop layouts.
+- History no longer stays on "Loading…" when the point is changed during a request.
 
 ### API
 - `POST /api/v1/espnow` actions:
