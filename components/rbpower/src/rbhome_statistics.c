@@ -17,6 +17,7 @@
 #include "rbgrid_tz.h"   /* RBgrid local time: own zone, not the process TZ */
 #include "rbgrid_core.h"   /* rbgrid_nvs_open: RBgrid data in its NVS partition */
 #include "nvs.h"            /* open-HOUR accumulator persist/restore across reboots */
+#include "littlefs_raw.h"   /* open-HOUR images live in the config file system (NVS is too small for one per point) */
 #include "rbpower.h"
 #include "rbpower_enums.h"
 #include "rbpower_constants.h"
@@ -1559,7 +1560,8 @@ static void finalize_1hour_period(rbpower_unit_id_t unit_id)
 
 /* ---- Open-HOUR accumulator persistence (otherwise a mid-hour reboot splits the hour into a
  * PARTIAL flushed record + a second "complete" record missing the pre-reboot quarters) ----
- * The 1HOUR accumulator lives in RAM. It is now saved to NVS (ns "rbhour", key u<idx>) after every
+ * The 1HOUR accumulator lives in RAM. It is saved to the config file system (/hr_u<idx>; NVS ns "rbhour" up to
+ * 1.3.0, read once and erased) after every
  * quarter rollup and on a planned restart, and restored at the first quarter after boot when the
  * wall clock is still inside the SAME hour — one complete record, no duplicate. A blob from another
  * hour (down across the boundary) is dropped: the energy is still exact via the module counters
@@ -1611,31 +1613,36 @@ static void hour_persist(uint8_t unit_idx)
     /* the hour the accumulator belongs to: a boundary quarter collected at hh:00:02 is still the past hour's */
     uint32_t h = (rbtime_is_time_valid() && s_hour_of_acc[unit_idx]) ? s_hour_of_acc[unit_idx] : hour_start_now();
     if (h == 0 || !acc->is_active || acc->metadata.input_periods_received == 0) return;
-    nvs_handle_t nh;
-    if (rbgrid_nvs_open("rbhour", NVS_READWRITE, &nh) != ESP_OK) return;
     static rbhome_hour_blob_t b;   /* ~accumulator-sized: off the stats task stack (callers hold the home lock) */
     memset(&b, 0, sizeof(b));
     b.magic = RBHOME_HOUR_MAGIC; b.hour_ts = h;
     b.unit_id = (uint16_t)g_home_network.units[unit_idx].definition.unit_id;
     b.acc = *acc;
-    char key[8]; snprintf(key, sizeof(key), "u%u", (unsigned)unit_idx);
-    esp_err_t e = nvs_set_blob(nh, key, &b, sizeof(b));
-    if (e == ESP_OK) e = nvs_commit(nh);
+    /* One image per point no longer fits the hub's NVS (24 KB, shared with Wi-Fi, settings and, on ESPHome, ESPHome
+     * itself): with ~18 points NVS ran full and both these images and the lifetime snapshot failed (.157, 30.11). */
+    char path[16]; snprintf(path, sizeof(path), "/hr_u%u", (unsigned)unit_idx);
+    esp_err_t e = littlefs_raw_write(path, &b, sizeof(b));
     if (e != ESP_OK) {
         ESP_LOGE("RBHOME-AGG", "open-hour image u%u NOT saved (%s) — a restart now loses this hour's quarters", unit_idx, esp_err_to_name(e));
         rbpower_diag_printf("FAIL hour persist u%u: %s", unit_idx, esp_err_to_name(e));
     } else {
-        nvs_stats_t st; size_t nfree = 0, nused = 0;
-        if (nvs_get_stats(rbgrid_nvs_partition(), &st) == ESP_OK) { nfree = st.free_entries; nused = st.used_entries; }
-        rbpower_diag_printf("%shour persist u%u ts=%lu quarters=%lu E=%.3fWh nvs=%u/%u", nfree < 40 ? "FAIL " : "",
-                            unit_idx, (unsigned long)h, (unsigned long)acc->metadata.input_periods_received,
-                            acc->energy.consumed_wh_accumulator, (unsigned)nused, (unsigned)(nused + nfree));
+        rbpower_diag_printf("hour persist u%u ts=%lu quarters=%lu E=%.3fWh", unit_idx, (unsigned long)h,
+                            (unsigned long)acc->metadata.input_periods_received, acc->energy.consumed_wh_accumulator);
     }
-    nvs_close(nh);
+    /* an NVS image left by firmware up to 1.3.0: the file is the image now, free the NVS space */
+    nvs_handle_t nh;
+    if (rbgrid_nvs_open("rbhour", NVS_READWRITE, &nh) == ESP_OK) {
+        char key[8]; snprintf(key, sizeof(key), "u%u", (unsigned)unit_idx);
+        if (nvs_erase_key(nh, key) == ESP_OK) nvs_commit(nh);
+        nvs_close(nh);
+    }
 }
 
 static void hour_persist_erase(uint8_t unit_idx)
 {
+    char path[16]; snprintf(path, sizeof(path), "/hr_u%u", (unsigned)unit_idx);
+    size_t sz = 0;
+    if (littlefs_raw_size(path, &sz) == ESP_OK) littlefs_raw_remove(path);
     nvs_handle_t nh;
     if (rbgrid_nvs_open("rbhour", NVS_READWRITE, &nh) != ESP_OK) return;
     char key[8]; snprintf(key, sizeof(key), "u%u", (unsigned)unit_idx);
@@ -1650,14 +1657,19 @@ static void hour_restore_once(uint8_t unit_idx)
     uint32_t h = hour_start_now();
     if (h == 0) return;                                   /* no wall clock yet — try again next quarter */
     s_hour_restore_tried[unit_idx] = true;
-    nvs_handle_t nh;
-    if (rbgrid_nvs_open("rbhour", NVS_READONLY, &nh) != ESP_OK) return;
-    char key[8]; snprintf(key, sizeof(key), "u%u", (unsigned)unit_idx);
     static rbhome_hour_blob_t b;   /* off the stack (rollup holds the home lock) */
-    size_t len = sizeof(b);
-    esp_err_t e = nvs_get_blob(nh, key, &b, &len);
-    nvs_close(nh);
-    if (e != ESP_OK) return;
+    size_t len = 0;
+    char path[16]; snprintf(path, sizeof(path), "/hr_u%u", (unsigned)unit_idx);
+    esp_err_t e = littlefs_raw_read(path, &b, sizeof(b), &len);
+    if (e != ESP_OK) {   /* firmware up to 1.3.0 kept the image in NVS */
+        nvs_handle_t nh;
+        if (rbgrid_nvs_open("rbhour", NVS_READONLY, &nh) != ESP_OK) return;
+        char key[8]; snprintf(key, sizeof(key), "u%u", (unsigned)unit_idx);
+        len = sizeof(b);
+        e = nvs_get_blob(nh, key, &b, &len);
+        nvs_close(nh);
+        if (e != ESP_OK) return;
+    }
     hour_persist_erase(unit_idx);                         /* consumed either way; a fresh save follows */
     uint16_t real = (uint16_t)g_home_network.units[unit_idx].definition.unit_id;
     if (len != sizeof(b) || b.magic != RBHOME_HOUR_MAGIC || b.unit_id != real) return;
