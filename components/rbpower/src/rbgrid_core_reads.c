@@ -596,7 +596,7 @@ char *rbgrid_build_schema_json(void)
         { "/api/system/ui-upload",      "POST",     "n/a",       true,  false, "path (query); body=raw file" },
         { "/api/system/ui-commit",      "POST",     "n/a",       true,  false, "force (query); body=ui-manifest.json" },
         { "/api/system/ap",             "GET,POST", "n/a",       true,  false, "GET: AP ssid/password (admin token, armed hub only); POST {password}: the user sets the AP password (\"\" = setup password)" },
-        { "/api/system/lang",           "GET,POST", "n/a",       true,  false, "code (query, ISO 639-1); body=language pack JSON ≤ 200 KB; one pack kept; served at /lang/<code>.json" },
+        { "/api/system/lang",           "GET,POST", "n/a",       true,  false, "code (query, ISO 639-1), sha256 (query, optional); body=the published pack gzip ≤ 200 KB; one pack kept; served compressed at /lang/<code>.json.gz" },
         { "/api/system/ui-state",       "GET,PUT,DELETE","n/a",  true,  false, "the app's dashboard layout, stored as is: GET → document + X-UI-State-Rev (404 {rev:0} when none); PUT ?rev=<n> body=JSON ≤ limits.ui_state_bytes → {rev:n+1}, 409 {rev} on a stale rev (0 = none expected); DELETE → {rev:0}" },
         /* routes served but listed here only from 1.2.0 (the API reference is generated from this table) */
         { "/api/system/mqtt-ca",        "GET,POST,DELETE","n/a", true,  true,  "POST body = PEM (<= 8192 B, one or more certificates); DELETE = public CA bundle" },

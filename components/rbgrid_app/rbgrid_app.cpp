@@ -3591,6 +3591,7 @@ static bool rbgrid_boot(bool hosted) {
     /* factory reset (POST /api/system/factory-reset) runs here, before NVS and the config file system open */
     const bool factory_reset_done = rbgrid_core_factory_reset_at_boot();
     rbevlog_init();   /* event log ring + diag log sink: before the first diag line */
+    if (hosted) rbevlog_watch_wifi();   /* the host owns Wi-Fi: its outages still reach the event log (and its files) */
     if (factory_reset_done) rbpower_diag_printf("factory reset carried out at boot — starting as on first boot");
 
 #if defined(RBGRID_BENCH_RELAY_FAILSAFE)
