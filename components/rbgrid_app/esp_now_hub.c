@@ -609,7 +609,9 @@ static void enh_register_live(const uint8_t mac[6], const espnow_reg_chan_t *ch,
 
 static void hub_add_enc_peer(const uint8_t mac[6])
 {
-    esp_now_peer_info_t p = { .channel = s_channel, .ifidx = hub_ifidx(), .encrypt = true };
+    /* channel 0 = the current Wi-Fi channel: a peer pinned to the start-up channel failed every send once the STA
+     * joined (or the router moved to) another channel (.157 on ESPHome, 30.11: nodes lost the hub for hours). */
+    esp_now_peer_info_t p = { .channel = 0, .ifidx = hub_ifidx(), .encrypt = true };
     memcpy(p.peer_addr, mac, 6);
     rbn_derive_lmk_from(s_pmk, mac, p.lmk);
     esp_err_t e = esp_now_is_peer_exist(mac) ? esp_now_mod_peer(&p) : esp_now_add_peer(&p);
@@ -879,6 +881,14 @@ static void beacon_task(void *arg)
                     }
                     s_last_zone_id = zid; s_zone_valid = true;
                 }
+            }
+        }
+        {   /* the Wi-Fi channel can move after start (STA joins the router, the router changes channel): beacons go
+             * out on the current one (peers use channel 0) and must name it */
+            uint8_t prim = 0; wifi_second_chan_t sec;
+            if (esp_wifi_get_channel(&prim, &sec) == ESP_OK && prim && prim != s_channel) {
+                rbpower_diag_printf("espnow: Wi-Fi channel %u -> %u, beacons follow", (unsigned)s_channel, (unsigned)prim);
+                s_channel = prim;
             }
         }
         s_beacon_id++;
@@ -1244,7 +1254,7 @@ esp_err_t esp_now_hub_start(uint8_t channel)
     esp_now_register_recv_cb(on_recv);
     esp_now_register_send_cb(on_send);
 
-    esp_now_peer_info_t peer = { .channel = s_channel, .ifidx = hub_ifidx(), .encrypt = false };
+    esp_now_peer_info_t peer = { .channel = 0, .ifidx = hub_ifidx(), .encrypt = false };   /* 0 = current channel */
     memcpy(peer.peer_addr, BCAST, 6);
     esp_now_add_peer(&peer);
 
