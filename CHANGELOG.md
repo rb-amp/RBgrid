@@ -25,7 +25,9 @@ Hub 1.3.1 and node firmware 2.0 (ships with this release) work together. Node 1.
 - **A hub becomes a node, and back, without a cable** (ESP32-S3 hubs):
   - on the hub's firmware page, *Turn this hub into a node* takes the node firmware file. The board restarts as a node
     and pairs with the hub whose pairing window is open. If it hears no hub within two minutes, it returns to the
-    hub firmware by itself. The hub's history stays on the board;
+    hub firmware by itself. On a board with the statistics chip, the hub's history stays on that chip;
+    on a board without it, the node keeps its periods in the same internal region and the hub's history
+    there is overwritten;
   - on the parent hub, *Make it a hub again* on the node's firmware dialog sends a hub image over ESP-NOW.
   The ordinary firmware update refuses the node file and points to this step.
 
