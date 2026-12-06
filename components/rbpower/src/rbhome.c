@@ -3125,7 +3125,7 @@ void rbpower_set_unit_ct_load(rbpower_unit_id_t unit_id, float load_pct, uint8_t
 {
     uint8_t i = find_unit_index_by_id(unit_id);
     if (i >= RBPOWER_MAX_HOME_UNITS) return;
-    s_ct_known[i] = load_pct >= 0.0f;
+    s_ct_known[i] = load_pct >= 0.0f || state != 0;   /* a state without a load (a node's reversed BASIC input) */
     s_ct_load_pct[i] = load_pct;
     s_ct_state[i] = state;
 }

@@ -546,7 +546,7 @@ static void rbjson_add_ct_load(cJSON* o, rbpower_unit_id_t uid)
 {
     float lp; uint8_t cs;
     if (!o || !rbpower_get_unit_ct_load(uid, &lp, &cs)) return;
-    cJSON_AddNumberToObject(o, "load_pct", round(lp));
+    if (lp >= 0.0f) cJSON_AddNumberToObject(o, "load_pct", round(lp));   /* none for a node input (state only) */
     if ((cs & 0x0F) >= 1) cJSON_AddBoolToObject(o, "ct_warn", true);
     if ((cs & 0x0F) >= 2) cJSON_AddBoolToObject(o, "clip", true);
     if (cs & 0x10) cJSON_AddBoolToObject(o, "reversed", true);   /* BASIC: negative flow, not accounted */

@@ -108,6 +108,8 @@ typedef struct {
     uint8_t  mac[6], ch;
     rbpower_unit_id_t unit_id;
     float    i, v, p, pf;
+    uint8_t  flags;            /* rbn_rt_rec_t::flags of the last sample (RBN_RT_F_BASIC / RBN_RT_F_REVERSED) */
+    bool     rev;              /* reverse flow reported on this BASIC input (inject task only: event on change) */
     int64_t  last_us;          /* esp_timer at last REALTIME — drives the presence-timeout sweep */
     volatile bool fresh;
 } enh_unit_t;
@@ -665,7 +667,7 @@ static void on_recv(const esp_now_recv_info_t *info, const uint8_t *data, int le
             for (int r = 0; r < n; r++) {
                 const rbn_rt_rec_t *rec = &m->recs[r];
                 enh_unit_t *u = enh_slot(mac, rec->channel_id);
-                if (u) { u->i = rec->i_rms; u->v = rec->v_rms; u->p = rec->p_active;
+                if (u) { u->i = rec->i_rms; u->v = rec->v_rms; u->p = rec->p_active; u->flags = rec->flags;
                          u->pf = rec->pf_x1000 / 1000.0f; u->has_v = (rec->v_rms > 50.0f);   /* mains on the voltage input; a module without it reads a few volts of noise */
                          u->last_us = now; u->fresh = true; }
             }
@@ -1081,6 +1083,26 @@ static void inject_task(void *arg)
             float i_a = snap.i;
             float p   = (fabsf(snap.p) > 0.01f) ? snap.p : (v * i_a);
             float pf  = (snap.pf > 0.01f) ? snap.pf : 1.0f;
+            if (snap.has_v && (snap.flags & RBN_RT_F_BASIC)) {
+                /* BASIC input: the node's power as sent (0 while the module meters nothing, e.g. a reversed clamp) —
+                 * never V x I, which would show a reversed clamp as consumption; negative never shown (no export). */
+                p  = snap.p > 0.0f ? snap.p : 0.0f;
+                pf = p > 0.0f ? pf : 0.0f;
+            }
+            {   /* reverse flow on a BASIC input behind a node: the same `reversed` state, hour flag and event as a
+                 * BASIC module wired to the hub (rbamp_bridge.c ct_limit_check) */
+                bool rev = (snap.flags & RBN_RT_F_BASIC) && (snap.flags & RBN_RT_F_REVERSED);
+                if (rev) rbpower_stats_flag_open_hour(uid, RBSTATS_Q_REVERSE_LOST);
+                if (rev != snap.rev) {
+                    char pn[16]; snprintf(pn, sizeof(pn), "%02X%02X.%u", snap.mac[4], snap.mac[5], (unsigned)snap.ch);   /* as in the point name "ESPNOW E964.36" */
+                    if (rev) rbpower_diag_printf("FAIL %s reverse flow on a BASIC module behind a node — NOT accounted (BASIC meters consumption only; CT reversed?)", pn);
+                    else     rbpower_diag_printf("%s reverse flow ended", pn);
+                    rbpower_set_unit_ct_load(uid, -1.0f, rev ? 0x10 : 0);
+                    portENTER_CRITICAL(&s_units_mux);
+                    if (s_units[i].used && s_units[i].ch == snap.ch && memcmp(s_units[i].mac, snap.mac, 6) == 0) s_units[i].rev = rev;
+                    portEXIT_CRITICAL(&s_units_mux);
+                }
+            }
             rbpower_unit_realtime_average_200ms_t rt; memset(&rt, 0, sizeof(rt));
             rt.is_valid = true;
             rt.last_update_us = esp_timer_get_time();
