@@ -429,6 +429,7 @@ esp_err_t rbact_set(const cJSON *d, char *ef, size_t efl, char *em, size_t eml)
         if (!cJSON_IsArray(rs) || cJSON_GetArraySize(rs) > RBACT_MAX_RULES) REJECT("rules", "rules: array of up to %d", RBACT_MAX_RULES);
         act_cfg_t n = c; n.n = 0; memset(n.r, 0, sizeof(n.r));
         bool claimed[RBACT_MAX_RULES] = {0};   /* which existing rules this set has kept (by id or by name) */
+        bool no_id[RBACT_MAX_RULES] = {0};     /* sent without an id: may keep an existing rule by name and kind */
         const cJSON *e;
         cJSON_ArrayForEach(e, rs) {
             act_rule_t *r = &n.r[n.n];
@@ -443,17 +444,17 @@ esp_err_t rbact_set(const cJSON *d, char *ef, size_t efl, char *em, size_t eml)
              * existing rule with the same name and kind (clients that resend the list without ids). Anything else
              * is a new rule and gets a new id from the hub: an id the client made up (say max + 1) is not taken,
              * because it may be a deleted rule's id that a Home Assistant entity or automation still points at. */
+            /* Pass 1 (here): an id naming an existing rule. Pass 2 (after the list): name and kind, for rules
+             * without an id, among the existing rules no id claimed — so a new rule listed before an existing one
+             * of the same name cannot take that rule's id. */
             const cJSON *v = cJSON_GetObjectItem(e, "id");
             int keep = -1;
             if (cJSON_IsNumber(v)) {
                 for (int k = 0; k < c.n && keep < 0; k++)
                     if (!claimed[k] && c.r[k].id == (uint16_t)v->valuedouble && v->valuedouble >= 1) keep = k;
-            } else {
-                for (int k = 0; k < c.n && keep < 0; k++)
-                    if (!claimed[k] && c.r[k].type == t && !strcmp(c.r[k].name, r->name)) keep = k;
             }
             if (keep >= 0) { claimed[keep] = true; r->id = c.r[keep].id; }
-            else r->id = 0;   /* given below, after the whole list is read, so kept ids are known first */
+            else { r->id = 0; no_id[n.n] = !cJSON_IsNumber(v); }   /* 0 = given after the list */
             r->enabled = !cJSON_IsFalse(cJSON_GetObjectItem(e, "enabled"));
             if (t == RT_THRESHOLD) {
                 const cJSON *on = cJSON_GetObjectItem(e, "on_below"), *off = cJSON_GetObjectItem(e, "off_above");
@@ -481,6 +482,13 @@ esp_err_t rbact_set(const cJSON *d, char *ef, size_t efl, char *em, size_t eml)
                 }
             }
             n.n++;
+        }
+        for (int i = 0; i < n.n; i++) {
+            if (n.r[i].id != 0 || !no_id[i]) continue;
+            for (int k = 0; k < c.n; k++)
+                if (!claimed[k] && c.r[k].type == n.r[i].type && !strcmp(c.r[k].name, n.r[i].name)) {
+                    claimed[k] = true; n.r[i].id = c.r[k].id; break;
+                }
         }
         for (int i = 0; i < n.n; i++) if (n.r[i].id == 0) n.r[i].id = take_id(&n, &c);
         c = n;
