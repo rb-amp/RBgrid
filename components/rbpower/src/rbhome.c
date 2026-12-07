@@ -2792,6 +2792,37 @@ static bool uid_occupied(uint16_t cand, const uint16_t *slot_units, int used_slo
     return false;
 }
 
+/* First use after boot: the stored counter, raised to the ids still alive or still holding a history slot. */
+static void uid_hwm_load(const uint16_t *slot_units, int used_slots)
+{
+    if (s_uid_hwm_loaded) return;
+    s_uid_hwm_loaded = true;
+    uint16_t v = 0;
+    nvs_handle_t h;
+    if (rbgrid_nvs_open(UID_HWM_NS, NVS_READONLY, &h) == ESP_OK) { nvs_get_u16(h, UID_HWM_KEY, &v); nvs_close(h); }
+    uint16_t seed = v;
+    for (int i = 0; i < RBPOWER_MAX_HOME_UNITS; i++) {
+        if (!g_unit_id_map[i].is_valid) continue;
+        uint16_t id = g_unit_id_map[i].unit_id;
+        if (id >= 0x0100 && id <= 0x3FFF && id > seed) seed = id;
+    }
+    for (int s = 0; s < used_slots; s++)
+        if (slot_units[s] >= 0x0100 && slot_units[s] <= 0x3FFF && slot_units[s] > seed) seed = slot_units[s];
+    s_uid_hwm = seed;
+    if (seed != v) uid_hwm_save(seed);
+}
+
+/* A point is being deleted: its id counts as given, even if no point was created since boot. */
+static void uid_hwm_note(uint16_t id)
+{
+    if (id < 0x0100 || id > 0x3FFF) return;
+    uint16_t slot_units[64];
+    int used_slots = 0;
+    if (!s_uid_hwm_loaded && rbpower_flash_slot_map_get(slot_units, 64, &used_slots) != ESP_OK) used_slots = 0;
+    uid_hwm_load(slot_units, used_slots);
+    if (id > s_uid_hwm) { s_uid_hwm = id; uid_hwm_save(id); }
+}
+
 rbpower_unit_id_t rbpower_home_alloc_unit_id(void)
 {
     /* Occupancy = live units + flash slot map (a freed unit's history slot keeps its unit_id in
@@ -2799,23 +2830,7 @@ rbpower_unit_id_t rbpower_home_alloc_unit_id(void)
     uint16_t slot_units[64];
     int used_slots = 0;
     if (rbpower_flash_slot_map_get(slot_units, 64, &used_slots) != ESP_OK) used_slots = 0;
-
-    if (!s_uid_hwm_loaded) {
-        s_uid_hwm_loaded = true;
-        uint16_t v = 0;
-        nvs_handle_t h;
-        if (rbgrid_nvs_open(UID_HWM_NS, NVS_READONLY, &h) == ESP_OK) { nvs_get_u16(h, UID_HWM_KEY, &v); nvs_close(h); }
-        uint16_t seed = v;
-        for (int i = 0; i < RBPOWER_MAX_HOME_UNITS; i++) {
-            if (!g_unit_id_map[i].is_valid) continue;
-            uint16_t id = g_unit_id_map[i].unit_id;
-            if (id >= 0x0100 && id <= 0x3FFF && id > seed) seed = id;
-        }
-        for (int s = 0; s < used_slots; s++)
-            if (slot_units[s] >= 0x0100 && slot_units[s] <= 0x3FFF && slot_units[s] > seed) seed = slot_units[s];
-        s_uid_hwm = seed;
-        if (seed != v) uid_hwm_save(seed);
-    }
+    uid_hwm_load(slot_units, used_slots);
 
     uint16_t start = s_uid_hwm < 0x0100 ? 0x0100 : (uint16_t)(s_uid_hwm + 1);
     for (uint32_t cand = start; cand <= 0x3FFF; cand++) {
@@ -2898,6 +2913,7 @@ rbpower_err_t rbpower_home_remove_unit(rbpower_unit_id_t unit_id)
         return RBPOWER_ERR_INVALID_STATE;
     }
 
+    uid_hwm_note(unit_id);                          /* its id is never handed to a later point */
     rbpower_tariff_net_metering_forget(unit_id);   /* a later point with this id must not inherit its credit/period */
     rbpower_home_lock();
     {   /* A further supply point (one point per phase of a split three-phase input) carries its own lifetime totals,
