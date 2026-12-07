@@ -329,10 +329,12 @@ void rbact_init(void)
     nvs_handle_t h;
     bool migrated = false;
     if (rbgrid_nvs_open("rbact", NVS_READONLY, &h) == ESP_OK) {
-        static act_cfg_v1_t v1;   /* bigger of the two; static keeps it off the init task's stack */
-        size_t len = sizeof(v1);
-        if (nvs_get_blob(h, "cfg", &v1, &len) == ESP_OK) {
-            const act_cfg_t *c2 = (const act_cfg_t *)&v1;
+        static union { act_cfg_t v2; act_cfg_v1_t v1; } buf;   /* room for either version; static: off the stack */
+        act_cfg_v1_t *const v1p = &buf.v1;
+        size_t len = sizeof(buf);
+        if (nvs_get_blob(h, "cfg", &buf, &len) == ESP_OK) {
+            const act_cfg_v1_t v1 = *v1p;
+            const act_cfg_t *c2 = &buf.v2;
             if (len == sizeof(act_cfg_t) && c2->ver == ACT_VER && c2->n <= RBACT_MAX_RULES) {
                 s_cfg = *c2;
             } else if (len == sizeof(act_cfg_v1_t) && v1.ver == 1 && v1.n <= RBACT_MAX_RULES) {
