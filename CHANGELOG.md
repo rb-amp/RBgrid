@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.3.2 — not released yet (goes out with the documentation update, on the operator's word)
+
+### Numbers never pass to a new owner
+- **A new point never gets a deleted point's id.** The hub keeps the highest id it has ever given and hands out the
+  next one. Before, a new point took the smallest free id, so it could take over a deleted point's entities and
+  long-term statistics in Home Assistant (MQTT discovery and ESPHome both key on the id). Ids of points behind a node
+  still come from the node and its input, so the same input of the same node keeps its id.
+- **Price-rule ids are the hub's.** A rule whose `id` names an existing rule keeps it; a rule sent without `id` keeps
+  the id of the existing rule with the same name and kind; every other rule is new and gets the next id, which no rule
+  has had before (1…65535). An id the client made up is not taken. Before, the client's id was taken as given, so a
+  rule created after a deletion could take over the deleted rule's entity and the automation that switches a load on
+  its window. Rules saved by 1.3.1 keep their ids. After saving, read the rules back to see the ids given.
+
+### Fixed
+- **Nodes keep talking to the hub after it joins another Wi-Fi channel.** Node peers followed the start-up channel;
+  when the hub's Wi-Fi moved to another channel, every send to the node failed until a restart.
+- **Home Assistant history import past 720 hours.** The series reader read only the newest records, so older time
+  windows came back empty.
+- **A reversed clamp on a BASIC module behind a node** is handled as on the hub's own bus: live power 0 (never shown
+  as export), the point's `reversed` state, the hour flag REVERSE_LOST and an event.
+
 ## v1.3.1 — 2026-12-01
 
 ### Remote nodes: Node 2
