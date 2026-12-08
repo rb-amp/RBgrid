@@ -4010,6 +4010,32 @@ esp_err_t rbamp_bridge_i2c_set_addr(uint8_t m, uint8_t addr, char *why, size_t w
     return se;
 }
 
+/* Remove a module from the hub's configuration. Only the last-numbered module and only without points: points hold
+ * their module by number, so taking one out of the middle would move every later module's points. Module 0 (the
+ * product default at 0x50) stays. The handle is not freed (another task may still hold the pointer; removal is rare). */
+esp_err_t rbamp_bridge_i2c_remove(uint8_t m, char *why, size_t wn)
+{
+    if (m >= s_cfg.module_count || virt_is(m)) { snprintf(why, wn, "no module %u", m); return ESP_ERR_INVALID_ARG; }
+    if (m == 0) { snprintf(why, wn, "module 0 is the hub's default module and stays"); return ESP_ERR_INVALID_STATE; }
+    if (m != s_cfg.module_count - 1) { snprintf(why, wn, "only the last module (%u) can be removed", s_cfg.module_count - 1); return ESP_ERR_INVALID_STATE; }
+    for (uint8_t e = 0; e < s_cfg.modules[m].entry_count && e < RBAMP_MAX_ENTRIES; ++e)
+        if (s_cfg.modules[m].entries[e].unit_id) { snprintf(why, wn, "module %u still has points: delete them first", m); return ESP_ERR_INVALID_STATE; }
+    if (rbamp_bridge_module_ota_busy(m)) { snprintf(why, wn, "module %u is updating", m); return ESP_ERR_INVALID_STATE; }
+    uint8_t b = s_cfg.modules[m].bus, a = s_cfg.modules[m].addr;
+    bus_take();
+    s_dev[m] = NULL;
+    memset(&s_cfg.modules[m], 0, sizeof(s_cfg.modules[m]));
+    s_cfg.module_count--;
+    bus_give();
+    esp_err_t se = save_cfg();
+    rbpower_set_module_desc(m, NULL);
+    classify_energy_modes(); publish_presence();
+    rbpower_diag_printf("m%u removed (bus %u 0x%02X), /rbamp.json: %s", m, b, a, esp_err_to_name(se));
+    { char ei[40]; snprintf(ei, sizeof(ei), "module %u removed (bus %u 0x%02X)", m, b, a); rbllm_setup_event(ei); }
+    rbpower_hw_rev_bump();
+    return se;
+}
+
 /* Change the address of an rbAmp module that answers on a bus but is not added to the hub (e.g. a second module at
  * the factory 0x50 moved aside, or a module brought to 0x50 so the product-default module 0 takes it). The target
  * must be free on the bus; it may be the address of a configured module that is absent (that module then joins at
