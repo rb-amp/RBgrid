@@ -4010,6 +4010,49 @@ esp_err_t rbamp_bridge_i2c_set_addr(uint8_t m, uint8_t addr, char *why, size_t w
     return se;
 }
 
+/* Change the address of an rbAmp module that answers on a bus but is not added to the hub (e.g. a second module at
+ * the factory 0x50 moved aside, or a module brought to 0x50 so the product-default module 0 takes it). The target
+ * must be free on the bus; it may be the address of a configured module that is absent (that module then joins at
+ * once). Verified by UID at the new address. */
+esp_err_t rbamp_bridge_i2c_set_raw_addr(uint8_t b, uint8_t from, uint8_t to, char *why, size_t wn)
+{
+    if (b >= RBAMP_MAX_BUSES || !s_bush[b]) { snprintf(why, wn, "bus %u is not running", b); return ESP_ERR_INVALID_STATE; }
+    if (from < 0x08 || from > 0x77 || to < 0x08 || to > 0x77) { snprintf(why, wn, "address out of 0x08-0x77"); return ESP_ERR_INVALID_ARG; }
+    if (from == to) return ESP_OK;
+    int mf = module_at(b, from);
+    if (mf >= 0 && s_dev[mf]) { snprintf(why, wn, "0x%02X is module %d: use its module number", from, mf); return ESP_ERR_INVALID_STATE; }
+    int mt = module_at(b, to);
+    if (mt >= 0 && s_dev[mt]) { snprintf(why, wn, "0x%02X is module %d, present", to, mt); return ESP_ERR_INVALID_STATE; }
+    rbamp_handle_t h = NULL, h2 = NULL;
+    uint8_t uid0[12] = {0}, uid1[12] = {0};
+    bool ans = false;
+    bus_take();
+    if (addr_answers_locked(b, to) == ESP_OK) {
+        bus_give(); snprintf(why, wn, "0x%02X is already taken on bus %u", to, b); return ESP_ERR_INVALID_STATE;
+    }
+    esp_err_t e = rbamp_new(s_bush[b], from, &h);
+    if (e == ESP_OK && h) e = rbamp_begin_resume(h);
+    if (e == ESP_OK) e = rbamp_read_uid(h, uid0);
+    if (e == ESP_OK) e = rbamp_prepare_address_change(h, to);
+    if (e == ESP_OK) e = rbamp_commit_address_change(h);
+    if (h) rbamp_del(h);
+    if (e == ESP_OK && rbamp_new(s_bush[b], to, &h2) == ESP_OK && h2) {
+        for (int i = 0; i < 10 && !ans; ++i) { vTaskDelay(pdMS_TO_TICKS(150)); ans = rbamp_probe(h2) == ESP_OK; }
+        if (ans && (rbamp_begin_resume(h2) != ESP_OK || rbamp_read_uid(h2, uid1) != ESP_OK || memcmp(uid0, uid1, 12) != 0)) ans = false;
+        rbamp_del(h2);
+    }
+    bus_give();
+    if (e != ESP_OK || !ans) {
+        snprintf(why, wn, "address change %s (%s) — the module may still answer at 0x%02X", e != ESP_OK ? "failed" : "not confirmed by UID",
+                 esp_err_to_name(e), from);
+        rbpower_diag_printf("FAIL bus %u address 0x%02X -> 0x%02X (not added): %s", b, from, to, why);
+        return e != ESP_OK ? e : ESP_ERR_INVALID_RESPONSE;
+    }
+    rbpower_diag_printf("bus %u: module at 0x%02X (not added) moved to 0x%02X (UID kept)", b, from, to);
+    if (mt >= 0) { probe_module((uint8_t)mt); classify_energy_modes(); publish_presence(); }   /* the configured module there joins now */
+    return ESP_OK;
+}
+
 /* The user moved a module to the other bus (same address there): drop its handle and re-join on the new bus.
  * The old handle is not freed — another task may still hold the pointer (modota/libcheck cache it); a move is rare. */
 esp_err_t rbamp_bridge_i2c_set_bus(uint8_t m, uint8_t b, char *why, size_t wn)
