@@ -35,10 +35,9 @@ export function ruleProblem(r: PriceRule): string | null {
   return null;
 }
 
-export const nextRuleId = (rules: PriceRule[]): number => {
-  for (let i = 1; i <= 255; i++) if (!rules.some((r) => r.id === i)) return i;
-  return 255;
-};
+/** A rule not yet on the hub. It goes out without `id`: from core 1.3.2 the hub gives the next id
+ *  itself (one no rule has had), and a made-up id is not taken (08.12). */
+export const NEW_RULE_ID = 0;
 
 const blank = (kind: RuleKind, id: number): PriceRule => kind === 'threshold'
   ? { id, name: '', kind, enabled: true, on_below: 0, off_above: 0 }
@@ -118,7 +117,7 @@ export const PriceRulesPanel: React.FC<{
           );
         })}
       </Stack>
-      <Button size="small" startIcon={<AddIcon />} sx={{ mt: 1 }} disabled={!canWrite || doc.rules.length >= MAX_RULES} onClick={() => setEdit(blank('cheapest', nextRuleId(doc.rules)))}>
+      <Button size="small" startIcon={<AddIcon />} sx={{ mt: 1 }} disabled={!canWrite || doc.rules.length >= MAX_RULES} onClick={() => setEdit(blank('cheapest', NEW_RULE_ID))}>
         {doc.rules.length >= MAX_RULES ? t('rules.max', { n: MAX_RULES }) : t('rules.add')}
       </Button>
       {msg && <Alert severity={msg.sev} sx={{ mt: 1 }}>{msg.text}</Alert>}
@@ -127,7 +126,7 @@ export const PriceRulesPanel: React.FC<{
 
       {edit && (
         <RuleDialog rule={edit} onClose={() => setEdit(null)}
-          onSave={(r) => { setEdit(null); saveList(doc.rules.some((x) => x.id === r.id) ? doc.rules.map((x) => (x.id === r.id ? r : x)) : [...doc.rules, r]); }} />
+          onSave={(r) => { setEdit(null); saveList(r.id !== NEW_RULE_ID && doc.rules.some((x) => x.id === r.id) ? doc.rules.map((x) => (x.id === r.id ? r : x)) : [...doc.rules, r]); }} />
       )}
     </Box>
   );

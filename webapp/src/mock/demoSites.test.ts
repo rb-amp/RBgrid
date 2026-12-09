@@ -40,7 +40,7 @@ describe('demo sites: each variant is a whole installation (operator 20.10)', ()
     const sumLegs = legs.reduce((s, l) => s + (l.p ?? 0), 0);
     expect(Math.abs(sumLegs - (f.units['9001'].p_act ?? 0))).toBeLessThan(0.1 * Math.abs(f.units['9001'].p_act ?? 1) + 50);
     const plan = (demoTariffConfig().data as { list: Parameters<typeof zoneTimeline>[0][] }).list[0];
-    expect([plan?.plan_name, plan?.provider_name, plan?.vat_percent, plan?.net_metering_enabled]).toEqual(['Two-zone, DE', 'Stadtwerke Demo', 19, false]);
+    expect([plan?.plan_name, plan?.provider_name, plan?.vat_percent, plan?.net_metering_enabled]).toEqual(['Двухзонный, DE', 'Stadtwerke Demo', 19, false]);
     // Yesterday's charge by the hour, three phases summed, priced gross: ≈ 27.6 kWh × (0.38 − 0.29).
     const by = new Map<number, number>();
     for (const id of ['9030', '9031', '9032']) {

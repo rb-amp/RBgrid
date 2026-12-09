@@ -33,7 +33,7 @@ describe('I2cBusesPanel (hub 1.3.0)', () => {
     fireEvent.click(within(screen.getByRole('listbox')).getByText('GPIO18'));
     fireEvent.click(screen.getByRole('button', { name: /^(Save|Сохранить)$/ }));
     await waitFor(() => expect(mockApi.setI2cBusPins).toHaveBeenCalledWith(1, { sda: 17, scl: 18 }));
-    expect(await screen.findByText(/(after the hub restarts|после перезапуска хаба)/)).toBeTruthy();
+    expect(await screen.findByText(/(after the hub restarts|после перезагрузки хаба)/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /reconcile\.rebootNow|Restart|Перезагрузить/i })).toBeTruthy();
   });
 
@@ -49,9 +49,9 @@ describe('I2cBusesPanel (hub 1.3.0)', () => {
       fireEvent.click(await screen.findByRole('button', { name: /^(admin\.rebootAction|Reboot|Перезагрузить)$/i }));
       await waitFor(() => expect(mockApi.rebootDevice).toHaveBeenCalled());
       await act(async () => { jest.advanceTimersByTime(4100); });
-      expect(screen.getByText(/(after the hub restarts|после перезапуска хаба)/)).toBeTruthy(); // a failed read keeps the block
+      expect(screen.getByText(/(after the hub restarts|после перезагрузки хаба)/)).toBeTruthy(); // a failed read keeps the block
       await act(async () => { jest.advanceTimersByTime(4100); });
-      await waitFor(() => expect(screen.queryByText(/(after the hub restarts|после перезапуска хаба)/)).toBeNull());
+      await waitFor(() => expect(screen.queryByText(/(after the hub restarts|после перезагрузки хаба)/)).toBeNull());
     } finally { jest.useRealTimers(); }
   });
 

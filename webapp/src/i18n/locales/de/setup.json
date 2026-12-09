@@ -10,11 +10,11 @@
   "time": "Zeit des Hubs",
   "timeHint": "Zeitzone und Synchronisierung — Tage, Tarifzonen und Verlauf hängen davon ab.",
   "points": "Messpunkte",
-  "pointsHint": "Ordnen Sie die Kanäle der Module Leitungen zu: was jeder misst.",
+  "pointsHint": "Kanäle der Module Leitungen zuordnen: was jeder misst.",
   "tariff": "Tarif",
-  "tariffHint": "Ihre eigenen Preise statt des Beispiels ab Werk — dann wird das Geld richtig gerechnet.",
+  "tariffHint": "Eigene Preise statt des Beispiels ab Werk — dann wird das Geld richtig gerechnet.",
   "security": "Zugriffs-Token",
   "securityHint": "Ein Passwort, um die Einstellungen des Hubs über das Netz zu ändern.",
   "integrations": "Integrationen",
-  "integrationsHint": "Home Assistant, MQTT, KI-Assistenten — falls Sie sie brauchen."
+  "integrationsHint": "Home Assistant, MQTT, KI-Assistenten — bei Bedarf."
 }

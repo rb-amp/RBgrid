@@ -1,9 +1,9 @@
 {
   "title": "Access Point des Hubs",
   "network": "Netz {ssid}",
-  "userSet": "Ihr Passwort",
+  "userSet": "eigenes Passwort",
   "firstLogin": "Passwort der Erstanmeldung",
-  "remind": "Das eigene WLAN des Hubs verwendet noch das Passwort der Erstanmeldung. Legen Sie ein eigenes fest, damit nur Sie sich verbinden können.",
+  "remind": "Das eigene WLAN des Hubs verwendet noch das Passwort der Erstanmeldung. Ein eigenes festlegen, damit niemand sonst beitreten kann.",
   "newLabel": "Neues Access-Point-Passwort",
   "help": "8–63 Zeichen: lateinische Buchstaben, Ziffern, Sonderzeichen. Gilt sofort mit dieser Schaltfläche, unabhängig von der Leiste des Abschnitts — Geräte im WLAN des Hubs verbinden sich neu.",
   "bad": "8–63 Zeichen, nur lateinische Buchstaben, Ziffern und Sonderzeichen.",

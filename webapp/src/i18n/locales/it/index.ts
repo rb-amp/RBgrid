@@ -17,6 +17,7 @@ import ns_cors from './cors.json';
 import ns_csv from './csv.json';
 import ns_dashboard from './dashboard.json';
 import ns_demo from './demo.json';
+import ns_demoNames from './demoNames.json';
 import ns_devices from './devices.json';
 import ns_displayMode from './displayMode.json';
 import ns_economics from './economics.json';
@@ -36,6 +37,7 @@ import ns_hubTime from './hubTime.json';
 import ns_hunt from './hunt.json';
 import ns_i2cBus from './i2cBus.json';
 import ns_kiosk from './kiosk.json';
+import ns_kit from './kit.json';
 import ns_led from './led.json';
 import ns_legend from './legend.json';
 import ns_misc from './misc.json';
@@ -99,6 +101,7 @@ const catalog: Record<string, string> = {
   ...prefix('csv', ns_csv),
   ...prefix('dashboard', ns_dashboard),
   ...prefix('demo', ns_demo),
+  ...prefix('demoNames', ns_demoNames),
   ...prefix('devices', ns_devices),
   ...prefix('displayMode', ns_displayMode),
   ...prefix('economics', ns_economics),
@@ -118,6 +121,7 @@ const catalog: Record<string, string> = {
   ...prefix('hunt', ns_hunt),
   ...prefix('i2cBus', ns_i2cBus),
   ...prefix('kiosk', ns_kiosk),
+  ...prefix('kit', ns_kit),
   ...prefix('led', ns_led),
   ...prefix('legend', ns_legend),
   ...prefix('misc', ns_misc),

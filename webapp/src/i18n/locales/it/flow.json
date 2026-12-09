@@ -43,7 +43,7 @@
   "viewPhases": "Per fase",
   "phaseShare": "{pct}% dell'ingresso",
   "acrossPhases": "Carichi tra le fasi",
-  "unassignedLines": "Linee senza fase: {n} — imposti la fase nella pagina del punto per collocarle sotto di essa.",
+  "unassignedLines": "Linee senza fase: {n} — impostare la fase nella pagina del punto per assegnarle a essa.",
   "batteryCharging": "in carica",
   "batteryDischarging": "in scarica",
   "sourceDrawing": "prelievo",

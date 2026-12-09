@@ -2,7 +2,7 @@
   "what": "¿Qué es «{what}»?",
   "more": "Más en la documentación",
   "netMeteringTitle": "Balance neto",
-  "netMetering": "Balance neto: los kWh exportados se abonan contra los kWh que compras, y se liquidan cada mes. Actívalo solo si tu contrato lo hace así. ¿Te pagan por cada kWh exportado (p. ej. una tarifa de exportación garantizada)? Déjalo desactivado e introduce el precio de venta en cada zona: en cualquier caso, las exportaciones se valoran con él.",
+  "netMetering": "Balance neto: los kWh exportados se abonan contra los kWh comprados, y se liquidan cada mes. Activarlo solo si el contrato lo hace así. ¿Se paga por cada kWh exportado (p. ej. una tarifa Smart Export Guarantee)? Dejarlo desactivado e introducir el precio de venta en cada zona: en cualquier caso, las exportaciones se valoran con él.",
   "sellRatioTitle": "Coeficiente de venta",
   "sellRatio": "Parte del precio de compra que se cobra por cada kWh exportado cuando la zona no tiene precio de venta propio. 0,7 = 70 % del precio de compra. Con el balance neto activado, el hub también abona al crédito esta parte de los kWh excedentes de un mes.",
   "zoneRatioTitle": "Coeficiente de crédito",

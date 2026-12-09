@@ -4,7 +4,7 @@
   "gridExport": "Rede · a exportar",
   "houseShare": "Casa · {pct}% do solar",
   "legendAria": "Valores na cena",
-  "note": "A espessura da linha mostra a potência. O tamanho dos objetos não significa nada.",
+  "note": "A espessura da linha indica a potência. O tamanho dos objetos não conta.",
   "toggleAria": "Vista do esquema da casa",
   "viewSchema": "Diagrama",
   "viewScene": "Cena"

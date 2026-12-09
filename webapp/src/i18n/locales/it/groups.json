@@ -1,6 +1,6 @@
 {
   "title": "Gruppi di consumo",
-  "intro": "I gruppi raccolgono i punti sullo schema dei flussi di energia (schede). Aggiunga un punto a un gruppo nella sua pagina, campo «Gruppo».",
+  "intro": "I gruppi raccolgono i punti sullo schema dei flussi di energia (schede). Aggiungere un punto a un gruppo nella sua pagina, campo «Gruppo».",
   "empty": "Nessun gruppo per ora.",
   "name": "Nome del gruppo {id}",
   "points_one": "{count} punto",
@@ -8,5 +8,5 @@
   "remove": "Rimuovi il gruppo {name}",
   "add": "Aggiungi gruppo",
   "saved": "Gruppi salvati sul dispositivo.",
-  "orphaned": "I gruppi rimossi hanno ancora punti ({names}) — compariranno senza nome di gruppo. Li tolga dal gruppo nella pagina del punto."
+  "leaveOnSave": "I gruppi rimossi hanno ancora punti ({names}) — al salvataggio usciranno dal gruppo."
 }

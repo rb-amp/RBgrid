@@ -53,7 +53,14 @@ if (!checkOnly) {
   const enOrder = (ns) => { try { return Object.keys(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en', `${ns}.json`), 'utf8'))); } catch { return []; } };
   for (const [ns, o] of Object.entries(byNs)) {
     const order = enOrder(ns);
-    const sorted = Object.fromEntries([...order.filter((k) => k in o), ...Object.keys(o).filter((k) => !order.includes(k))].map((k) => [k, o[k]]));
+    // Plural forms English doesn't have (ru _few/_many, …) are never in a translator's file keyed by English:
+    // keep the ones already in the pack, so an import can't drop «3 точки» to «3 точек» (03.12).
+    const nsFile = path.join(dir, `${ns}.json`);
+    const prev = fs.existsSync(nsFile) ? JSON.parse(fs.readFileSync(nsFile, 'utf8')) : {};
+    for (const [k, v] of Object.entries(prev)) if (/_(zero|two|few|many)$/.test(k) && !(k in o) && order.includes(k.replace(/_[a-z]+$/, '_other'))) o[k] = v;
+    const pl = (k) => { const m = /^(.*)_(zero|one|two|few|many|other)$/.exec(k); return m && order.includes(`${m[1]}_other`) ? `${m[1]}_other` : null; };
+    const enIdx = (k) => { const i = order.indexOf(k); if (i >= 0) return i; const b = pl(k); return b ? order.indexOf(b) + 0.5 : Infinity; };
+    const sorted = Object.fromEntries(Object.keys(o).sort((a, b) => enIdx(a) - enIdx(b)).map((k) => [k, o[k]]));
     fs.writeFileSync(path.join(dir, `${ns}.json`), JSON.stringify(sorted, null, 2) + '\n');
   }
   const metaFile = path.join(dir, '_meta.json');

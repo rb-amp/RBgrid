@@ -7,7 +7,7 @@
   "todayMoney": "Oggi ≈ {money} al prezzo medio della giornata.",
   "trend": "Energia nel periodo",
   "trendAria": "Energia di {name} per passo del periodo",
-  "phases": "Le fasi dell'apparecchio",
+  "phases": "Fasi dell'apparecchio",
   "periodTotal": "Per il periodo",
   "periodSum": "Totale del periodo: {wh}",
   "atAvg": "dallo storico dell'hub, oggi al prezzo medio della giornata",

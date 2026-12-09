@@ -19,7 +19,7 @@
   "logNote": "Os alarmes atuais estão abaixo, seguidos do registo do próprio hub.",
   "offlineTitle": "sensor sem resposta",
   "offlineWhere": "módulo {module}, {ch}",
-  "offlineHint": "Verifique a alimentação do módulo rbAmp e o cabo I2C até ao hub. Se não resolver, contacte o seu instalador.",
+  "offlineHint": "Verificar a alimentação do módulo rbAmp e o cabo I2C até ao hub. Se não resolver, contactar o instalador.",
   "seenSince": "visto neste navegador desde {time} (o registo do hub não tem falhas de leitura deste módulo — talvez não tenha sido encontrado no arranque)",
   "lostSince": "Sem ligação ao hub desde {time}. O estado dos alarmes é desconhecido — o último conhecido é mostrado abaixo.",
   "lostNever": "Sem ligação ao hub. O estado dos alarmes é desconhecido.",

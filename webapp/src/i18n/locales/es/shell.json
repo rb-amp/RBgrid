@@ -15,7 +15,7 @@
   "demoData": "Datos de demo",
   "device": "Dispositivo",
   "switchDevice": "Cambiar",
-  "themeSystem": "del sistema",
+  "themeSystem": "sistema",
   "themeDark": "oscuro",
   "themeLight": "claro",
   "themeIs": "Tema: {theme}",
@@ -33,12 +33,12 @@
   "linkDemo": "datos de demo",
   "unreachableTitle": "Sin conexión con {addr}",
   "unreachableText": "El hub no respondió en 10 segundos.",
-  "unreachableHint1": "Comprueba que el hub tenga alimentación (LED de encendido iluminado).",
-  "unreachableHint2": "Tu móvil u ordenador debe estar en la misma red Wi-Fi que el hub.",
-  "unreachableHint3": "Si la dirección pudo cambiar, búscala en la lista de dispositivos del router y elige «Cambiar de dispositivo».",
-  "switchDeviceLong": "Cambiar de dispositivo",
+  "unreachableHint1": "Comprobar que el hub tenga alimentación (LED de encendido activo).",
+  "unreachableHint2": "El móvil o el ordenador deben estar en la misma red Wi-Fi que el hub.",
+  "unreachableHint3": "Si la dirección pudo cambiar, buscarla en la lista de dispositivos del router y elegir «Cambiar dispositivo».",
+  "switchDeviceLong": "Cambiar dispositivo",
   "tokenNeededTitle": "{addr} pide un token",
-  "tokenNeededText": "El hub está en la red, pero comparte sus lecturas solo con un token de lectura o de administrador. Introdúcelo en Ajustes → Seguridad.",
+  "tokenNeededText": "El hub está en la red, pero comparte sus lecturas solo con un token de lectura o de administrador. Introducirlo en Ajustes → Seguridad.",
   "tokenNeededAction": "Introducir el token",
   "navPrices": "Precios",
   "navAi": "Asistentes de IA",
@@ -51,5 +51,5 @@
   "collapse": "Contraer el menú",
   "expand": "Expandir el menú",
   "demoSite": "Vista previa",
-  "buildKit": "Arma tu kit"
+  "buildKit": "Montar el kit"
 }

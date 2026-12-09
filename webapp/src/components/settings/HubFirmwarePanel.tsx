@@ -137,7 +137,7 @@ export const HubFirmwarePanel: React.FC = () => {
         {stage === 'rolledBack' && <Alert severity="error">{t('hubFw.rolledBack')}</Alert>}
         {stage === 'unconfirmed' && <Alert severity="warning">{t('hubFw.unconfirmed')}</Alert>}
         {stage === 'error' && <Alert severity="error">{t('hubFw.failed', { reason: err })}</Alert>}
-        <HubToNodeSection target={caps.chipTarget} version={hub?.version} project={hub?.project} busy={running} />
+        <HubToNodeSection target={caps.chipTarget} version={hub?.version} project={hub?.project} busy={running} statsMedia={hub?.stats_media ?? caps.statsMedia} />
         <HubToEsphomeSection target={caps.chipTarget} version={hub?.version} project={hub?.project} busy={running} />
       </Stack>
     </PanelCard>

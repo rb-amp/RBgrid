@@ -1,8 +1,8 @@
 {
   "open": "Schermo da parete (schermo intero)",
-  "rotate": "Cambia schede",
+  "rotate": "Rotazione schede",
   "every": "ogni {s} s",
-  "off": "non cambiare",
+  "off": "nessuna rotazione",
   "alarms": "Allarmi: {n}",
   "offline": "Nessun collegamento: {names}"
 }

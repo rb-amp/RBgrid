@@ -123,9 +123,9 @@ export function parseRules(raw: unknown): RulesDoc {
   return { rules: arr(b.rules).map(parseRule), signal: { buy_cheap_below: numOrNull(sg.buy_cheap_below), sell_low_below: numOrNull(sg.sell_low_below) } };
 }
 
-/** A rule as the hub takes it back: no `state`, only the fields of its kind. */
+/** A rule as the hub takes it back: no `state`, only the fields of its kind; a new rule (id 0) without `id`. */
 export function ruleWire(r: PriceRule): Obj {
-  const base: Obj = { id: r.id, name: r.name, kind: r.kind, enabled: r.enabled };
+  const base: Obj = { ...(r.id > 0 ? { id: r.id } : {}), name: r.name, kind: r.kind, enabled: r.enabled };
   if (r.kind === 'threshold') return { ...base, on_below: r.on_below, off_above: r.off_above };
   if (r.kind === 'cheapest') return { ...base, from_h: r.from_h, to_h: r.to_h, periods: r.periods, consecutive: !!r.consecutive };
   return { ...base, deadline_h: r.deadline_h, periods: r.periods, consecutive: !!r.consecutive };
@@ -181,8 +181,13 @@ export const dynpriceApi = {
   log: async (from?: number, until?: number) =>
     (isDemo() ? demo(() => demoPrices.log(from, until), parsePriceLog) : parsePriceLog(await get('/api/v1/price', { log: 1, ...(from ? { from } : {}), ...(until ? { until } : {}) }))),
   rules: async () => (isDemo() ? demo(demoPrices.rules, parseRules) : parseRules(await get('/api/v1/rules'))),
-  setRules: async (rules: PriceRule[]) =>
-    (isDemo() ? demo(() => demoPrices.setRules({ rules: rules.map(ruleWire) }), parseRules) : parseRules(await post('/api/v1/rules', { rules: rules.map(ruleWire) }))),
+  /** Saves the list, then reads it back: the ids are the hub's (core 1.3.2 numbers new rules itself),
+   *  so the next edit names the rule the hub has. The save's own reply stands in if the re-read fails. */
+  setRules: async (rules: PriceRule[]) => {
+    if (isDemo()) return demo(() => demoPrices.setRules({ rules: rules.map(ruleWire) }), parseRules);
+    const saved = parseRules(await post('/api/v1/rules', { rules: rules.map(ruleWire) }));
+    try { return parseRules(await get('/api/v1/rules')); } catch { return saved; }
+  },
   setSignal: async (signal: SignalFlags) =>
     (isDemo() ? demo(() => demoPrices.setRules({ signal: signal as unknown as Obj }), parseRules) : parseRules(await post('/api/v1/rules', { signal }))),
   signal: async () => (isDemo() ? demo(demoPrices.signal, parseSignal) : parseSignal(await get('/api/v1/signal'))),

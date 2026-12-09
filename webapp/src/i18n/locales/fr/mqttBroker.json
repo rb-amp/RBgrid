@@ -6,11 +6,11 @@
   "tlsKept": "Le hub a une adresse sécurisée (mqtts) enregistrée. Cette version de l'application ne la modifie pas : la connexion sécurisée du hub n'est pas encore prise en charge.",
   "user": "Identifiant",
   "pass": "Mot de passe",
-  "maskedHint": "Le hub a un identifiant et un mot de passe enregistrés mais ne les affiche pas. Pour enregistrer une autre adresse, saisissez-les à nouveau — sinon le broker est enregistré sans eux.",
+  "maskedHint": "Le hub a un identifiant et un mot de passe enregistrés mais ne les affiche pas. Pour enregistrer une autre adresse, les saisir à nouveau — sinon le broker est enregistré sans eux.",
   "restartHint": "Le hub se connecte au nouveau broker après un redémarrage.",
   "saved": "Broker enregistré.",
   "savedReboot": "Broker enregistré sur le hub. Il se connecte après un redémarrage.",
   "failed": "Le hub n'a pas accepté l'adresse du broker : {reason}",
-  "invalid": "Saisissez une adresse sans espaces et un port de 1 à 65535.",
-  "passNoUser": "Un broker n'accepte pas de mot de passe sans identifiant — saisissez l'identifiant."
+  "invalid": "Saisir une adresse sans espaces et un port de 1 à 65535.",
+  "passNoUser": "Un broker n'accepte pas de mot de passe sans identifiant — saisir l'identifiant."
 }

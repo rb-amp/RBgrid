@@ -1,8 +1,8 @@
 {
   "title": "Ponto de restauro",
-  "intro": "Uma cópia das definições do hub, guardada no próprio hub: definições, pontos, tarifas, hora, módulos (sem tokens). Apenas uma: a nova substitui a anterior. Guarde uma antes de grandes alterações.",
+  "intro": "Uma cópia das definições do hub, guardada no próprio hub: definições, pontos, tarifas, hora, módulos (sem tokens). Apenas uma: a nova substitui a anterior. Guardar uma antes de grandes alterações.",
   "none": "Nenhum ponto de restauro.",
-  "unsealed": "O ponto de restauro está incompleto (uma gravação parou a meio), por isso o hub não o restaura. Guarde um novo.",
+  "unsealed": "O ponto de restauro está incompleto (uma gravação parou a meio), por isso o hub não o restaura. Guardar um novo.",
   "unknown": "Não foi possível saber se existe um ponto de restauro.",
   "at": "Guardado {when} · ficheiros: {n}",
   "atUnknown": "Guardado (data desconhecida) · ficheiros: {n}",
@@ -16,8 +16,8 @@
   "restoreBody": "As definições, os pontos e as tarifas atuais são substituídos pelos guardados, e depois o hub reinicia (volta em 20–30 s). A medição de energia não é interrompida.",
   "restored": "Ficheiros restaurados: {n}. O hub está a reiniciar — volta em 20–30 s.",
   "failed": "O hub não conseguiu fazê-lo (sem ligação?).",
-  "saveFailed": "Não foi possível guardar o ponto de restauro, e o anterior já não é utilizável. Tente de novo; se continuar a falhar, o armazenamento do hub pode estar com problemas.",
-  "incomplete": "O ponto de restauro guardado está incompleto (uma gravação anterior parou a meio), por isso o hub não o usou. Nada foi alterado e não é preciso reiniciar. Guarde um novo ponto de restauro.",
+  "saveFailed": "Não foi possível guardar o ponto de restauro, e o anterior já não é utilizável. Tentar de novo; se continuar a falhar, o armazenamento do hub pode estar com problemas.",
+  "incomplete": "O ponto de restauro guardado está incompleto (uma gravação anterior parou a meio), por isso o hub não o usou. Nada foi alterado e não é preciso reiniciar. Guardar um novo ponto de restauro.",
   "restoreFailed": "A restauração parou a meio, e o hub repôs as definições que tinha antes. Nada foi alterado e não é preciso reiniciar.",
   "restoredNoReboot": "Ficheiros restaurados: {n}, mas o comando de reinício não chegou. As definições entram em vigor depois de o hub reiniciar."
 }

@@ -24,7 +24,7 @@
   "measuredTooltip": "A RBgrid mede a potência das linhas, não o estado do conector",
   "balanceTitle": "Balanço de carga do parque",
   "limitNotSetDash": "Limite da entrada não definido —",
-  "setRatedPower": "defina a potência nominal da entrada",
+  "setRatedPower": "definir a potência nominal da entrada",
   "toSeeHeadroom": " para ver a margem.",
   "chartTitle": "Potência do parque · hoje",
   "byInput": "a partir da entrada da rede",

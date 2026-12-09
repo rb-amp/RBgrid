@@ -7,7 +7,7 @@
   "todayMoney": "Heute ≈ {money} zum Tagesdurchschnittspreis.",
   "trend": "Energie im Zeitraum",
   "trendAria": "Energie von {name} je Schritt des Zeitraums",
-  "phases": "Die Phasen des Geräts",
+  "phases": "Phasen des Geräts",
   "periodTotal": "Im Zeitraum",
   "periodSum": "Summe im Zeitraum: {wh}",
   "atAvg": "aus den Aufzeichnungen des Hubs, heute zum Tagesdurchschnittspreis",

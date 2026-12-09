@@ -19,7 +19,7 @@
   "logNote": "Aktuelle Alarme stehen unten, danach das eigene Protokoll des Hubs.",
   "offlineTitle": "Sensor antwortet nicht",
   "offlineWhere": "Modul {module}, {ch}",
-  "offlineHint": "Prüfen Sie die Stromversorgung des rbAmp-Moduls und das I2C-Kabel zum Hub. Hilft das nicht, wenden Sie sich an Ihren Installateur.",
+  "offlineHint": "Stromversorgung des rbAmp-Moduls und I2C-Kabel zum Hub prüfen. Hilft das nicht, den Installateur kontaktieren.",
   "seenSince": "in diesem Browser gesehen seit {time} (im Protokoll des Hubs gibt es für dieses Modul keinen Abfragefehler — es wurde vielleicht beim Start nicht gefunden)",
   "lostSince": "Keine Verbindung zum Hub seit {time}. Der Alarmzustand ist unbekannt — der letzte bekannte wird unten angezeigt.",
   "lostNever": "Keine Verbindung zum Hub. Der Alarmzustand ist unbekannt.",
@@ -39,9 +39,9 @@
   "lastRestart": "Letzter Neustart des Hubs: {time}.",
   "limitInput": "Eingangsgrenze {w} (Warnung ab {pct} %)",
   "limitBreaker": "Eingangssicherung {a} A",
-  "limitLines": "Nennwerte der Leitungen: {n}",
-  "noLimits": "Keine Grenzen gesetzt: Ereignisse „über der Nennleistung“ können nicht entstehen.",
+  "limitLines": "Leitungen mit Nennleistung: {n}",
+  "noLimits": "Keine Grenzen gesetzt: Ereignisse „über Nennleistung“ können nicht entstehen.",
   "setLimits": "Grenzen festlegen",
   "approach": "Der Eingang nähert sich seiner Grenze: {pct} % ({w} von {lim}).",
-  "lineOver": "„{name}“ über seiner Nennleistung: {pct} % ({w} von {lim})."
+  "lineOver": "„{name}“ über Nennleistung: {pct} % ({w} von {lim})."
 }

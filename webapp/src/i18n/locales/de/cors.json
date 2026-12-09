@@ -12,7 +12,7 @@
   "originLabel": "Ursprung der App (https://…)",
   "add": "Hinzufügen",
   "addThis": "Diesen Ursprung hinzufügen",
-  "lockout": "Der Ursprung dieses Fensters ({origin}) ist nicht aufgeführt — nach dem Schließen des Zugriffs verliert dieses Fenster die Verbindung zum Gerät. Fügen Sie ihn vor dem Speichern hinzu.",
+  "lockout": "Der Ursprung dieses Fensters ({origin}) ist nicht aufgeführt — nach dem Schließen des Zugriffs verliert dieses Fenster die Verbindung zum Gerät. Vor dem Speichern hinzufügen.",
   "close": "Zugriff schließen (nur Liste)",
   "openAll": "Jede Website erlauben (nicht empfohlen)",
   "confirmTitle": "Jede Website erlauben?",

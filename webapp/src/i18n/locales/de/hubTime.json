@@ -1,4 +1,4 @@
 {
-  "differs": "Die Zeiten auf den Bildschirmen folgen der Uhr des Hubs ({hub}); Ihre ist {mine}. Steht der Hub da, wo Sie sind, stellen Sie seine Zeitzone ein — sonst sind Tag, Stunden und Tarifzonen verschoben.",
+  "differs": "Die Zeiten auf den Bildschirmen folgen der Uhr des Hubs ({hub}); auf diesem Gerät ist es {mine}. Steht der Hub am selben Ort wie dieses Gerät, die Zeitzone des Hubs einstellen — sonst sind Tag, Stunden und Tarifzonen verschoben.",
   "change": "Zeitzone ändern →"
 }

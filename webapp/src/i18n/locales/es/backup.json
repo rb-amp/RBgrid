@@ -1,8 +1,8 @@
 {
   "title": "Punto de restauración",
-  "intro": "Una copia de los ajustes del hub, guardada en el propio hub: ajustes, puntos, tarifas, hora y módulos (sin tokens). Solo hay uno: uno nuevo sustituye al anterior. Guarda uno antes de cambios grandes.",
+  "intro": "Una copia de los ajustes del hub, guardada en el propio hub: ajustes, puntos, tarifas, hora y módulos (sin tokens). Solo hay uno: uno nuevo sustituye al anterior. Guardar uno antes de cambios grandes.",
   "none": "No hay punto de restauración.",
-  "unsealed": "El punto de restauración está incompleto (un guardado se detuvo a mitad), así que el hub no lo restaurará. Guarda uno nuevo.",
+  "unsealed": "El punto de restauración está incompleto (un guardado se detuvo a mitad), así que el hub no lo restaurará. Guardar uno nuevo.",
   "unknown": "No se pudo saber si hay un punto de restauración.",
   "at": "Guardado {when} · archivos: {n}",
   "atUnknown": "Guardado (fecha desconocida) · archivos: {n}",
@@ -16,8 +16,8 @@
   "restoreBody": "Los ajustes, puntos y tarifas actuales se sustituyen por los guardados, y luego el hub se reinicia (vuelve en 20–30 s). La medición de energía no se interrumpe.",
   "restored": "Archivos restaurados: {n}. El hub se está reiniciando: vuelve en 20–30 s.",
   "failed": "El hub no lo hizo (¿sin conexión?).",
-  "saveFailed": "No se pudo guardar el punto de restauración, y el anterior ya no sirve. Inténtalo de nuevo; si sigue fallando, puede que falle el almacenamiento del hub.",
-  "incomplete": "El punto de restauración guardado está incompleto (un guardado anterior se detuvo a mitad), así que el hub no lo usó. No se cambió nada y no hace falta reiniciar. Guarda un punto de restauración nuevo.",
+  "saveFailed": "No se pudo guardar el punto de restauración, y el anterior ya no sirve. Intentarlo de nuevo; si sigue fallando, puede que falle el almacenamiento del hub.",
+  "incomplete": "El punto de restauración guardado está incompleto (un guardado anterior se detuvo a mitad), así que el hub no lo usó. No se cambió nada y no hace falta reiniciar. Guardar un punto de restauración nuevo.",
   "restoreFailed": "La restauración se detuvo a mitad y el hub volvió a los ajustes que tenía antes. No se cambió nada y no hace falta reiniciar.",
   "restoredNoReboot": "Archivos restaurados: {n}, pero la orden de reinicio no llegó. Los ajustes surten efecto cuando el hub se reinicie."
 }

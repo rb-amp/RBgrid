@@ -1,6 +1,6 @@
 {
   "title": "Registro del hub",
-  "intro": "Lo que el hub registró por sí mismo: reinicios y sus causas, actualizaciones, Wi-Fi, fallos de sondeo de módulos, cierres de horas y días. Las líneas son técnicas: para un ingeniero o soporte; pulsa «Copiar» al contactar con soporte.",
+  "intro": "Lo que el hub registró por sí mismo: reinicios y sus causas, actualizaciones, Wi-Fi, fallos de sondeo de módulos, cierres de horas y días. Las líneas son técnicas: para un ingeniero o soporte; pulsar «Copiar» al contactar con soporte.",
   "firmware": "Firmware {version} · imagen {image} · partición {partition}",
   "showFail": "Fallos",
   "showEvent": "Eventos",

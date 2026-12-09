@@ -33,12 +33,12 @@
   "linkDemo": "données de démo",
   "unreachableTitle": "Pas de connexion à {addr}",
   "unreachableText": "Le hub n'a pas répondu dans les 10 secondes.",
-  "unreachableHint1": "Vérifiez que le hub est alimenté (voyant d'alimentation allumé).",
-  "unreachableHint2": "Votre téléphone ou ordinateur doit être sur le même Wi-Fi que le hub.",
-  "unreachableHint3": "Si l'adresse a pu changer, cherchez-la dans la liste des appareils du routeur et choisissez « Changer d'appareil ».",
+  "unreachableHint1": "Vérifier que le hub est alimenté (voyant d'alimentation allumé).",
+  "unreachableHint2": "Le téléphone ou l'ordinateur doit être sur le même Wi-Fi que le hub.",
+  "unreachableHint3": "Si l'adresse a pu changer, la chercher dans la liste des appareils du routeur, puis choisir « Changer d'appareil ».",
   "switchDeviceLong": "Changer d'appareil",
   "tokenNeededTitle": "{addr} demande un jeton",
-  "tokenNeededText": "Le hub est sur le réseau, mais il ne partage ses mesures qu'avec un jeton de lecture ou d'administration. Saisissez-en un dans Réglages → Sécurité.",
+  "tokenNeededText": "Le hub est sur le réseau, mais il ne partage ses mesures qu'avec un jeton de lecture ou d'administration. À saisir dans Réglages → Sécurité.",
   "tokenNeededAction": "Saisir le jeton",
   "navPrices": "Prix",
   "navAi": "Assistants IA",
@@ -51,5 +51,5 @@
   "collapse": "Réduire le menu",
   "expand": "Développer le menu",
   "demoSite": "Aperçu",
-  "buildKit": "Composer votre kit"
+  "buildKit": "Composer un kit"
 }

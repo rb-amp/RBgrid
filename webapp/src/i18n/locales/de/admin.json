@@ -7,13 +7,13 @@
   "rebooting": "Startet neu…",
   "reboot": "Gerät neu starten",
   "restoring": "Wird zurückgesetzt…",
-  "restore": "Auf Werkseinstellungen zurücksetzen",
+  "restore": "Werksreset",
   "rebootBody": "Der Hub ist für etwa eine halbe Minute offline; die Messung wird nach dem Hochfahren fortgesetzt.",
   "rebootAction": "Neu starten",
   "resetTitle": "Hub auf den Erststart zurücksetzen?",
-  "resetBody": "Einstellungen, Messpunkte, Tarif, WLAN, Token und das Passwort des Access Points werden gelöscht. Der Hub startet dann seinen eigenen Access Point {ssid}; verbinden Sie sich damit, um ihn neu einzurichten. Diese App verliert den Hub.",
+  "resetBody": "Einstellungen, Messpunkte, Tarif, WLAN, Token und das Passwort des Access Points werden gelöscht. Der Hub startet dann seinen eigenen Access Point {ssid}; zur Neueinrichtung damit verbinden. Diese App verliert den Hub.",
   "resetEraseHistory": "Auch den Messverlauf löschen",
   "resetAction": "Hub zurücksetzen",
-  "resetSent": "Der Hub startet als neues Gerät neu. Verbinden Sie sich mit seinem Access Point {ssid}, um ihn einzurichten.",
+  "resetSent": "Der Hub startet als neues Gerät neu. Zur Einrichtung mit seinem Access Point {ssid} verbinden.",
   "resetRefused": "Der Hub hat abgelehnt: {why}"
 }

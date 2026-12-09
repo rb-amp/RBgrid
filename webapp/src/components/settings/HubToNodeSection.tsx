@@ -79,9 +79,17 @@ const SPECS: Record<Role, RoleSpec> = {
   },
 };
 
-interface Props { target: string | null | undefined; version: string | undefined; project?: string; busy: boolean }
+interface Props {
+  target: string | null | undefined; version: string | undefined; project?: string; busy: boolean;
+  /** Where the hub keeps its history (`stats_media`): 'external' = the statistics chip, 'internal' = the board's own
+   *  flash, which node 2.0 reuses for its unsent periods (root 03.12: the history there is overwritten). */
+  statsMedia?: string | null;
+}
+/** The sentence about the hub's history in the hub → node confirm: kept on the chip, overwritten without it. */
+const nodeHistoryKey = (media: string | null | undefined): string =>
+  media === 'external' ? 'hubFw.nodeHistoryChip' : media === 'internal' ? 'hubFw.nodeHistoryInternal' : 'hubFw.nodeHistoryUnknown';
 
-const HubRoleSection: React.FC<Props & { role: Role }> = ({ role, target, version, project, busy }) => {
+const HubRoleSection: React.FC<Props & { role: Role }> = ({ role, target, version, project, busy, statsMedia }) => {
   const spec = SPECS[role];
   const k = (s: string) => `hubFw.${spec.p}${s}`;
   const session = useDeviceSession();
@@ -106,7 +114,8 @@ const HubRoleSection: React.FC<Props & { role: Role }> = ({ role, target, versio
 
   const run = async () => {
     if (!file?.img || file.problem) return;
-    if (!(await confirm({ title: t(k('ConfirmTitle')), body: t(k('ConfirmBody')), confirmLabel: t(k('Start')), danger: true }))) return;
+    const body = role === 'node' ? `${t(k('ConfirmBody'))} ${t(nodeHistoryKey(statsMedia))}` : t(k('ConfirmBody'));
+    if (!(await confirm({ title: t(k('ConfirmTitle')), body, confirmLabel: t(k('Start')), danger: true }))) return;
     setErr(''); setPct(0); setStage('uploading');
     let sent = false;
     let open = true;
@@ -145,6 +154,7 @@ const HubRoleSection: React.FC<Props & { role: Role }> = ({ role, target, versio
       ) : (
         <Stack spacing={1.5}>
           <Typography variant="body2" color="text.secondary">{t(k('Intro'))}</Typography>
+          {role === 'node' && statsMedia === 'internal' && <Alert severity="warning">{t('hubFw.nodeHistoryInternal')}</Alert>}
           <input ref={input} type="file" accept=".bin" hidden onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
           <Box>
             <Button variant="outlined" color="warning" disabled={busy || stage === 'uploading' || stage === 'writing'} onClick={() => input.current?.click()}>

@@ -1,12 +1,12 @@
 {
   "title": "Groupes de consommateurs",
-  "intro": "Les groupes regroupent des points sur le schéma des flux d'énergie (onglets). Ajoutez un point à un groupe sur sa page, champ « Groupe ».",
-  "empty": "Aucun groupe pour l'instant.",
+  "intro": "Les groupes regroupent des points sur le schéma des flux d'énergie (onglets). Ajouter un point à un groupe sur sa page, champ « Groupe ».",
+  "empty": "Pas encore de groupe.",
   "name": "Nom du groupe {id}",
   "points_one": "{count} point",
   "points_other": "{count} points",
   "remove": "Supprimer le groupe {name}",
   "add": "Ajouter un groupe",
   "saved": "Groupes enregistrés sur l'appareil.",
-  "orphaned": "Des groupes supprimés contiennent encore des points ({names}) — ils s'afficheront sans nom de groupe. Retirez-les du groupe sur la page du point."
+  "leaveOnSave": "Des groupes supprimés contiennent encore des points ({names}) — à l'enregistrement, ils quitteront le groupe."
 }

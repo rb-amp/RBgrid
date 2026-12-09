@@ -23,7 +23,7 @@
   "legend": "Légende",
   "confirm": "Confirmer",
   "savedDemo": "Enregistré (démo — ce navigateur uniquement, le hub n'est pas modifié).",
-  "sectionFailed": "« {name} » ne peut pas être affiché. Le reste de la page fonctionne ; rechargez pour réessayer.",
+  "sectionFailed": "« {name} » n'a pas pu être affiché. Le reste de la page fonctionne ; recharger pour réessayer.",
   "appliesAtOnce": "S'applique immédiatement",
   "more": "Plus",
   "less": "Moins"

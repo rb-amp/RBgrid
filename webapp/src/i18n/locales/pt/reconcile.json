@@ -22,7 +22,7 @@
   "rebootNow": "Reiniciar agora",
   "writtenPending": "Escrito, aplica-se após um reinício: {n}",
   "outOfRange": "O hub recusou «{field}»: o valor está fora do intervalo — esta secção não foi escrita.",
-  "invalidEdit": "Alteração não aceite — corrija o campo assinalado a vermelho",
+  "invalidEdit": "Alteração não aceite — corrigir o campo assinalado a vermelho",
   "partlyApplied": "Nem tudo foi aplicado. Não aplicado: {list}.",
   "timeOwnPanel": "o fuso horário é guardado com «Guardar» no painel Hora",
   "domainReadOnly": "o hub não aceita escritas nesta secção",
@@ -33,8 +33,8 @@
   "rebootSaveBody": "O hub lê estas definições apenas no arranque: {list}. Vai escrevê-las e reiniciar — a ligação volta em 20–30 segundos. A medição de energia não é interrompida: os módulos continuam a contar e o hub credita o intervalo.",
   "rebootSent": "Reinício enviado",
   "appliedAfterReboot": "O hub voltou: tudo o que foi escrito antes do reinício está em vigor.",
-  "notAppliedAfterReboot": "O hub voltou, mas não aceitou: {list}. Verifique estas definições e guarde-as de novo.",
-  "formsFailed": "Nem tudo foi guardado: {list} — veja esses blocos para saber porquê.",
+  "notAppliedAfterReboot": "O hub voltou, mas não aceitou: {list}. Verificar estas definições e guardá-las de novo.",
+  "formsFailed": "Nem tudo foi guardado: {list} — ver esses blocos para saber porquê.",
   "waitsRestart": "A aguardar um reinício do hub — {n} alteração(ões) ({list}). Entram em vigor após o reinício.",
   "rebootSaveAlso": "As outras alterações da secção são escritas com elas: {list}."
 }

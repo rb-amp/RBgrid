@@ -12,7 +12,7 @@
   "originLabel": "Origine de l'application (https://…)",
   "add": "Ajouter",
   "addThis": "Ajouter cette origine",
-  "lockout": "L'origine de cette fenêtre ({origin}) n'est pas listée — une fois l'accès fermé, elle perdra sa connexion à l'appareil. Ajoutez-la avant d'enregistrer.",
+  "lockout": "L'origine de cette fenêtre ({origin}) n'est pas listée — une fois l'accès fermé, elle perdra sa connexion à l'appareil. L'ajouter avant d'enregistrer.",
   "close": "Fermer l'accès (liste seulement)",
   "openAll": "Autoriser tout site web (déconseillé)",
   "confirmTitle": "Autoriser tout site web ?",

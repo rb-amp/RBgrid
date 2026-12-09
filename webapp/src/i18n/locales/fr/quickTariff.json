@@ -16,6 +16,6 @@
   "saved": "Tarif enregistré sur le hub ✓ Tarifs complexes (taxes, plusieurs zones) — sur l'écran « Tarifs ».",
   "failed": "Impossible d'enregistrer le tarif : le hub n'a pas répondu ou a refusé.",
   "replaceTitle": "Remplacer le tarif du hub ?",
-  "replaceBody": "Le hub a déjà un forfait plus complet (taxes et contributions, compensation nette, abonnements fixes ou davantage de zones). Ce tarif rapide le remplace. Pour modifier quelques prix, modifiez plutôt le forfait dans Tarifs.",
+  "replaceBody": "Le hub a déjà un forfait plus complet (taxes et contributions, compensation nette, abonnements fixes ou davantage de zones). Ce tarif rapide le remplace. Pour modifier quelques prix, modifier plutôt le forfait dans Tarifs.",
   "replace": "Remplacer"
 }

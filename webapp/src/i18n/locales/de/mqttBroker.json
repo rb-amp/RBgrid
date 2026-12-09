@@ -6,11 +6,11 @@
   "tlsKept": "Der Hub hat eine gesicherte Adresse (mqtts) gespeichert. Diese App-Version ändert sie nicht: Die gesicherte Verbindung des Hubs wird noch nicht unterstützt.",
   "user": "Benutzername",
   "pass": "Passwort",
-  "maskedHint": "Der Hub hat einen Benutzernamen und ein Passwort gespeichert, zeigt sie aber nicht an. Um eine andere Adresse zu speichern, tippen Sie sie erneut ein — sonst wird der Broker ohne sie gespeichert.",
+  "maskedHint": "Der Hub hat einen Benutzernamen und ein Passwort gespeichert, zeigt sie aber nicht an. Um eine andere Adresse zu speichern, beide erneut eingeben — sonst wird der Broker ohne sie gespeichert.",
   "restartHint": "Der Hub verbindet sich nach einem Neustart mit dem neuen Broker.",
   "saved": "Broker gespeichert.",
   "savedReboot": "Broker auf dem Hub gespeichert. Die Verbindung wird nach einem Neustart hergestellt.",
   "failed": "Der Hub hat die Broker-Adresse nicht übernommen: {reason}",
-  "invalid": "Geben Sie eine Adresse ohne Leerzeichen und einen Port von 1 bis 65535 ein.",
-  "passNoUser": "Ein Broker nimmt kein Passwort ohne Benutzernamen an — geben Sie den Benutzernamen ein."
+  "invalid": "Eine Adresse ohne Leerzeichen und einen Port von 1 bis 65535 eingeben.",
+  "passNoUser": "Ein Broker nimmt kein Passwort ohne Benutzernamen an — den Benutzernamen eingeben."
 }

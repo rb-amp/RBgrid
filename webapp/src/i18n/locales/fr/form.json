@@ -1,13 +1,13 @@
 {
   "required": "Obligatoire",
-  "notNumber": "Saisissez un nombre, par ex. 6,43",
+  "notNumber": "Saisir un nombre, par ex. 6,43",
   "min": "Au moins {min}",
   "max": "Au plus {max}",
   "decimals": "Au plus {n} décimales",
-  "fixErrors": "Corrigez les champs marqués en rouge",
-  "noChanges": "Aucune modification",
+  "fixErrors": "Corriger les champs marqués en rouge",
+  "noChanges": "Aucun changement",
   "leaveTitle": "Quitter sans enregistrer ?",
-  "leaveBody": "Cette page contient des modifications non enregistrées — elles seront perdues.",
+  "leaveBody": "Modifications non enregistrées sur cette page — elles seront perdues.",
   "leave": "Quitter sans enregistrer",
   "timeFormat": "Format HH:MM, par ex. 23:00",
   "stay": "Rester"

@@ -68,7 +68,10 @@ export const PowerValue: React.FC<{ w: number | null | undefined; size?: Size; p
   const ds = useDsTokens();
   const { mode } = useMoneyLens();
   const money = useMoneyPerHourText(w, generation);
-  const power = w == null ? '—' : `${prefix}${pwW(Math.abs(w))}`;
+  // A generation point that draws (P > 0: the inverter's own use or battery charging) gets «↓», the
+  // arrow the hero and the flow use for power taken — producing and drawing must not read the same.
+  const draws = generation && w != null && w > 0;
+  const power = w == null ? '—' : `${prefix}${draws ? '↓ ' : ''}${pwW(Math.abs(w))}`;
   const moneyLeads = mode === 'money' && money.text !== '—';
   const mainText = moneyLeads ? money.text : power;
   const subText = moneyLeads ? power : money.text !== '—' ? money.text : null;

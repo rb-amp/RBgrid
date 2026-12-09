@@ -12,6 +12,7 @@
 import fixture from '../core/dynprice/fixtures/dynprice.json';
 import { demoRegion, demoTariff } from './demo';
 import { demoDocs, docsHubVersion } from './demoDocs';
+import { demoName } from './demoSites';
 
 /** Where the demo plays a 1.2.0 hub with dynamic prices: the docs build as 1.2.0, and the public demo's
  *  euro sites (the plan's currency must be the zone's). */
@@ -104,6 +105,7 @@ let rules: Obj[] = [
   { id: 2, name: 'Cheap power', kind: 'threshold', enabled: true, on_below: 0.2, off_above: 0.23 },
   { id: 3, name: 'Car by 07:00', kind: 'deadline', enabled: true, deadline_h: 7, periods: 16, consecutive: true },
 ];
+let lastRuleId = 3;  // as core 1.3.2: a new rule gets the next id ever given, never a freed one
 let signalFlags: Obj = { buy_cheap_below: 0.25, sell_low_below: 0.03 };
 
 const atHour = (day: number, h: number) => { const d = new Date(day * 1000); d.setHours(h, 0, 0, 0); return Math.floor(d.getTime() / 1000); };
@@ -156,7 +158,7 @@ function ruleState(r: Obj, now: number): Obj {
 
 const rulesDoc = (): Obj => {
   const now = nowS();
-  return { type: 'rules', signal: signalFlags, rules: rules.map((r) => ({ ...r, state: ruleState(r, now) })) };
+  return { type: 'rules', signal: signalFlags, rules: rules.map((r) => ({ ...r, name: demoName(String(r.name)), state: ruleState(r, now) })) };  // the window names in the reader's language, as the demo's point names
 };
 
 // ── peaks: the grid input's import, all phases together ──
@@ -246,7 +248,14 @@ export const demoPrices = {
   log: (from?: number, to?: number): Obj => logDoc(from ?? dayStart(nowS()), to ?? nextDay(nowS())),
   rules: (): Obj => rulesDoc(),
   setRules: (data: Obj): Obj => {
-    if (Array.isArray(data.rules)) rules = data.rules as Obj[];
+    if (Array.isArray(data.rules)) {
+      const old = rules;
+      rules = (data.rules as Obj[]).map((r) => {
+        if (typeof r.id === 'number' && old.some((o) => o.id === r.id)) return r;
+        const same = r.id == null ? old.find((o) => o.name === r.name && o.kind === r.kind) : undefined;
+        return { ...r, id: same ? same.id : (lastRuleId = Math.min(lastRuleId + 1, 65535)) };
+      });
+    }
     if (data.signal && typeof data.signal === 'object') signalFlags = { ...signalFlags, ...(data.signal as Obj) };
     return rulesDoc();
   },

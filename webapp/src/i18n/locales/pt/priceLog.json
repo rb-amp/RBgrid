@@ -1,6 +1,6 @@
 {
   "title": "Preços aplicados",
-  "hint": "O preço que o hub aplicou a cada período de 15 minutos fechado, guardado durante 40 dias. Use-o para conferir a fatura linha a linha.",
+  "hint": "O preço que o hub aplicou a cada período de 15 minutos fechado, guardado durante 40 dias. Serve para conferir a fatura linha a linha.",
   "day": "Dia",
   "csv": "Descarregar CSV",
   "empty": "Não há períodos fechados registados para este dia.",

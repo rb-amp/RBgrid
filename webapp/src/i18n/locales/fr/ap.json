@@ -1,9 +1,9 @@
 {
   "title": "Point d'accès du hub",
   "network": "Réseau {ssid}",
-  "userSet": "votre mot de passe",
+  "userSet": "mot de passe choisi",
   "firstLogin": "mot de passe de première connexion",
-  "remind": "Le Wi-Fi propre du hub utilise encore le mot de passe de première connexion. Définissez le vôtre pour que vous seul puissiez vous y connecter.",
+  "remind": "Le Wi-Fi propre du hub utilise encore le mot de passe de première connexion. Définir un mot de passe personnel afin que personne d'autre ne puisse s'y connecter.",
   "newLabel": "Nouveau mot de passe du point d'accès",
   "help": "8 à 63 caractères : lettres latines, chiffres, symboles. S'applique immédiatement avec ce bouton, en dehors de la barre de la section — les appareils sur le Wi-Fi du hub se reconnectent.",
   "bad": "8 à 63 caractères : lettres latines, chiffres et symboles uniquement.",

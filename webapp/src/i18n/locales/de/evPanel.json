@@ -1,5 +1,5 @@
 {
   "title": "Ladestationen",
-  "intro": "So zählt die App Ladevorgänge an Messpunkten mit der Rolle „E-Auto-Laden“: Eine Station lädt, solange ihre Leistung über der Schwelle liegt; eine Sitzung endet, wenn die Leistung länger als die Leerlaufzeit darunter bleibt. Der Preis ist der, zu dem die Ladegebühren gerechnet werden.",
-  "note": "Vorgaben für alle Stationen dieses Hubs; eine Station kann unter ihren Messpunkt-Parametern eigene haben. Wird mit „Speichern“ sofort gesichert."
+  "intro": "So zählt die App Ladevorgänge an Messpunkten mit der Rolle „E-Auto-Laden“: Eine Station lädt, solange ihre Leistung über der Schwelle liegt; ein Ladevorgang endet, wenn die Leistung länger als die Leerlaufzeit darunter bleibt. Der Preis ist der Satz, zu dem Ladegebühren berechnet werden.",
+  "note": "Vorgaben für alle Stationen dieses Hubs; eine Station kann unter ihren Messpunkt-Parametern eigene haben. Wird mit „Speichern“ sofort gespeichert."
 }

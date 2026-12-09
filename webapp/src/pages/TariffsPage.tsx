@@ -262,7 +262,7 @@ export const TariffsPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
       </Stack>}
       {msg && <Alert severity={msg.sev} sx={{ mb: 2 }}>{msg.text}</Alert>}
       {dynamicOn && (
-        <Alert severity="info" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={() => navigate('/tariffs/dynamic')}>{t('tariffs.openPrices')}</Button>}>
+        <Alert severity="info" sx={{ mb: 2 }} action={<Button color="inherit" size="small" sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} onClick={() => navigate('/tariffs/dynamic')}>{t('tariffs.openPrices')}</Button>}>
           {t('tariffs.dynamicOn')}
         </Alert>
       )}

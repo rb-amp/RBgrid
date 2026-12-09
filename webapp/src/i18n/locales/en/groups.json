@@ -8,5 +8,5 @@
   "remove": "Remove group {name}",
   "add": "Add group",
   "saved": "Groups saved on the device.",
-  "orphaned": "Removed groups still have points ({names}) — they will show without a group name. Take them out of the group on the point page."
+  "leaveOnSave": "Removed groups still have points ({names}) — Save takes them out of the group."
 }

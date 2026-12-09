@@ -20,7 +20,7 @@
   "pointBad": "Apenas a–z, 0–9, «_ . -», até 32 caracteres.",
   "pointTaken": "O ID «{point}» já está a ser usado por outro ponto.",
   "tombstones": "IDs de pontos removidos — podem ser reutilizados:",
-  "reuseWarn": "O ID «{point}» pertencia a um ponto removido. O seu histórico no hub começa de novo — o antigo foi apagado ao desassociar. O Home Assistant e o MQTT conhecem o ponto pelo ID e vão continuar o seu antigo histórico como um só ponto. Se o canal alimenta agora outra carga, dê-lhe um novo ID.",
+  "reuseWarn": "O ID «{point}» pertencia a um ponto removido. O seu histórico no hub começa de novo — o antigo foi apagado ao desassociar. O Home Assistant e o MQTT conhecem o ponto pelo ID e vão continuar o seu antigo histórico como um só ponto. Se o canal alimenta agora outra carga, atribuir-lhe um novo ID.",
   "bindReuse": "Associar com o ID anterior",
   "liveOnly": "Este ponto mostrará apenas valores em tempo real: o hub guarda histórico para {n} pontos."
 }

@@ -87,5 +87,5 @@
   "zero_nominal_frequency": "0 — non impostato: l'hub usa il valore nominale predefinito della rete (la riga «Nominale» sopra).",
   "zero_charge_threshold_w": "0 — predefinito {w} W.",
   "zero_idle_timeout_min": "0 — predefinito {min} min.",
-  "zero_price_per_kwh": "0 — non impostato: le commissioni di ricarica non vengono conteggiate."
+  "zero_price_per_kwh": "0 — non impostato: le tariffe di ricarica non vengono conteggiate."
 }

@@ -1,9 +1,9 @@
 {
-  "variant": "Instalação de demonstração",
+  "variant": "Instalação demo",
   "v_heatpump-ev": "Casa com bomba de calor e VE",
   "v_home": "Casa com solar",
   "v_home-nosolar": "Apartamento: entrada + cinco circuitos",
   "v_business": "Oficina, trifásica",
-  "v_ev": "Parque de estacionamento com carregadores",
+  "v_ev": "Estacionamento com carregadores",
   "v_us": "Casa nos EUA (120/240 V)"
 }

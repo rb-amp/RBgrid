@@ -5,15 +5,15 @@
   "restoreFailed": "No se pudo enviar la solicitud de restablecimiento.",
   "title": "Administración",
   "rebooting": "Reiniciando…",
-  "reboot": "Reiniciar el dispositivo",
+  "reboot": "Reiniciar dispositivo",
   "restoring": "Restableciendo…",
   "restore": "Restablecer de fábrica",
   "rebootBody": "El hub queda sin conexión durante aproximadamente medio minuto; la medición se reanuda al arrancar.",
   "rebootAction": "Reiniciar",
   "resetTitle": "¿Restablecer el hub a su primer arranque?",
-  "resetBody": "Se borran los ajustes, puntos, tarifa, Wi-Fi, tokens y la contraseña del punto de acceso. Luego el hub inicia su propio punto de acceso {ssid}; conéctate a él para configurarlo de nuevo. Esta app pierde el hub.",
+  "resetBody": "Se borran los ajustes, puntos, tarifa, Wi-Fi, tokens y la contraseña del punto de acceso. Luego el hub inicia su propio punto de acceso {ssid}; para configurarlo de nuevo, hay que conectarse a él. Esta app pierde el hub.",
   "resetEraseHistory": "Borrar también el historial de mediciones",
   "resetAction": "Restablecer el hub",
-  "resetSent": "El hub se está reiniciando como nuevo. Conéctate a su punto de acceso {ssid} para configurarlo.",
+  "resetSent": "El hub se está reiniciando como nuevo. Conectarse a su punto de acceso {ssid} para configurarlo.",
   "resetRefused": "El hub lo rechazó: {why}"
 }

@@ -90,7 +90,7 @@ describe('NodesPanel: firmware and modules (hub fw 1.3.1)', () => {
     expect(await screen.findByText(/400 of 800 KB|400 из 800 КБ/)).toBeTruthy();
     mockData = hub({ node_ota: { mac: MAC, state: 'confirmed', size: 819200, sent: 819200, node_version: '2.0' } });
     rerender(<MemoryRouter><ConfirmProvider><NodesPanel /></ConfirmProvider></MemoryRouter>);
-    expect(await screen.findByText(/the node runs 2.0|на ноде 2.0/)).toBeTruthy();
+    expect(await screen.findByText(/the node runs 2.0|на узле 2.0/)).toBeTruthy();
   });
 
   it('back to a hub: only on an S3 node, sends ota with role hub, url and sha256', async () => {
@@ -175,7 +175,7 @@ describe('NodesPanel: firmware and modules (hub fw 1.3.1)', () => {
     mockData = hub({ node_module: { mac: MAC, op: 'address', state: 'done', ok: true, devices: [{ addr: 0x50, addr_hex: '0x50', kind: 'rbamp_std', inputs: 3 }] } });
     again();
     expect(await screen.findByText(/now at 0x50|теперь на адресе 0x50/)).toBeTruthy();
-    expect(screen.getByText(/offline for a few seconds|несколько секунд не в сети/)).toBeTruthy();
+    expect(screen.getByText(/offline for a few seconds|несколько секунд не на связи/)).toBeTruthy();
   });
 
   it('modules: «no answer» after 15 s reads as such', async () => {
@@ -188,6 +188,6 @@ describe('NodesPanel: firmware and modules (hub fw 1.3.1)', () => {
     await waitFor(() => expect(mockAction).toHaveBeenCalled());
     mockData = hub({ node_module: { mac: MAC, op: 'scan', state: 'no answer' } });
     rerender(<MemoryRouter><ConfirmProvider><NodesPanel /></ConfirmProvider></MemoryRouter>);
-    expect(await screen.findByText(/didn't answer within 15 s|не ответила за 15 с/)).toBeTruthy();
+    expect(await screen.findByText(/didn't answer within 15 s|не ответил за 15 с/)).toBeTruthy();
   });
 });

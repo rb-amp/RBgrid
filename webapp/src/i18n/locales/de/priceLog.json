@@ -1,6 +1,6 @@
 {
   "title": "Angewendete Preise",
-  "hint": "Der Preis, den der Hub für jeden abgeschlossenen 15-Minuten-Zeitraum verbucht hat; 40 Tage aufbewahrt. Damit prüfen Sie eine Rechnung Zeile für Zeile.",
+  "hint": "Der Preis, den der Hub für jeden abgeschlossenen 15-Minuten-Zeitraum verbucht hat; 40 Tage aufbewahrt. Zum Prüfen einer Rechnung Zeile für Zeile.",
   "day": "Tag",
   "csv": "CSV herunterladen",
   "empty": "Für diesen Tag sind keine abgeschlossenen Zeiträume protokolliert.",

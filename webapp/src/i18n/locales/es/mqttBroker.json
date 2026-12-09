@@ -6,11 +6,11 @@
   "tlsKept": "El hub tiene guardada una dirección segura (mqtts). Esta versión de la app no la cambia: la conexión segura del hub todavía no está soportada.",
   "user": "Usuario",
   "pass": "Contraseña",
-  "maskedHint": "El hub tiene guardados un usuario y una contraseña, pero no los muestra. Para guardar otra dirección, escríbelos de nuevo; si no, el broker se guarda sin ellos.",
+  "maskedHint": "El hub tiene guardados un usuario y una contraseña, pero no los muestra. Para guardar otra dirección, escribirlos de nuevo; si no, el broker se guarda sin ellos.",
   "restartHint": "El hub se conecta al nuevo broker tras un reinicio.",
   "saved": "Broker guardado.",
   "savedReboot": "Broker guardado en el hub. Se conecta tras un reinicio.",
   "failed": "El hub no aceptó la dirección del broker: {reason}",
-  "invalid": "Introduce una dirección sin espacios y un puerto de 1 a 65535.",
-  "passNoUser": "Un broker no admite contraseña sin usuario: introduce el usuario."
+  "invalid": "Introducir una dirección sin espacios y un puerto de 1 a 65535.",
+  "passNoUser": "Un broker no admite contraseña sin usuario: introducir el usuario."
 }

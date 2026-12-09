@@ -1,6 +1,6 @@
 {
   "title": "Journal du hub",
-  "intro": "Ce que le hub a enregistré lui-même : redémarrages et leurs causes, mises à jour, Wi-Fi, échecs d'interrogation des modules, clôtures d'heures et de jours. Les lignes sont techniques — pour un ingénieur ou le support ; appuyez sur « Copier » lorsque vous contactez le support.",
+  "intro": "Ce que le hub a enregistré lui-même : redémarrages et leurs causes, mises à jour, Wi-Fi, échecs d'interrogation des modules, clôtures d'heures et de jours. Les lignes sont techniques — pour un ingénieur ou le support ; appuyer sur « Copier » en contactant le support.",
   "firmware": "Firmware {version} · image {image} · partition {partition}",
   "showFail": "Échecs",
   "showEvent": "Événements",

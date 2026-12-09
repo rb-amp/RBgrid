@@ -26,6 +26,8 @@ import {
   buildEvTree, buildStations, buildLoadSegments, stationCounts, stationSets, lineUnits, isStation, isGenerationUnit,
 } from '../../pages/overviewData';
 import { useDeviceGroups } from '../../hooks/useDeviceGroups';
+import { useGridSystem } from '../../hooks/useGridSystem';
+import { effectiveInputLimitW } from '../../entities/gridSystem';
 import { enWh } from '../common/ruFormat';
 import { useLensFormat } from '../../economics/MoneyLens';
 import { t } from '../../i18n';
@@ -51,8 +53,10 @@ export function useEvModel({ units, join, ev, grid, gridHasDirection, pricePerKw
   const counts = stationCounts(stations);
   const offline = stations.filter((s) => s.status === 'nodata').length;
   const segments = buildLoadSegments(units, join, groupNames);
-  // Input limit from the device only (main unit rated_power_w) — never substituted (U3).
-  const limitW = join.input.ratedPowerW;
+  // Input limit from the device only (main unit rated_power_w, never substituted — U3), and like the
+  // «Input against its limit» block no more than the input breaker passes (INP-R06): the smaller of the two.
+  const gs = useGridSystem(join);
+  const limitW = effectiveInputLimitW(join.input.ratedPowerW, join.input.maxCurrentA, join.input.phase || (gs.kind === '3P' ? 4 : undefined), gs.nominalV);
 
   // Parking lines = the balance bar's set (stations + non-generation infrastructure).
   const parking = lineUnits(units, join).filter((g) => isStation(g, join) || !isGenerationUnit(g, join));

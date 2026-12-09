@@ -133,7 +133,7 @@
   "otaAvailable": "update {version}",
   "toHubOpen": "Make it a hub again…",
   "toHubTitle": "Make this node a hub again",
-  "toHubHint": "For a board that was a hub and was turned into a node. The node downloads the hub firmware for the ESP32-S3 (rbgrid-v…-esp32s3.bin on the release page) and restarts as a hub: it leaves this hub's nodes, and its Wi-Fi and own page come back with the hub's history.",
+  "toHubHint": "For a board that was a hub and was turned into a node. The node downloads the hub firmware for the ESP32-S3 (rbgrid-v…-esp32s3.bin on the release page) and restarts as a hub: it leaves this hub's nodes, and its Wi-Fi and own page come back. The old hub history comes back only on a board with the external memory chip; without it, the node wrote over it.",
   "toHubLink": "Hub firmware link (.bin)",
   "toHubStart": "Make it a hub",
   "toHubAfter": "The board restarts as a hub and leaves this list. Open it on its own address once it is back on Wi-Fi."

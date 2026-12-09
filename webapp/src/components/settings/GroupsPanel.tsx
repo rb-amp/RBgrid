@@ -2,17 +2,32 @@
  * GroupsPanel — consumer-group names on the device (root e139ab5e: system-config `groups[]`).
  * Add / rename / remove; Save sends the WHOLE list (the hub replaces it), live, persisted.
  * Membership is set per point (UnitParamsPanel «Группа»); the count of points per group comes
- * from units-config. Removing a group that still has points leaves them with that group_id —
- * the UI then names it by its fallback (trunk → members → «Группа N»), so the panel warns.
+ * from units-config. A group number is never given again while anything carries it: a new group
+ * takes 1 + the highest id among the groups and every point's group_id, and Save takes the points
+ * of a removed group out of it first (group_id 0) — else a later group would silently adopt them
+ * (08.12: numbers are never reused).
  * Shown only when the hub reports `groups` (older firmware has no names).
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { PanelCard } from '@rbgrid/design-system';
-import { useCapabilities, useConfigShadow } from '../../core';
+import { useCapabilities, useConfigShadow, useDeviceSession } from '../../core';
 import type { JsonObject } from '../../core';
 import { useDeviceGroups, DeviceGroup, MAX_GROUPS } from '../../hooks/useDeviceGroups';
+import { hexKey } from '../../entities/siteModel';
+
+const MAX_GROUP_ID = 255;
+
+/** The id for a new group: past every id a group or a point has carried here; when that runs out
+ *  (> 255), the lowest id nothing carries; 0 = none left. */
+export function nextGroupId(groupIds: number[], pointGroupIds: number[]): number {
+  const used = new Set([...groupIds, ...pointGroupIds].filter((i) => i > 0));
+  const top = used.size ? Math.max(...Array.from(used)) : 0;
+  if (top < MAX_GROUP_ID) return top + 1;
+  for (let i = 1; i <= MAX_GROUP_ID; i++) if (!used.has(i)) return i;
+  return 0;
+}
 import { utf8Len } from '../common/utf8';
 import { useSectionForm } from '../../app/sectionForms';
 import { t } from '../../i18n';
@@ -23,18 +38,19 @@ export const GroupsPanel: React.FC = () => {
   const caps = useCapabilities();
   const { groups, supported, save } = useDeviceGroups();
   const units = useConfigShadow('units');
+  const session = useDeviceSession();
   const [draft, setDraft] = useState<DeviceGroup[]>(groups);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ sev: 'success' | 'error'; text: string } | null>(null);
   const key = JSON.stringify(groups);
   useEffect(() => { setDraft(groups); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const unitList = useMemo(() => (Array.isArray(units.reported.units) ? (units.reported.units as JsonObject[]) : []), [units.reported]);
   const members = useMemo(() => {
     const m = new Map<number, number>();
-    const list = Array.isArray(units.reported.units) ? (units.reported.units as JsonObject[]) : [];
-    list.forEach((u) => { if (typeof u.group_id === 'number' && u.group_id > 0) m.set(u.group_id, (m.get(u.group_id) ?? 0) + 1); });
+    unitList.forEach((u) => { if (typeof u.group_id === 'number' && u.group_id > 0) m.set(u.group_id, (m.get(u.group_id) ?? 0) + 1); });
     return m;
-  }, [units.reported]);
+  }, [unitList]);
 
   useUnsavedChanges('groups', supported && JSON.stringify(draft.map((g) => ({ ...g, name: g.name.trim() }))) !== key);
 
@@ -46,11 +62,25 @@ export const GroupsPanel: React.FC = () => {
   const inSection = useSectionForm({ id: 'groups', label: t('groups.title'), dirty, invalid, save: () => onSave(), reset: () => { setDraft(groups); setMsg(null); } });
   if (!supported) return null;
   const orphaned = groups.filter((g) => !draft.some((d) => d.id === g.id) && (members.get(g.id) ?? 0) > 0);
-  const nextId = () => { for (let i = 1; i <= 255; i++) if (!draft.some((g) => g.id === i)) return i; return 0; };
+  const newId = nextGroupId([...groups, ...draft].map((g) => g.id), Array.from(members.keys()));
+
+  /** Points still in a group that is going away: out of it (and not its trunk), one patch each. */
+  async function releasePoints(): Promise<void> {
+    const gone = new Set(groups.filter((g) => !draft.some((d) => d.id === g.id)).map((g) => g.id));
+    let list = unitList;
+    for (const u of unitList) {
+      if (typeof u.group_id !== 'number' || !gone.has(u.group_id)) continue;
+      const patch: JsonObject = { group_id: 0, role_trunk: 0 };
+      list = list.map((x) => (x.unit_id === u.unit_id ? { ...x, ...patch } : x));
+      const id = hexKey(u.unit_id);
+      if (id) await session.patchUnit(id, patch, list);
+    }
+  }
 
   async function onSave(): Promise<boolean> {
     setBusy(true); setMsg(null);
     try {
+      await releasePoints();
       await save(draft.map((g) => ({ id: g.id, name: g.name.trim() })));
       setMsg({ sev: 'success', text: savedText('groups.saved') });
       return true;
@@ -80,10 +110,10 @@ export const GroupsPanel: React.FC = () => {
               </IconButton>
             </Stack>
           ))}
-          {orphaned.length > 0 && <Alert severity="warning">{t('groups.orphaned', { names: orphaned.map((g) => g.name).join(', ') })}</Alert>}
+          {orphaned.length > 0 && <Alert severity="warning">{t('groups.leaveOnSave', { names: orphaned.map((g) => g.name).join(', ') })}</Alert>}
           {msg && <Alert severity={msg.sev}>{msg.text}</Alert>}
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            <Button disabled={draft.length >= MAX_GROUPS || busy} onClick={() => setDraft([...draft, { id: nextId(), name: '' }])}>
+            <Button disabled={draft.length >= MAX_GROUPS || busy || newId === 0} onClick={() => setDraft([...draft, { id: newId, name: '' }])}>
               {t('groups.add')}
             </Button>
             <Box sx={{ flex: 1 }} />

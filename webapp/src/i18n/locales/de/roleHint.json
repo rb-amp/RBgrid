@@ -3,10 +3,10 @@
   "ALTERNATIVE_SUPPLY": "eine zweite Quelle: Generator, Ersatzleitung",
   "CIRCUIT_BREAKER": "eine Gruppe am Verteiler hinter einer Sicherung",
   "DEVICE_LOAD": "eine einzelne Leitung oder ein Gerät: Küche, Warmwasser, Pumpe",
-  "ZONE_LOAD": "ein ganzer Raum oder ein ganzes Stockwerk",
+  "ZONE_LOAD": "ein ganzer Raum oder eine Etage",
   "RENEWABLE_SOURCE": "erzeugt Energie: Solarmodule, Wind",
   "STORAGE_SYSTEM": "eine Batterie — lädt und entlädt sich",
-  "EV_CHARGING": "eine Wallbox für E-Autos",
+  "EV_CHARGING": "eine E-Auto-Wallbox",
   "HEATING_COOLING": "Heizung, Klimaanlage, Fußbodenheizung",
   "SMART_APPLIANCE": "ein Gerät mit eigener Steuerung"
 }

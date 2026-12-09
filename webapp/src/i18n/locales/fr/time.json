@@ -46,7 +46,7 @@
   "tzUsPacific": "États-Unis Pacifique — Los Angeles",
   "useBrowserTz": "Utiliser",
   "browserTzHint": "Fuseau de ce navigateur : {zone}.",
-  "unsavedHint": "Le fuseau n'est pas encore enregistré — appuyez sur « Enregistrer ».",
+  "unsavedHint": "Le fuseau n'est pas encore enregistré — appuyer sur « Enregistrer ».",
   "afterRebootHint": "La synchronisation NTP, la source de l'heure et le serveur NTP s'appliquent après un redémarrage du hub ; le fuseau horaire s'applique immédiatement.",
   "tzSaoPaulo": "Amérique du Sud — São Paulo, Buenos Aires (UTC−3)",
   "tzSantiago": "Chili — Santiago (UTC−4, été UTC−3)",
@@ -65,6 +65,6 @@
   "ageMin": "il y a {n} min",
   "ageH": "il y a {n} h",
   "ageD": "il y a {n} j",
-  "skew": "L'horloge du hub est décalée de {min} min par rapport à cet appareil. Appuyez sur « Synchroniser avec NTP » ou « Utiliser l'heure de cet appareil ».",
+  "skew": "L'horloge du hub est décalée de {min} min par rapport à cet appareil. Appuyer sur « Synchroniser avec NTP » ou « Utiliser l'heure de cet appareil ».",
   "hubNowNoLink": "L'horloge du hub s'affiche lorsque le hub est connecté."
 }

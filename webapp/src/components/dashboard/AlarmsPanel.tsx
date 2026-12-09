@@ -59,9 +59,12 @@ export const AlarmsPanel: React.FC<AlarmsPanelProps> = ({ groups, title: titlePr
   // metering under-counts silently — listed per point, so several channels read at a glance.
   const clip = points.filter((g) => g.present && !isAlarm(g) && g.attributes?.clip === true);
   const ctWarn = points.filter((g) => g.present && !isAlarm(g) && g.attributes?.clip !== true && g.attributes?.ct_warn === true);
+  // A BASIC clamp fitted backwards (hub `reversed`, fw 1.3.x): the only state in which the load isn't metered at all —
+  // the Overview must not say «No alarms» over it (05.12: the user comes back a month later to zeros).
+  const reversed = points.filter((g) => g.present && !isAlarm(g) && g.attributes?.reversed === true);
   const inPct = limitPct(input?.powerW, input?.limitW);
   const near = inPct != null && inPct >= APPROACH_PCT ? inPct : null;
-  const count = alarms.length + offline.length + over.length + stale.length + clip.length + ctWarn.length + (near != null ? 1 : 0);
+  const count = alarms.length + offline.length + over.length + stale.length + clip.length + ctWarn.length + reversed.length + (near != null ? 1 : 0);
 
   if (count === 0) {
     return (
@@ -78,7 +81,7 @@ export const AlarmsPanel: React.FC<AlarmsPanelProps> = ({ groups, title: titlePr
   }
 
   const loadPct = (g: UnitEntityGroup): string => (typeof g.attributes?.load_pct === 'number' ? String(Math.round(g.attributes.load_pct as number)) : '—');
-  const Row: React.FC<{ g: UnitEntityGroup; kind: 'alarm' | 'offline' | 'over' | 'stale' | 'clip' | 'ctWarn' }> = ({ g, kind }) => {
+  const Row: React.FC<{ g: UnitEntityGroup; kind: 'alarm' | 'offline' | 'over' | 'stale' | 'clip' | 'ctWarn' | 'reversed' }> = ({ g, kind }) => {
     const color = kind === 'offline' ? ds.statusOffline : kind === 'ctWarn' ? ds.sevWarning : ds.sevAlarm;
     return (
       <Box
@@ -95,7 +98,8 @@ export const AlarmsPanel: React.FC<AlarmsPanelProps> = ({ groups, title: titlePr
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography sx={{ fontWeight: 600, fontSize: 14, color: ds.ink }} noWrap>{name(g)}</Typography>
           <Typography sx={{ fontSize: 12, color: ds.inkMuted }}>
-            {kind === 'clip' ? t('cards.ctClipRow', { pct: loadPct(g) })
+            {kind === 'reversed' ? t('qbit.11')
+              : kind === 'clip' ? t('cards.ctClipRow', { pct: loadPct(g) })
               : kind === 'ctWarn' ? t('cards.ctWarnRow', { pct: loadPct(g) })
               : kind === 'alarm' ? `${t('cards.statusAlarm')} · ${pwW(unitMetricValue(g, 'power'))}`
               : kind === 'over' ? t('cards.overRated', { pct: Math.round(pctOf(g) ?? 0), power: pwW(unitMetricValue(g, 'power')) })
@@ -104,7 +108,7 @@ export const AlarmsPanel: React.FC<AlarmsPanelProps> = ({ groups, title: titlePr
           </Typography>
         </Box>
         <Typography sx={{ fontSize: 12, color, fontWeight: 600, whiteSpace: 'nowrap' }}>
-          {kind === 'clip' ? t('cards.ctClipShort') : kind === 'ctWarn' ? t('cards.ctWarnShort') : kind === 'alarm' ? t('cards.serious') : kind === 'over' ? t('cards.aboveRated') : kind === 'stale' ? t('cards.staleShort') : t('cards.offline')}
+          {kind === 'reversed' ? t('cards.serious') : kind === 'clip' ? t('cards.ctClipShort') : kind === 'ctWarn' ? t('cards.ctWarnShort') : kind === 'alarm' ? t('cards.serious') : kind === 'over' ? t('cards.aboveRated') : kind === 'stale' ? t('cards.staleShort') : t('cards.offline')}
         </Typography>
       </Box>
     );
@@ -128,6 +132,7 @@ export const AlarmsPanel: React.FC<AlarmsPanelProps> = ({ groups, title: titlePr
             </Box>
           )}
           {alarms.map((g) => <Row key={g.unitKey} g={g} kind="alarm" />)}
+          {reversed.map((g) => <Row key={`r-${g.unitKey}`} g={g} kind="reversed" />)}
           {clip.map((g) => <Row key={`c-${g.unitKey}`} g={g} kind="clip" />)}
           {over.map((g) => <Row key={`o-${g.unitKey}`} g={g} kind="over" />)}
           {ctWarn.map((g) => <Row key={`w-${g.unitKey}`} g={g} kind="ctWarn" />)}

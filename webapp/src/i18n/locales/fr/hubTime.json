@@ -1,4 +1,4 @@
 {
-  "differs": "Les heures des écrans suivent l'horloge du hub ({hub}) ; la vôtre est {mine}. Si le hub se trouve là où vous êtes, réglez son fuseau horaire — sinon le jour, les heures et les zones tarifaires sont décalés.",
+  "differs": "Les heures des écrans suivent l'horloge du hub ({hub}) ; celle de cet appareil est {mine}. Si le hub se trouve au même endroit, régler son fuseau horaire — sinon le jour, les heures et les zones tarifaires sont décalés.",
   "change": "Modifier le fuseau →"
 }

@@ -25,6 +25,10 @@ import { KioskPage } from './pages/KioskPage';
 import { AppliancePage } from './pages/AppliancePage';
 import { ConfirmProvider } from './components/common/ConfirmDialog';
 
+/** Kit configurator PROTOTYPE (marketing 25.11): demo build only — the env check is replaced at build time, so the
+ *  hub's kit and the hosted app carry none of it. */
+const KitConfiguratorPage = process.env.REACT_APP_DEMO_ONLY === 'true' ? React.lazy(() => import('./kit/KitConfiguratorPage')) : null;
+
 /** Gate the app behind a device connection — first step is choosing a device or demo mode. */
 const ConnectionGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { connected } = useConnection();
@@ -42,6 +46,7 @@ const App: React.FC = () => (
           <Routes>
             {/* «Wall display»: a board on the whole screen, outside the shell (UI redesign §7). */}
             <Route path="/board/:id" element={<KioskPage />} />
+            {KitConfiguratorPage && <Route path="/kit" element={<React.Suspense fallback={null}><KitConfiguratorPage /></React.Suspense>} />}
             <Route path="/" element={<AppShell />}>
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<DashboardPage />} />

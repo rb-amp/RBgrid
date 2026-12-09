@@ -3,7 +3,7 @@
   "intro": "O hub anuncia-se ao Home Assistant por MQTT (descoberta): cada ponto aparece no HA como um dispositivo com os seus sensores. O HA e o hub têm de usar o mesmo broker MQTT, com a integração MQTT ativa no HA.",
   "connected": "O hub está ligado ao broker {uri}.",
   "connectedDefault": "O hub está ligado ao broker.",
-  "notConnected": "O dispositivo não está ligado a um broker MQTT — o HA não o vai ver. Introduza abaixo o endereço do broker.",
+  "notConnected": "O dispositivo não está ligado a um broker MQTT — o HA não o vai ver. Introduzir abaixo o endereço do broker.",
   "mapTitle": "O que escolher no painel de Energia do Home Assistant",
   "colHa": "Campo do HA",
   "colPick": "Sensor RBgrid (dispositivo · sensor)",
@@ -14,8 +14,8 @@
   "solar": "Painéis solares",
   "devices": "Dispositivos individuais",
   "deviceInside": "{device} (dispositivo a montante: {parent})",
-  "notDay": "Escolha os sensores sem «(Day)»: só crescem, e o HA calcula sozinho os dias e os meses. Os sensores «(Day)» repõem-se à meia-noite — são para cartões, não para o painel de Energia.",
+  "notDay": "Escolher os sensores sem «(Day)»: só crescem, e o HA calcula sozinho os dias e os meses. Os sensores «(Day)» repõem-se à meia-noite — são para cartões, não para o painel de Energia.",
   "oldHub": "Hubs anteriores ao firmware 1.1.2: o HA pode não oferecer «Cost (Total)» e «Revenue (Total)» para o painel de Energia — têm o tipo de estatística errado. O firmware 1.1.2 corrige isto e chama ao segundo «Export value».",
   "oldHubDemo": "O HA pode não oferecer «Cost (Total)» e «Revenue (Total)» para o painel de Energia: têm o tipo de estatística errado.",
-  "noBroker": "Não há broker definido — o MQTT está desligado, por isso o Home Assistant não vê o hub. Introduza abaixo o endereço do broker."
+  "noBroker": "Não há broker definido — o MQTT está desligado, por isso o Home Assistant não vê o hub. Introduzir abaixo o endereço do broker."
 }

@@ -7,11 +7,11 @@
   "viewAria": "Vue",
   "staleBanner": "Pas de connexion à l'appareil — données du {time} affichées.",
   "emptyTitle": "Aucun point de mesure pour l'instant",
-  "emptyText": "Ajoutez un capteur pour commencer la surveillance. L'assistant de configuration vous guidera pas à pas.",
+  "emptyText": "Ajouter un capteur pour commencer la surveillance. L'assistant de configuration guide pas à pas.",
   "addSensor": "Ajouter un capteur",
   "loadLines": "Lignes de charge",
   "attention": "À surveiller",
-  "kpiInputNow": "Entrée réseau maintenant",
+  "kpiInputNow": "Entrée réseau actuelle",
   "noLink": "hors ligne",
   "kpiImportedToday": "Importé aujourd'hui",
   "timeNotSynced": "horloge du hub non réglée",
@@ -27,7 +27,7 @@
   "points": "Points",
   "kpiNetToday": "Net aujourd'hui",
   "kpiNetSub": "coût − valeur de l'export",
-  "readTokenBanner": "L'appareil retient les données en direct sans jeton de lecture. Saisissez le jeton dans Réglages → Sécurité.",
+  "readTokenBanner": "Sans jeton de lecture, l'appareil ne transmet pas les données en direct. Saisir le jeton dans Réglages → Sécurité.",
   "offlineStrip": "Capteurs ne répondant pas : {n} sur {m}. Leurs mesures ne sont pas comptées.",
-  "offlineMore": "Que vérifier"
+  "offlineMore": "À vérifier"
 }

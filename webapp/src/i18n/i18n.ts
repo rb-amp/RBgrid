@@ -313,6 +313,13 @@ export async function applyHubLang(code: Lang | null): Promise<void> {
   if (want !== lang) await setLang(want);
 }
 
+/** Demo: the reader's own choice in «Settings → Interface» plays the hub's language — remembered in this browser
+ *  for the next visit and applied at once, a ?lang= tab override included (the reader chose over it). */
+export async function chooseDemoLang(code: Lang): Promise<void> {
+  try { localStorage.setItem(HUB_LANG_KEY, code); } catch { /* ignore */ }
+  await setLang(code);
+}
+
 const urlLang = (): Lang | null => {
   try { const v = new URLSearchParams(window.location.search).get('lang'); return isLangCode(v) ? v : null; } catch { return null; }
 };

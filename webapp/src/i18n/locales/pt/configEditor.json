@@ -41,7 +41,7 @@
   "field_plan_name": "Plano tarifário",
   "field_currency_code": "Moeda",
   "field_vat_percent": "IVA, %",
-  "field_net_metering_enabled": "Balanço líquido (net metering)",
+  "field_net_metering_enabled": "Balanço líquido",
   "on": "ligado",
   "off": "desligado",
   "zeroUnset": "0 — não definido: é usado o valor predefinido.",

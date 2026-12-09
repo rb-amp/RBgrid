@@ -2,7 +2,7 @@
   "what": "O que é «{what}»?",
   "more": "Mais na documentação",
   "netMeteringTitle": "Balanço líquido",
-  "netMetering": "Balanço líquido: a energia exportada em kWh é creditada contra os kWh que compra, acertada mensalmente. Ative-o só se o seu contrato o previr. Paga por kWh exportado (p. ex. uma tarifa tipo Smart Export Guarantee)? Deixe-o desligado e indique o preço de venda em cada zona — as exportações são valorizadas por ele de qualquer modo.",
+  "netMetering": "Balanço líquido: a energia exportada em kWh é creditada contra os kWh comprados, acertada mensalmente. Ativar só se o contrato o previr. Pagamento por kWh exportado (p. ex. uma tarifa tipo Smart Export Guarantee)? Deixar desligado e indicar o preço de venda em cada zona — as exportações são valorizadas por ele de qualquer modo.",
   "sellRatioTitle": "Fator de venda",
   "sellRatio": "Parte do preço de compra paga por um kWh exportado quando a zona não tem preço de venda próprio. 0,7 = 70 % do preço de compra. Com o balanço líquido ativo, o hub também credita esta parte dos kWh de um mês com excedente no crédito.",
   "zoneRatioTitle": "Fator de crédito",

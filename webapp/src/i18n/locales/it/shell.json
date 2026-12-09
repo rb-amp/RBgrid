@@ -29,16 +29,16 @@
   "linkLiveShort": "online",
   "linkStale": "offline · dati delle {time}",
   "linkNone": "offline",
-  "linkConnecting": "connessione in corso…",
+  "linkConnecting": "connessione…",
   "linkDemo": "dati demo",
   "unreachableTitle": "Nessuna connessione a {addr}",
   "unreachableText": "L'hub non ha risposto entro 10 secondi.",
-  "unreachableHint1": "Controlli che l'hub sia alimentato (spia di alimentazione accesa).",
+  "unreachableHint1": "Controllare che l'hub sia alimentato (spia di alimentazione accesa).",
   "unreachableHint2": "Il telefono o il computer devono essere sulla stessa Wi-Fi dell'hub.",
-  "unreachableHint3": "Se l'indirizzo potrebbe essere cambiato, lo cerchi nell'elenco dispositivi del router e scelga «Cambia dispositivo».",
+  "unreachableHint3": "Se l'indirizzo è forse cambiato, cercarlo nell'elenco dispositivi del router e scegliere «Cambia dispositivo».",
   "switchDeviceLong": "Cambia dispositivo",
   "tokenNeededTitle": "{addr} richiede un token",
-  "tokenNeededText": "L'hub è in rete, ma condivide le sue letture solo con un token di lettura o di amministratore. Lo inserisca in Impostazioni → Sicurezza.",
+  "tokenNeededText": "L'hub è in rete, ma condivide le sue letture solo con un token di lettura o di amministratore. Inserirne uno in Impostazioni → Sicurezza.",
   "tokenNeededAction": "Inserisci il token",
   "navPrices": "Prezzi",
   "navAi": "Assistenti IA",
@@ -51,5 +51,5 @@
   "collapse": "Comprimi il menu",
   "expand": "Espandi il menu",
   "demoSite": "Anteprima",
-  "buildKit": "Componga il suo kit"
+  "buildKit": "Composizione del kit"
 }

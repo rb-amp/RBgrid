@@ -1,7 +1,7 @@
 {
-  "full": "O Wi-Fi próprio do hub, {ssid}, ainda usa a palavra-passe de configuração, e não está definido nenhum token de administrador — qualquer pessoa próxima pode ligar-se e alterar o hub. Defina a sua própria palavra-passe do ponto de acesso e um token de API.",
-  "token": "Não está definido nenhum token de administrador — qualquer pessoa que chegue ao hub pode alterá-lo. Defina um token de API.",
-  "ap": "O Wi-Fi próprio do hub, {ssid}, ainda usa a palavra-passe de configuração — qualquer pessoa próxima pode ligar-se. Defina a sua própria palavra-passe do ponto de acesso.",
+  "full": "O Wi-Fi próprio do hub, {ssid}, ainda usa a palavra-passe de configuração, e não está definido nenhum token de administrador — qualquer pessoa próxima pode ligar-se e alterar o hub. Definir a palavra-passe própria do ponto de acesso e um token de API.",
+  "token": "Não está definido nenhum token de administrador — qualquer pessoa que chegue ao hub pode alterá-lo. Definir um token de API.",
+  "ap": "O Wi-Fi próprio do hub, {ssid}, ainda usa a palavra-passe de configuração — qualquer pessoa próxima pode ligar-se. Definir a palavra-passe própria do ponto de acesso.",
   "toAp": "Palavra-passe do ponto de acesso",
   "toToken": "Token de API",
   "hide": "Ocultar"

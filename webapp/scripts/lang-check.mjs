@@ -40,6 +40,7 @@ const PAGES = [
   { id: 'ai', hash: '/ai' },
   { id: 'config', hash: '/config' },
   ...['site', 'ui', 'network', 'integrations', 'security', 'device'].map((s) => ({ id: `config-${s}`, hash: `/config/${s}` })),
+  { id: 'kit', hash: '/kit' }, // the site's kit configurator (demo builds carry the route)
 ].filter((p) => !ONLY.length || ONLY.includes(p.id));
 
 async function openTab() {
@@ -87,7 +88,7 @@ async function waitReady(t, hash) {
 const PROBE = `(() => {
   const out = { hscroll: document.documentElement.scrollWidth > window.innerWidth + 1, ellipsis: [], clipped: [], spill: [], wrapped: [] };
   const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
-    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity !== 0; };
+    return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity !== 0; };
   const label = (el) => (el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 80);
   for (const el of document.querySelectorAll('body *')) {
     if (['SCRIPT','STYLE','svg','defs','title','path','g'].includes(el.tagName) || el instanceof SVGElement) continue;

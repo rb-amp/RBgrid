@@ -10,14 +10,14 @@ import { ProvisioningStatus } from './provisioning/ProvisioningFSM';
 import { Economics, Summary, TARIFF_ZONES } from './economics/types';
 import { EspnowStatus } from './espnow/types';
 import { demoRegion, dm, demoPosixTz, demoTariff, demoZoneMoney, DEMO_CT_MODELS } from '../mock/demo';
-import { demoSite } from '../mock/demoSites';
+import { demoSite, demoName } from '../mock/demoSites';
 import { demoVariant } from '../mock/demoVariant';
-import { demoDocs, docsPairing } from '../mock/demoDocs';
+import { demoDocs, docsPairing, filmState } from '../mock/demoDocs';
 import { demoHasPrices } from '../mock/demoPrices';
 
 /** Mock GET /api/v1/espnow — a hub with one online node (two channels bound). */
 export function mockEspnow(): EspnowStatus {
-  if (demoDocs()) return docsEspnow();
+  if (demoDocs() || filmState() === 'nodes') return docsEspnow();
   return {
     running: true,
     enabled: 'auto',
@@ -86,7 +86,7 @@ export function mockConfig(domain: ConfigDomain): JsonObject {
       return {
         // The variant's site (mock/demoVariant): home / small business / car park.
         home_name: demoSite().title,
-        location: 'Demo', language: '', enable_home_network: true,
+        location: demoName('Demo'), language: '', enable_home_network: true,
         site_profile: demoVariant().profile,
         // Group names (root e139ab5e); membership is units[].group_id.
         groups: demoSite().groups.map((g) => ({ id: g.id, name: g.name })),
@@ -126,6 +126,8 @@ export function mockConfig(domain: ConfigDomain): JsonObject {
           ...(p.role === 'EV_CHARGING' ? { charge_threshold_w: 0, idle_timeout_min: 0 } : {}),
           ...(p.inside ? { inside: parseInt(p.inside, 16) } : {}),
           phase: p.phase, rated_power_w: p.ratedW, max_current_a: p.maxA, rated_voltage_v: p.phase === 5 ? v * 2 : v,
+          // A hub (1.3.1 rbjson) says per unit whether it has a history slot; the demo's points all fit in its 12.
+          history: true,
         })),
       };
     }
@@ -163,6 +165,8 @@ export function mockSchema(): RawSchema {
     // contract-v4 additive keys (mirrors the live hub .139 shapes) so schema-gating demos.
     build: 'full',
     hw_profile: 'esp32-wrover-psram',
+    // Filming build `?film=esphome`: an ESP32-S3 hub (the RBgrid hub board) for the «Move this hub to ESPHome» frames.
+    ...(filmState() === 'esphome' ? { idf_target: 'esp32s3' } : {}),
     storage_state: 'ready',
     fields_by_source: {
       rbamp: ['v', 'i', 'p_act', 'v_min', 'v_max', 'i_min', 'i_max', 'p_min', 'p_max'],

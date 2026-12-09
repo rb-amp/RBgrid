@@ -1,6 +1,6 @@
 {
   "title": "Prezzi applicati",
-  "hint": "Il prezzo che l'hub ha applicato a ciascun periodo di 15 minuti chiuso, conservato per 40 giorni. Lo usi per verificare una bolletta riga per riga.",
+  "hint": "Il prezzo che l'hub ha applicato a ciascun periodo di 15 minuti chiuso, conservato per 40 giorni. Serve per verificare una bolletta riga per riga.",
   "day": "Giorno",
   "csv": "Scarica CSV",
   "empty": "Nessun periodo chiuso registrato per questo giorno.",

@@ -61,9 +61,9 @@ describe('insights', () => {
   });
   it('bill shares sum to 100 %: measured points past the top apart from the unmetered rest', () => {
     const s = billShares([{ name: 'Бойлер', wh: 5000 }, { name: 'Кухня', wh: 3000 }, { name: 'Свет', wh: null }], 10000, 60);
-    expect(s.map((x) => x.name)).toEqual(['Бойлер', 'Кухня', 'Не измеряется']);
+    expect(s.map((x) => x.name)).toEqual(['Бойлер', 'Кухня', 'Неучтённое']);
     const m = billShares([{ name: 'A', wh: 4000 }, { name: 'B', wh: 2000 }, { name: 'C', wh: 1000 }, { name: 'D', wh: 1000 }], 10000, 60, 2);
-    expect(m.map((x) => [x.name, Math.round(x.share * 100)])).toEqual([['A', 40], ['B', 20], ['Остальные точки', 20], ['Не измеряется', 20]]);
+    expect(m.map((x) => [x.name, Math.round(x.share * 100)])).toEqual([['A', 40], ['B', 20], ['Остальные точки', 20], ['Неучтённое', 20]]);
     expect(s.reduce((a, x) => a + x.share, 0)).toBeCloseTo(1);
     expect(s[0].money).toBeCloseTo(30);
   });
@@ -128,5 +128,17 @@ describe('monthForecast on the hub calendar (Kimi #16)', () => {
     expect(f.daysInMonth).toBe(30);
     expect(f.elapsedDays).toBe(1);
     expect(monthForecast(1, { y: 2028, mo: 2, d: 11, h: 0, mi: 0 })?.daysInMonth).toBe(29);
+  });
+});
+
+import { generationPerHour } from './costRate';
+describe('a generation point that draws (root 06.12)', () => {
+  const r = { buy: 0.3, sell: 0.1, zone: null, currency: 'EUR', netPerHour: null };
+  it('producing earns: self-use at buy, export at sell', () => {
+    expect(generationPerHour(-2000, -500, r)).toBeCloseTo(-(1.5 * 0.3 + 0.5 * 0.1));
+  });
+  it('drawing costs like a load, with or without the input', () => {
+    expect(generationPerHour(400, 1200, r)).toBeCloseTo(0.4 * 0.3);
+    expect(generationPerHour(400, null, r)).toBeCloseTo(0.4 * 0.3);
   });
 });

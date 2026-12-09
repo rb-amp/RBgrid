@@ -1,10 +1,10 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { parseDynPrice, parseRules, parsePriceLog, parseSignal, DynPriceError } from '../../core/dynprice/api';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { parseDynPrice, parseRules, parsePriceLog, parseSignal, DynPriceError, ruleWire } from '../../core/dynprice/api';
 import { makeDeviceClock } from '../../core/deviceTime';
 import { liveRate } from '../../economics/costRate';
 import { dynPricePatch, zonesFor, DynPriceForm } from './DynPriceForm';
-import { ruleProblem, nextRuleId, PriceRulesPanel } from './PriceRulesPanel';
+import { ruleProblem, NEW_RULE_ID, PriceRulesPanel } from './PriceRulesPanel';
 import { ConfirmProvider } from '../common/ConfirmDialog';
 import { buildPriceLogCsv, provText } from './PriceLogCard';
 import { priceTicks } from './PriceChart';
@@ -52,8 +52,9 @@ describe('dynamic prices UI rules (fw 1.2.0, root dynprice-webapp)', () => {
     expect(ruleProblem({ ...r[1], off_above: 0.1 })).toMatch(/off|выключения/);
     expect(ruleProblem({ ...r[0], periods: 97 })).toMatch(/96/);
     expect(ruleProblem({ ...r[0], name: ' ' })).toBeTruthy();
-    expect(nextRuleId(r)).toBe(4);
-    expect(nextRuleId([{ ...r[0], id: 2 }])).toBe(1);
+    // A new rule goes out without id: the hub numbers it (core 1.3.2, never a freed id).
+    expect(ruleWire({ ...r[0], id: NEW_RULE_ID })).not.toHaveProperty('id');
+    expect(ruleWire(r[0])).toHaveProperty('id', r[0].id);
   });
 
   it('price log CSV: hub time, numbers as numbers, provenance in words', () => {
@@ -96,6 +97,32 @@ describe('dynamic prices UI rules (fw 1.2.0, root dynprice-webapp)', () => {
     fireEvent.click(r2.getAllByLabelText(/«Cheap now» below|«Сейчас дёшево» ниже/)[0]);
     r2.rerender(view(parseRules(rules)));
     expect((r2.getAllByLabelText(/«Cheap now» below|«Сейчас дёшево» ниже/)[0] as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('rule ids are the hub\'s: a new rule is numbered by the hub, a freed id is never given again (core 1.3.2)', () => {
+    const { demoPrices } = require('../../mock/demoPrices');
+    const ids = () => (demoPrices.rules().rules as { id: number }[]).map((x) => x.id);
+    const cur = parseRules(demoPrices.rules()).rules;
+    const last = cur[cur.length - 1];
+    demoPrices.setRules({ rules: cur.slice(0, -1).map(ruleWire) });          // the last rule deleted
+    const back = parseRules(demoPrices.rules()).rules;
+    demoPrices.setRules({ rules: [...back.map(ruleWire), ruleWire({ ...last, id: NEW_RULE_ID, name: 'New' })] });
+    expect(ids().slice(-1)[0]).toBeGreaterThan(last.id);
+    demoPrices.setRules({ rules: parseRules(demoPrices.rules()).rules.map(ruleWire) });  // an edit keeps the ids
+    expect(ids().slice(-1)[0]).toBeGreaterThan(last.id);
+  });
+
+  it('a new rule from the panel goes out with no id of its own', async () => {
+    const onSaveRules = jest.fn().mockResolvedValue(undefined);
+    const rd = parseRules(rules);
+    render(<ConfirmProvider><PriceRulesPanel doc={rd} clock={utc} fmtRate={String} canWrite onSaveRules={onSaveRules} onSaveSignal={jest.fn()} /></ConfirmProvider>);
+    fireEvent.click(screen.getByRole('button', { name: /^(Add a window|Add rule|Добавить)/ }));
+    fireEvent.change(screen.getByRole('textbox', { name: /Name|Название|Имя/ }), { target: { value: 'Pump' } });
+    fireEvent.click(screen.getAllByRole('button', { name: /^(Save|Сохранить)$/ }).slice(-1)[0]);
+    await waitFor(() => expect(onSaveRules).toHaveBeenCalled());
+    const sent = onSaveRules.mock.calls[0][0] as { id: number; name: string }[];
+    expect(sent).toHaveLength(rd.rules.length + 1);
+    expect(ruleWire(sent[sent.length - 1] as never)).not.toHaveProperty('id');
   });
 
   it('a rule name is limited in bytes, as the hub stores it', () => {

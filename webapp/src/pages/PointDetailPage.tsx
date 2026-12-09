@@ -319,7 +319,9 @@ export const PointDetailPage: React.FC = () => {
       {/* The hub says it (`reversed`, d03f19ed — and drops the sign); older canons: a negative p. */}
       {basicPoint && (typeof group.attributes?.reversed === 'boolean' ? group.attributes.reversed
         : basicReversed(power, hwCtRating, unitMetricValue(group, 'voltage'))) && (
-        <Alert severity="error" sx={{ mb: 2 }}>{t('point.basicReversed', { w: pwW(Math.abs(power ?? 0)) })}</Alert>
+        // A hub that says `reversed` sends P = 0 (v1.3.1: a BASIC never shows the reverse flow) — the size of
+        // what goes unmetered is then U × I, which it still reports.
+        <Alert severity="error" sx={{ mb: 2 }}>{t('point.basicReversed', { w: power ? pwW(Math.abs(power)) : `≈ ${pwW((unitMetricValue(group, 'voltage') ?? 0) * (unitMetricValue(group, 'current') ?? 0))}` })}</Alert>
       )}
       {/* rbamp 1.7.2: the channel's readings aren't corrected for its CT (root 20.10). */}
       {(() => {

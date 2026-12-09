@@ -1,13 +1,13 @@
 {
-  "failed": "Konnte nicht gebunden werden",
-  "requestFailed": "Bindungsanfrage fehlgeschlagen (Gerät nicht erreichbar?)",
-  "title": "Sensor als Messpunkt binden",
+  "failed": "Zuordnung nicht möglich",
+  "requestFailed": "Zuordnungsanfrage fehlgeschlagen (Gerät nicht erreichbar?)",
+  "title": "Sensor als Messpunkt zuordnen",
   "name": "Name",
   "role": "Rolle",
   "location": "Standort (optional)",
   "cancel": "Abbrechen",
-  "binding": "Wird gebunden…",
-  "bind": "Binden",
+  "binding": "Wird zugeordnet…",
+  "bind": "Zuordnen",
   "allChannels": "alle Kanäle",
   "phaseGroupHint": "Alle aktuellen Kanäle des Moduls werden zu einem 3-Phasen-Messpunkt: die Summe und die Werte jeder Phase. Die Phase „3P“ wird automatisch gesetzt.",
   "haAfterReboot": "Die Home-Assistant-Entitäten für den neuen Messpunkt erscheinen nach dem Neustart des Hubs.",
@@ -20,7 +20,7 @@
   "pointBad": "Nur a–z, 0–9, «_ . -», bis zu 32 Zeichen.",
   "pointTaken": "ID «{point}» wird bereits von einem anderen Messpunkt verwendet.",
   "tombstones": "IDs entfernter Messpunkte — können wiederverwendet werden:",
-  "reuseWarn": "ID «{point}» gehörte zu einem entfernten Messpunkt. Sein Verlauf auf dem Hub beginnt neu — der alte wurde beim Aufheben der Zuordnung gelöscht. Home Assistant und MQTT kennen den Messpunkt über seine ID und setzen seinen alten Verlauf als einen Messpunkt fort. Misst der Kanal jetzt eine andere Last, vergeben Sie eine neue ID.",
-  "bindReuse": "Mit der bisherigen ID binden",
+  "reuseWarn": "ID «{point}» gehörte zu einem entfernten Messpunkt. Sein Verlauf auf dem Hub beginnt neu — der alte wurde beim Aufheben der Zuordnung gelöscht. Home Assistant und MQTT kennen den Messpunkt über seine ID und setzen seinen alten Verlauf als einen Messpunkt fort. Misst der Kanal jetzt eine andere Last, eine neue ID vergeben.",
+  "bindReuse": "Mit der bisherigen ID zuordnen",
   "liveOnly": "Dieser Messpunkt zeigt nur Live-Werte: Der Hub führt einen Verlauf für {n} Messpunkte."
 }

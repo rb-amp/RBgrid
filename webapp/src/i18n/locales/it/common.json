@@ -23,8 +23,8 @@
   "legend": "Legenda",
   "confirm": "Conferma",
   "savedDemo": "Salvato (demo — solo in questo browser, l'hub non è stato toccato).",
-  "sectionFailed": "Impossibile mostrare «{name}». Il resto della pagina funziona; ricarichi per riprovare.",
+  "sectionFailed": "Impossibile mostrare «{name}». Il resto della pagina funziona; ricaricare per riprovare.",
   "appliesAtOnce": "Ha effetto subito",
-  "more": "Ulteriori informazioni",
+  "more": "Altro",
   "less": "Meno"
 }

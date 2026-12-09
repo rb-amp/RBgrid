@@ -20,7 +20,7 @@
   "pointBad": "Uniquement a–z, 0–9, « _ . - », jusqu'à 32 caractères.",
   "pointTaken": "L'identifiant « {point} » est déjà utilisé par un autre point.",
   "tombstones": "Identifiants de points supprimés — réutilisables :",
-  "reuseWarn": "L'identifiant « {point} » appartenait à un point supprimé. Son historique sur le hub repart de zéro : l'ancien a été effacé lors de la dissociation. Home Assistant et MQTT connaissent le point par son identifiant et poursuivront son ancien historique comme un seul point. Si la voie alimente maintenant une autre charge, donnez-lui un nouvel identifiant.",
+  "reuseWarn": "L'identifiant « {point} » appartenait à un point supprimé. Son historique sur le hub repart de zéro : l'ancien a été effacé lors de la dissociation. Home Assistant et MQTT connaissent le point par son identifiant et poursuivront son ancien historique comme un seul point. Si la voie alimente maintenant une autre charge, lui donner un nouvel identifiant.",
   "bindReuse": "Associer avec l'ancien identifiant",
   "liveOnly": "Ce point n'affichera que les valeurs en direct : le hub conserve l'historique de {n} points."
 }

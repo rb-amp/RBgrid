@@ -12,13 +12,13 @@
   "originLabel": "Origen de la app (https://…)",
   "add": "Añadir",
   "addThis": "Añadir este origen",
-  "lockout": "El origen de esta ventana ({origin}) no está en la lista: al cerrar el acceso perderá la conexión con el dispositivo. Añádelo antes de guardar.",
+  "lockout": "El origen de esta ventana ({origin}) no está en la lista: al cerrar el acceso perderá la conexión con el dispositivo. Añadirlo antes de guardar.",
   "close": "Cerrar el acceso (solo lista)",
   "openAll": "Permitir cualquier sitio web (no recomendado)",
   "confirmTitle": "¿Permitir cualquier sitio web?",
-  "confirmText": "Cualquier sitio abierto en un navegador de esta red podrá leer la telemetría, el historial y la economía del dispositivo. Úsalo solo en una red de confianza o para depurar. Cambiar los ajustes seguirá necesitando el token de administrador.",
+  "confirmText": "Cualquier sitio abierto en un navegador de esta red podrá leer la telemetría, el historial y la economía del dispositivo. Usar solo en una red de confianza o para depurar. Cambiar los ajustes seguirá necesitando el token de administrador.",
   "cancel": "Cancelar",
   "confirmOk": "Permitir todos",
   "builtin": "siempre permitido — la app RBgrid en esta dirección",
-  "emptyOwn": "Todavía no tienes orígenes propios."
+  "emptyOwn": "Aún no hay orígenes propios."
 }

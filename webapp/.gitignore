@@ -41,8 +41,9 @@ ds-bundle/
 /build-demo-zip
 /build-webapp
 /build-webapp-zip
-/release-artifacts
+/build-kit-proto
 /build-public
+/release-artifacts
 /build-lang
 /i18n-check
 /build-lang-release

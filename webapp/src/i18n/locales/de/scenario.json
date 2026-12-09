@@ -4,6 +4,6 @@
   "ev": "Ladestationen",
   "errorToken": "Zum Ändern des Szenarios wird ein Admin-Token benötigt.",
   "errorSave": "Das Szenario konnte nicht auf dem Gerät gespeichert werden.",
-  "errorNetwork": "Der Hub konnte nicht beschrieben werden: keine Verbindung oder Schreiben auf diesen Hub nicht erlaubt.",
+  "errorNetwork": "Schreiben auf den Hub fehlgeschlagen: keine Verbindung oder Schreibzugriff nicht erlaubt.",
   "errorRejected": "Der Hub hat den Schreibvorgang abgelehnt (Code {status})."
 }

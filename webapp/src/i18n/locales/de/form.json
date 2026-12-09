@@ -1,10 +1,10 @@
 {
   "required": "Pflichtfeld",
-  "notNumber": "Geben Sie eine Zahl ein, z. B. 6,43",
+  "notNumber": "Zahl eingeben, z. B. 6,43",
   "min": "Mindestens {min}",
   "max": "Höchstens {max}",
   "decimals": "Höchstens {n} Nachkommastellen",
-  "fixErrors": "Korrigieren Sie die rot markierten Felder",
+  "fixErrors": "Rot markierte Felder korrigieren",
   "noChanges": "Keine Änderungen",
   "leaveTitle": "Ohne Speichern verlassen?",
   "leaveBody": "Diese Seite hat nicht gespeicherte Änderungen — sie gehen verloren.",

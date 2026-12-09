@@ -13,7 +13,7 @@
   "notSet": "non défini",
   "newTokenLabel": "Nouveau jeton (modification)",
   "setTokenLabel": "Définir le jeton",
-  "placeholder": "collez le jeton",
+  "placeholder": "coller le jeton",
   "rotate": "Modifier",
   "install": "Définir",
   "aiNeedsToken": "Les assistants IA nécessitent un jeton API : tant qu'il n'est pas défini, ils ne peuvent pas être activés.",

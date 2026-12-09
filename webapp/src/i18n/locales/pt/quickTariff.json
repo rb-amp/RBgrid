@@ -16,6 +16,6 @@
   "saved": "Tarifa guardada no hub ✓ Tarifas complexas (taxas, várias zonas) — no ecrã «Tarifas».",
   "failed": "Não foi possível guardar a tarifa: o hub não respondeu ou recusou.",
   "replaceTitle": "Substituir a tarifa do hub?",
-  "replaceBody": "O hub já tem um plano mais completo (impostos e taxas, balanço líquido, pagamentos fixos ou mais zonas). Esta tarifa rápida substitui-o. Para alterar alguns preços, edite antes o plano em Tarifas.",
+  "replaceBody": "O hub já tem um plano mais completo (impostos e taxas, balanço líquido, pagamentos fixos ou mais zonas). Esta tarifa rápida substitui-o. Para alterar alguns preços, editar antes o plano em Tarifas.",
   "replace": "Substituir"
 }

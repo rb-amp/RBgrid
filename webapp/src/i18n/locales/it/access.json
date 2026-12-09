@@ -1,7 +1,7 @@
 {
-  "full": "La rete Wi-Fi propria dell'hub {ssid} usa ancora la password di configurazione e non è impostato alcun token di amministratore: chiunque sia nelle vicinanze può collegarsi e modificare l'hub. Imposti una password propria per il punto di accesso e un token API.",
-  "token": "Non è impostato alcun token di amministratore: chiunque raggiunga l'hub può modificarlo. Imposti un token API.",
-  "ap": "La rete Wi-Fi propria dell'hub {ssid} usa ancora la password di configurazione: chiunque sia nelle vicinanze può collegarsi. Imposti una password propria per il punto di accesso.",
+  "full": "La rete Wi-Fi propria dell'hub {ssid} usa ancora la password di configurazione e non è impostato alcun token di amministratore: chiunque nelle vicinanze può collegarsi e modificare l'hub. Impostare una password propria per il punto di accesso e un token API.",
+  "token": "Nessun token di amministratore impostato: chiunque raggiunga l'hub può modificarlo. Impostare un token API.",
+  "ap": "La rete Wi-Fi propria dell'hub {ssid} usa ancora la password di configurazione: chiunque nelle vicinanze può collegarsi. Impostare una password propria per il punto di accesso.",
   "toAp": "Password del punto di accesso",
   "toToken": "Token API",
   "hide": "Nascondi"

@@ -1,10 +1,10 @@
 {
   "required": "Obrigatório",
-  "notNumber": "Introduza um número, p. ex. 6,43",
+  "notNumber": "Introduzir um número, p. ex. 6,43",
   "min": "No mínimo {min}",
   "max": "No máximo {max}",
   "decimals": "No máximo {n} casas decimais",
-  "fixErrors": "Corrija os campos assinalados a vermelho",
+  "fixErrors": "Corrigir os campos assinalados a vermelho",
   "noChanges": "Sem alterações",
   "leaveTitle": "Sair sem guardar?",
   "leaveBody": "Esta página tem alterações não guardadas — serão perdidas.",

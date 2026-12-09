@@ -14,9 +14,9 @@
   "partialHour": "Hora parcial (registo inferior a uma hora)",
   "inputLimit": "Limite da entrada",
   "group": "Grupo de pontos",
-  "exportedDown": "Exportado (abaixo de zero)",
+  "exportedDown": "Exportado (abaixo)",
   "partialPeriod": "Período incompleto",
   "yesterday": "Ontem",
   "house": "Consumo da casa",
-  "solarProduced": "Solar produzida"
+  "solarProduced": "Produção solar"
 }

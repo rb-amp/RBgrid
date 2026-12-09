@@ -2,6 +2,23 @@
 
 All notable changes to the RBGrid web interface. Newest first.
 
+## 1.3.9
+
+The web app for hub firmware 1.3.2. Requires hub API version 1. It ships together with hub firmware 1.3.2. Interface languages come from lang.rbgrid.io/lang/1.3.9/; until that set is published, a hub on this app shows English.
+
+### Changed
+- **Interface translation revised** in Russian, German, French, Italian, Spanish and Portuguese, with a length budget for every label. Russian says «датчик» for a current clamp.
+- **Cheap-window rules: the numbers are the hub's** (hub firmware 1.3.2 gives a new rule the next number and never gives a number again). A new rule is sent without a number, and after every save the list is read back from the hub, so the next change names the rule the hub has. Before, the app numbered a new rule itself with the lowest free number; the hub now ignores that number.
+- **Consumer groups: a number is never given again while anything carries it.** A new group takes a number above every group and every point's group. Removing a group and saving takes its points out of it first; before, the points kept the old number and a later group with that number took them over.
+- **Parking load balance** takes as its limit the smaller of the input's allowed power and what its breaker passes, as the «Input against its limit» block does.
+- **Turning a hub into a node** says what happens to the hub's history: it stays on the statistics chip, and without that chip the node firmware writes over it. A hub without the chip warns before the switch.
+
+### Fixed
+- **A generation point that draws power** (an inverter's own use or charging its batteries) counted as money earned under the money view. It is priced like a load now, and its tile shows «↓» before the power, the arrow the energy flow uses for power taken.
+- **Needs attention** lists a BASIC clamp fitted backwards: the load on it isn't metered at all, and the Overview said «No alarms». On the point's page the warning gives the unmetered power as ≈ U × I when the hub reports 0 W for it.
+- **Prices chart:** an hour label that would run into the next day's label is left out.
+- **Tariffs:** «Open prices» in the dynamic-prices notice stays on one line.
+
 ## 1.3.2
 
 The web app for hub firmware 1.3.1. Requires hub API version 1. It ships together with hub firmware 1.3.1.

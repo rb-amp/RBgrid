@@ -7,7 +7,7 @@
   "importingFromGrid": "a importar",
   "noGeneration": "sem produção",
   "houseTag": "casa",
-  "solarShare": "{pct}% da solar",
+  "solarShare": "{pct}% do solar",
   "homeAria": "Diagrama da casa: {summary}",
   "sankeyAria": "Distribuição de potência: {summary}",
   "balanceAria": "Balanço de potência: {summary}",
@@ -27,7 +27,7 @@
   "input": "Entrada da rede",
   "busLabelDefault": "MDB · 230/400 V",
   "generationTag": "produção",
-  "other": "Restante (não medido)",
+  "other": "Resto (não medido)",
   "loadsAria": "Cargas",
   "treeRegion": "Esquema unifilar",
   "groupCard": "{name} · {count}",
@@ -43,9 +43,9 @@
   "viewPhases": "Por fase",
   "phaseShare": "{pct}% da entrada",
   "acrossPhases": "Cargas nas fases",
-  "unassignedLines": "Linhas sem fase: {n} — defina a fase na página do ponto para as colocar por baixo dela.",
+  "unassignedLines": "Linhas sem fase: {n} — definir a fase na página do ponto para as colocar sob ela.",
   "batteryCharging": "a carregar",
   "batteryDischarging": "a descarregar",
   "sourceDrawing": "a consumir",
-  "idleNow": "Neste momento não há energia a fluir: 0 W da rede, 0 W consumidos. O diagrama aparece assim que uma carga for ligada."
+  "idleNow": "Neste momento não circula energia: 0 W da rede, 0 W consumidos. O diagrama aparece assim que uma carga for ligada."
 }

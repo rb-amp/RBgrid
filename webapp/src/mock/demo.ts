@@ -13,8 +13,8 @@ import { TariffPlan, TariffPlanConfigData } from '../types/tariff-plan';
 import { BaseResponse } from '../types/api';
 import { HubEvent, HubEventsPage, HubVersion } from '../types/hubEvents';
 import { demoVariant } from './demoVariant';
-import { demoSite, demoPoint, DemoRole } from './demoSites';
-import { demoDocs, docsDynPrices, docsHubVersion, DOCS_OUTAGE_HOURS_BACK } from './demoDocs';
+import { demoSite, demoPoint, demoName, DemoRole } from './demoSites';
+import { demoDocs, docsDynPrices, docsHubVersion, DOCS_OUTAGE_HOURS_BACK, filmState } from './demoDocs';
 import { demoHasPrices, demoPrices } from './demoPrices';
 
 export { DEMO_CT_MODELS } from './demoSites';
@@ -36,7 +36,12 @@ export function demoEnvelope<T>(type: string, data: T): BaseResponse<T> {
   };
 }
 
-const jitter = (base: number, pct = 0.04) => base * (1 + (Math.random() - 0.5) * pct);
+/** «Still» capture mode (localStorage rbgrid.demoStill = '1', set by the screenshot plans): the jitter depends
+ *  only on the value, not on how many polls ran before the shot, so the same scene shot in seven languages shows
+ *  the same readings (site screenshots per language, 03.12). Off for visitors: the demo stays lively. */
+const still = (() => { try { return localStorage.getItem('rbgrid.demoStill') === '1'; } catch { return false; } })();
+const stillNoise = (base: number) => { const x = Math.sin(base * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const jitter = (base: number, pct = 0.04) => base * (1 + ((still ? stillNoise(base) : Math.random()) - 0.5) * pct);
 
 let demoSeq = 1000; // monotonic frame counter (so the "data delayed" seq-gap logic has input)
 const DEMO_BOOT_ID = 2896034471;
@@ -169,6 +174,53 @@ export function demoAdjustUnitsConfig(doc: Record<string, unknown>): Record<stri
   return { ...doc, units };
 }
 
+/** The filming build's staged states (demoDocs.filmState): what a v1.3.1 hub reports in each — the app draws the rest. */
+function filmStage(units: Record<string, TelemetryUnit>): void {
+  const f = filmState();
+  if (!f) return;
+  type U = TelemetryUnit & Record<string, unknown>;
+  const set = (id: string, o: { p?: number; i?: number; extra?: Record<string, unknown> }) => {
+    const u = units[id] as U | undefined;
+    if (!u) return;
+    const v = u.v ?? demoRegion().v;
+    const i = o.i ?? (o.p != null ? Math.abs(o.p) / v : u.i);
+    const p = o.p ?? u.p_act;
+    units[id] = { ...u, i, p_act: p, result: { v, i, p_act: p }, ...(o.extra ?? {}) } as TelemetryUnit;
+  };
+  const kitchen = '9020', charger = '9030', garage = '9031';
+  if (f === 'c3') set(kitchen, { p: 0, i: 0 });                                   // under the SCT floor (1.5 % of 20 A) → 0
+  // The day counters agree with the staged hours (filmHourW): nothing metered since 18:00 / 5.6 kW booked since 18:00.
+  const day = (id: string, dWh: number) => { const u = units[id]; return u ? { e_day_in: Math.max(0, (u.e_day_in ?? 0) + dWh), e_in: (u.e_in ?? 0) + dWh } : {}; };
+  if (f === 'c4') set(kitchen, { p: 0, i: jitter(2.6), extra: { reversed: true, load_pct: 13, ...day(kitchen, -1500) } });   // BASIC: P < 0 → 0 + reversed
+  if (f === 'c5') set(garage, { p: -jitter(1180) });                              // STD sees direction: the load reads as export
+  if (f === 'c8') set(garage, { p: 0, i: 0 });                                    // ~10 W on a 100 A clamp: below 1.5 A → 0
+  if (f === 'c9a') { const i = jitter(24.6, 0.004); set(charger, { i, p: i * 229, extra: { load_pct: Math.round(i / 20 * 100), clip: true, ...day(charger, 2.5 * 24.6 * 229) } }); }
+  if (f === 'c9b') { const i = jitter(22.1, 0.004); set(charger, { i, p: i * 229, extra: { load_pct: Math.round(i / 20 * 100), ct_warn: true } }); }
+  if (f === 'kettle') {
+    const t = (performance.now() / 1000) % 14;
+    const base = (units[kitchen]?.p_act as number | undefined) ?? 180;
+    set(kitchen, { p: base + (t >= 3 && t < 9 ? jitter(2050 * (1 - 0.004 * (t - 3)), 0.002) : 0) });
+  }
+}
+
+/** The filming build: the hours a staged fault covers carry its quality bit, as a hub marks them (c4 → 11, c9a → 7). */
+function filmQ(unitId: string | null | undefined, period: HistoryPeriod, k: number): number {
+  const f = filmState();
+  if (period !== 'hour' || k > 1) return 0;
+  const id = (unitId ?? '').toUpperCase();
+  if (f === 'c4' && id === '9020') return 1 << 11;
+  if (f === 'c9a' && id === '9030') return 1 << 7;
+  return 0;
+}
+
+/** …and what those hours hold: a reversed BASIC meters nothing; the clipped charger books what the clamp let through. */
+function filmHourW(unitId: string | null | undefined, period: HistoryPeriod, k: number): number | null {
+  const q = filmQ(unitId, period, k);
+  if (q & (1 << 11)) return 0;
+  if (q & (1 << 7)) return 24.6 * 229;
+  return null;
+}
+
 export function demoTelemetryFrame(): TelemetryFrame {
   const reg = demoRegion();
   const site = demoSite();
@@ -213,6 +265,7 @@ export function demoTelemetryFrame(): TelemetryFrame {
       });
     units[pt.id] = { ...u, ...ctState, ...(ph ? { ph } : {}) } as TelemetryUnit;
   }
+  filmStage(units);
   const st = demoUnitsState();
   for (const id of st.removed) delete units[id];
   for (const a of st.added) {
@@ -254,7 +307,8 @@ export function demoSensors(): SensorListEntry[] {
   });
 }
 
-/** SCT-013 clipping starts ≈ 16 % over nominal (rbAmp sensor registry, root 04.11). */
+/** SCT-013 clipping starts ≈ 16 % over nominal (rbAmp sensor registry, root 04.11; measured 22.10 — rbamp-dev 05.12:
+ *  20 A → 23.2 A, 50 A → 58 A; the 0.958 × in the hub's older registry copy is the superseded calculated one). */
 const SCT_FS = 1.16;
 
 function demoSensorsBase(): SensorListEntry[] {
@@ -489,13 +543,14 @@ export function demoHistory(type: HistoryType, period: HistoryPeriod, n = 48, un
     // on the next hour's bar, and the docs frames stand for 1.1.8.
     const cover = partial ? (demoDocs() ? 2 / 3 : 1 / 3) : outage ? 2 / 3 : 1;
     const dur = Math.round(nominal * cover);
-    const q = partial ? (1 << 0) : outage ? (1 << 0) | (1 << 12) : 0;
+    const q = (partial ? (1 << 0) : outage ? (1 << 0) | (1 << 12) : 0) | filmQ(unitId, period, k);
     // Σ over the bucket's hours (local clock): energy in / out, money, mean / min / max power.
     let ec = 0, es = 0, c = 0, r = 0, pSum = 0, pMin = Infinity, pMax = -Infinity, hours = 0;
     for (let t0 = end - nominal; t0 < end; t0 += 3600) {
       const d = new Date(t0 * 1000);
       const dayNo = demoDayNo(t0);
-      const w = demoHourW(role, d.getHours(), dayNo) * (outage ? cover + 1.5 : cover);
+      const fw = filmHourW(unitId, period, k);
+      const w = fw ?? demoHourW(role, d.getHours(), dayNo) * (outage ? cover + 1.5 : cover);
       const imp = Math.max(0, w), exp = Math.max(0, -w);
       ec += imp; es += exp; c += (imp / 1000) * demoRateAt(d.getHours()); r += (exp / 1000) * demoSellRate();
       pSum += w; pMin = Math.min(pMin, w); pMax = Math.max(pMax, w); hours += 1;
@@ -533,7 +588,7 @@ export function demoHistory(type: HistoryType, period: HistoryPeriod, n = 48, un
 
 export function demoSystemConfig(): SystemConfig {
   return {
-    version: '2.0', device_id: 'rbgrid_demo_001', home_name: demoSite().title, location: 'Demo',
+    version: '2.0', device_id: 'rbgrid_demo_001', home_name: demoSite().title, location: demoName('Demo'),
     language: 'EN', logging_level: 2, enable_logging: true, enable_telemetry: true,
     auto_start_measurements: true,
   };
@@ -645,5 +700,7 @@ export function demoHubVersion(): HubVersion {
   // No version number: demo.rbgrid.io is a public surface and may only name a published firmware
   // (site team 03.11) — the screens show «—» instead.
   // The docs build (never deployed) is a 1.2.0 hub (`?hub=1.1.8`: 1.1.8): the version-gated screens show as on one.
-  return { ...(demoDocs() ? { version: docsHubVersion() } : {}), project: 'main', idf: 'v5.4.1', build_date: 'Nov 1 2026 12:00:00', partition: 'ota_0', image_md5: '10723b74229b8ec55b881dc239f0897b' };
+  // The filming build's `?film=esphome` is a published 1.3.1 hub: the ESPHome switch is gated on 1.3.1+.
+  const version = filmState() === 'esphome' ? '1.3.1' : demoDocs() ? docsHubVersion() : null;
+  return { ...(version ? { version } : {}), project: 'main', idf: 'v5.4.1', build_date: 'Nov 1 2026 12:00:00', partition: 'ota_0', image_md5: '10723b74229b8ec55b881dc239f0897b' };
 }

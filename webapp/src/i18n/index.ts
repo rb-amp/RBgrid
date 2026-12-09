@@ -1,6 +1,6 @@
 export {
   t, tCode, setLang, langFromDevice, getLang, initI18n, intlLocale, dateLocale, onLangChange, DEFAULT_LANG,
-  FORMATS, getFormat, setFormat, langIntl, getLanguages, loadLanguageIndex, applyHubLang, registerCatalog,
+  FORMATS, getFormat, setFormat, langIntl, getLanguages, loadLanguageIndex, applyHubLang, chooseDemoLang, registerCatalog,
   setHubLangStore, isLangCode, browserLang,
 } from './i18n';
 export type { Lang, Catalog, LangInfo, LangPack, HubLangStore } from './i18n';

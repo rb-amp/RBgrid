@@ -1,6 +1,6 @@
 {
   "1P": "monofase",
-  "SPLIT": "monofase diviso {v}/{ll} V",
+  "SPLIT": "fase divisa {v}/{ll} V",
   "3P": "trifase {v}/{ll} V",
   "notValidated": " — non validato sull'hardware"
 }

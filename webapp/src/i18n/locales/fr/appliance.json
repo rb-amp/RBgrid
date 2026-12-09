@@ -1,6 +1,6 @@
 {
   "notFound": "Appareil introuvable",
-  "notFoundWhy": "Le hub n'a pas de tel groupe de phases pour cet appareil : il a peut-être été renommé ou divisé.",
+  "notFoundWhy": "Le hub n'a pas ce groupe de phases d'un appareil : il a peut-être été renommé ou divisé.",
   "now": "Maintenant",
   "perHour": "Par heure",
   "today": "Aujourd'hui",

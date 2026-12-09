@@ -25,6 +25,7 @@ import { isDemo, getBaseUrl } from '../services/connection';
 import { TelemetryFrame } from '../types/telemetry-units';
 import { normalizeTelemetryFrame, NormalizedTelemetry } from '../entities/model';
 import { demoTelemetryFrame } from '../mock/demo';
+import { demoTickMs } from '../mock/demoDocs';
 import { useHardware, refreshHardware, restartingUnitKeys } from './useHardware';
 import type { UnitEntityGroup } from '../entities/model';
 import { noChannelUnitKeys } from '../types/sensors';
@@ -145,7 +146,7 @@ export function useTelemetryEntities(): UseTelemetryEntitiesResult {
     // Demo mode (dev, no device): feed synthetic frames every 3s.
     if (isDemo()) {
       apply(demoTelemetryFrame(), true);
-      const id = setInterval(() => apply(demoTelemetryFrame(), true), 3000);
+      const id = setInterval(() => apply(demoTelemetryFrame(), true), demoTickMs());
       return () => { mounted.current = false; clearInterval(id); };
     }
 

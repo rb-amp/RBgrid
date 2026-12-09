@@ -1,5 +1,5 @@
 {
   "title": "Estaciones de carga",
-  "intro": "Cómo cuenta la app las sesiones de carga en los puntos con el rol «Carga de VE»: una estación está cargando mientras su potencia está por encima del umbral; una sesión termina cuando la potencia se mantiene por debajo más tiempo que el tiempo de espera. El precio es aquel con el que se calculan los importes de las cargas.",
+  "intro": "Cómo cuenta la app las sesiones de carga en los puntos con el rol «Carga de VE»: una estación está cargando mientras su potencia está por encima del umbral; una sesión termina cuando la potencia se mantiene por debajo más tiempo que el tiempo de espera. El precio es el que se aplica al calcular los importes de las cargas.",
   "note": "Valores por defecto de todas las estaciones de este hub; una estación puede tener los suyos en los parámetros de su punto. Se guarda con «Guardar», al instante."
 }

@@ -13,7 +13,7 @@ import { Box } from '@mui/material';
 import { ThemeSwitch } from '../../theme/ThemeSwitch';
 import { useTheme as useAppTheme } from '../../theme/ThemeProvider';
 import { ToggleButton, ToggleButtonGroup } from '@mui/material';
-import { FORMATS, setFormat, setLang, langIntl, t, langFromDevice, browserLang } from '../../i18n';
+import { FORMATS, setFormat, chooseDemoLang, langIntl, t, langFromDevice, browserLang } from '../../i18n';
 import { useFormat, useLang, useLanguages } from '../../i18n/I18nProvider';
 import { useCapabilities, useConfigShadow, useDeviceSession } from '../../core';
 import { isDemo } from '../../services/connection';
@@ -47,7 +47,7 @@ export const InterfacePanel: React.FC = () => {
 
   const pick = async (code: string) => {
     setErr(false);
-    if (demo) { await setLang(code || 'en'); return; }
+    if (demo) { await chooseDemoLang(code || 'en'); return; }
     setBusy(true);
     try {
       await session.applyLiveField('system', 'language', code ? code.toUpperCase() : '');

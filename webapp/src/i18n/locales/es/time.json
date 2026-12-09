@@ -46,7 +46,7 @@
   "tzUsPacific": "EE. UU. Pacífico — Los Ángeles",
   "useBrowserTz": "Usar",
   "browserTzHint": "Zona de este navegador: {zone}.",
-  "unsavedHint": "La zona aún no está guardada — pulsa «Guardar».",
+  "unsavedHint": "La zona aún no está guardada — pulsar «Guardar».",
   "afterRebootHint": "La sincronización NTP, la fuente de hora y el servidor NTP se aplican tras reiniciar el hub; la zona horaria se aplica al instante.",
   "tzSaoPaulo": "Sudamérica — São Paulo, Buenos Aires (UTC−3)",
   "tzSantiago": "Chile — Santiago (UTC−4, verano UTC−3)",
@@ -65,6 +65,6 @@
   "ageMin": "hace {n} min",
   "ageH": "hace {n} h",
   "ageD": "hace {n} d",
-  "skew": "El reloj del hub se desvía {min} min del de este dispositivo. Pulsa «Sincronizar con NTP» o «Usar la hora de este dispositivo».",
+  "skew": "El reloj del hub se desvía {min} min del de este dispositivo. Pulsar «Sincronizar con NTP» o «Usar la hora de este dispositivo».",
   "hubNowNoLink": "El reloj del hub se muestra mientras el hub esté conectado."
 }

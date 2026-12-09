@@ -7,7 +7,7 @@
   "viewAria": "Vista",
   "staleBanner": "Sin conexión con el dispositivo: se muestran datos de {time}.",
   "emptyTitle": "Aún no hay puntos de medición",
-  "emptyText": "Añade un sensor para empezar a medir. El asistente de configuración te guiará paso a paso.",
+  "emptyText": "Añadir un sensor para empezar a medir. El asistente de configuración guía paso a paso.",
   "addSensor": "Añadir sensor",
   "loadLines": "Líneas de carga",
   "attention": "Requiere atención",
@@ -27,7 +27,7 @@
   "points": "Puntos",
   "kpiNetToday": "Neto de hoy",
   "kpiNetSub": "coste − valor de la exportación",
-  "readTokenBanner": "El dispositivo no muestra datos en vivo sin un token de lectura. Introduce el token en Ajustes → Seguridad.",
+  "readTokenBanner": "El dispositivo no muestra datos en vivo sin un token de lectura. El token se introduce en Ajustes → Seguridad.",
   "offlineStrip": "Sensores que no responden: {n} de {m}. Sus lecturas no se cuentan.",
   "offlineMore": "Qué revisar"
 }

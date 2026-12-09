@@ -7,7 +7,7 @@
   "viewAria": "Vista",
   "staleBanner": "Sem ligação ao dispositivo — a mostrar dados de {time}.",
   "emptyTitle": "Ainda não há pontos de medição",
-  "emptyText": "Adicione um sensor para começar a monitorizar. O assistente de configuração guia-o passo a passo.",
+  "emptyText": "Adicionar um sensor para começar a monitorizar. O assistente de configuração orienta passo a passo.",
   "addSensor": "Adicionar sensor",
   "loadLines": "Linhas de carga",
   "attention": "Requer atenção",
@@ -18,7 +18,7 @@
   "kpiExportedToday": "Exportado hoje",
   "kpiCostToday": "Custo hoje",
   "kpiAutonomy": "Autossuficiência",
-  "fromSolar": "da solar",
+  "fromSolar": "do solar",
   "kpiInputPf": "Fator de potência da entrada",
   "energyFlow": "Fluxo de energia",
   "flowSchemeAria": "Diagrama de fluxo",
@@ -27,7 +27,7 @@
   "points": "Pontos",
   "kpiNetToday": "Líquido hoje",
   "kpiNetSub": "custo − valor exportado",
-  "readTokenBanner": "O dispositivo retém os dados em tempo real sem um token de leitura. Introduza o token em Definições → Segurança.",
-  "offlineStrip": "Sensores sem resposta: {n} de {m}. As suas leituras não são contadas.",
+  "readTokenBanner": "O dispositivo retém os dados em tempo real sem um token de leitura. Introduzir o token em Definições → Segurança.",
+  "offlineStrip": "Sensores sem resposta: {n} de {m}. As leituras deles não são contadas.",
   "offlineMore": "O que verificar"
 }

@@ -5,7 +5,7 @@
   "out": "Esportata, kWh",
   "net": "Saldo, kWh",
   "cost": "Costo, {cur}",
-  "revenue": "Valore dell'esportazione, {cur}",
+  "revenue": "Valore esportazione, {cur}",
   "netCost": "Saldo, {cur}",
   "power": "Potenza, W",
   "min": "Min, W",

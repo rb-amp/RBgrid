@@ -13,7 +13,7 @@
   "notSet": "sin definir",
   "newTokenLabel": "Nuevo token (cambiar)",
   "setTokenLabel": "Definir token",
-  "placeholder": "pega el token",
+  "placeholder": "pegar el token",
   "rotate": "Cambiar",
   "install": "Definir",
   "aiNeedsToken": "Los asistentes de IA necesitan un token de API: hasta que haya uno, no se pueden activar.",

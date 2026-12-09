@@ -5,8 +5,8 @@
   "place": "Ort",
   "placePh": "z. B. Berlin",
   "save": "Speichern",
-  "saving": "Wird gespeichert…",
+  "saving": "Speichern…",
   "saved": "Auf dem Hub gespeichert ✓",
-  "failed": "Konnte nicht gespeichert werden: Der Hub hat nicht geantwortet oder abgelehnt.",
+  "failed": "Speichern fehlgeschlagen: Hub antwortet nicht oder lehnt ab.",
   "unsaved": "Nicht gespeichert"
 }

@@ -19,7 +19,7 @@
   "logNote": "Les alarmes en cours sont ci-dessous, suivies du journal propre du hub.",
   "offlineTitle": "le capteur ne répond pas",
   "offlineWhere": "module {module}, {ch}",
-  "offlineHint": "Vérifiez l'alimentation du module rbAmp et le câble I2C vers le hub. Si cela ne suffit pas, contactez votre installateur.",
+  "offlineHint": "Vérifier l'alimentation du module rbAmp et le câble I2C vers le hub. Si cela ne suffit pas, contacter l'installateur.",
   "seenSince": "vu dans ce navigateur depuis {time} (le journal du hub ne contient aucun échec d'interrogation pour ce module — peut-être n'a-t-il pas été trouvé au démarrage)",
   "lostSince": "Pas de connexion au hub depuis {time}. L'état des alarmes est inconnu — la dernière valeur connue est affichée ci-dessous.",
   "lostNever": "Pas de connexion au hub. L'état des alarmes est inconnu.",
@@ -39,9 +39,9 @@
   "lastRestart": "Dernier redémarrage du hub : {time}.",
   "limitInput": "limite d'entrée {w} (avertissement à partir de {pct} %)",
   "limitBreaker": "disjoncteur d'entrée {a} A",
-  "limitLines": "calibres des lignes : {n}",
-  "noLimits": "Aucune limite définie : les événements « au-dessus du calibre » ne peuvent pas survenir.",
+  "limitLines": "puissances nominales : {n}",
+  "noLimits": "Aucune limite définie : les événements « puissance dépassée » ne peuvent pas survenir.",
   "setLimits": "Définir les limites",
   "approach": "L'entrée approche de sa limite : {pct} % ({w} sur {lim}).",
-  "lineOver": "« {name} » au-dessus de son calibre : {pct} % ({w} sur {lim})."
+  "lineOver": "« {name} » dépasse sa puissance nominale : {pct} % ({w} sur {lim})."
 }

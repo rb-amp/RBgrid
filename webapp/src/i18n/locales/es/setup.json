@@ -10,11 +10,11 @@
   "time": "Hora del hub",
   "timeHint": "Zona horaria y sincronización: los días, las zonas tarifarias y el historial dependen de ellas.",
   "points": "Puntos de medición",
-  "pointsHint": "Vincula los canales de los módulos a líneas: qué mide cada uno.",
+  "pointsHint": "Vincular los canales de los módulos a líneas: qué mide cada uno.",
   "tariff": "Tarifa",
-  "tariffHint": "Tus propios precios en lugar del ejemplo de fábrica: así el dinero se cuenta bien.",
+  "tariffHint": "Precios propios en lugar del ejemplo de fábrica: así el dinero se cuenta bien.",
   "security": "Token de acceso",
   "securityHint": "Una contraseña para cambiar los ajustes del hub por la red.",
   "integrations": "Integraciones",
-  "integrationsHint": "Home Assistant, MQTT, asistentes de IA — si los necesitas."
+  "integrationsHint": "Home Assistant, MQTT, asistentes de IA — si hacen falta."
 }

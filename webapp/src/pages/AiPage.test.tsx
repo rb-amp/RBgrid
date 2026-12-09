@@ -55,7 +55,7 @@ it('says «set an admin token first» when switching on answers 409', async () =
   renderPage();
   const sw = await screen.findByLabelText('Разрешить ИИ-ассистентов');
   await act(async () => { fireEvent.click(sw); });
-  expect(await screen.findByText(/Сначала задайте токен администратора/)).toBeInTheDocument();
+  expect(await screen.findByText(/Сначала задать токен администратора/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Безопасность' })).toHaveAttribute('href', '/config#security');
 });
 

@@ -4,8 +4,8 @@
   "gridExport": "Rete · esportazione",
   "houseShare": "Casa · {pct}% dal solare",
   "legendAria": "Valori sulla scena",
-  "note": "Lo spessore della linea indica la potenza. La dimensione degli oggetti non significa nulla.",
-  "toggleAria": "Vista dello schema della casa",
+  "note": "La linea più spessa indica più potenza. La dimensione degli oggetti non conta.",
+  "toggleAria": "Vista schema della casa",
   "viewSchema": "Schema",
   "viewScene": "Scena"
 }

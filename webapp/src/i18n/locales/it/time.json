@@ -46,7 +46,7 @@
   "tzUsPacific": "USA Pacifico — Los Angeles",
   "useBrowserTz": "Usa questo",
   "browserTzHint": "Fuso orario di questo browser: {zone}.",
-  "unsavedHint": "Il fuso orario non è ancora salvato — prema «Salva».",
+  "unsavedHint": "Il fuso orario non è ancora salvato — premere «Salva».",
   "afterRebootHint": "Sincronizzazione NTP, fonte dell'orario e server NTP hanno effetto dopo un riavvio dell'hub; il fuso orario ha effetto subito.",
   "tzSaoPaulo": "Sudamerica — San Paolo, Buenos Aires (UTC−3)",
   "tzSantiago": "Cile — Santiago (UTC−4, estate UTC−3)",
@@ -65,6 +65,6 @@
   "ageMin": "{n} min fa",
   "ageH": "{n} h fa",
   "ageD": "{n} g fa",
-  "skew": "L'orologio dell'hub è sfasato di {min} min rispetto a questo dispositivo. Prema «Sincronizza con NTP» o «Usa l'orario di questo dispositivo».",
+  "skew": "L'orologio dell'hub è sfasato di {min} min rispetto a questo dispositivo. Premere «Sincronizza con NTP» o «Usa l'orario di questo dispositivo».",
   "hubNowNoLink": "L'orologio dell'hub compare quando l'hub è collegato."
 }

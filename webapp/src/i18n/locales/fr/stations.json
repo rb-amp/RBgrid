@@ -24,7 +24,7 @@
   "measuredTooltip": "RBgrid mesure la puissance de la ligne, pas l'état de la prise",
   "balanceTitle": "Équilibre de charge du parking",
   "limitNotSetDash": "Limite d'entrée non définie —",
-  "setRatedPower": "définissez la puissance nominale de l'entrée",
+  "setRatedPower": "définir la puissance nominale de l'entrée",
   "toSeeHeadroom": " pour voir la marge.",
   "chartTitle": "Puissance du parking · aujourd'hui",
   "byInput": "depuis l'entrée réseau",

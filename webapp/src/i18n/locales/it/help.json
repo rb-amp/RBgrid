@@ -2,7 +2,7 @@
   "what": "Che cos'è «{what}»?",
   "more": "Altro nella documentazione",
   "netMeteringTitle": "Scambio sul posto",
-  "netMetering": "Scambio sul posto: i kWh esportati vengono accreditati sui kWh che acquista, regolati mensilmente. Lo attivi solo se il suo contratto lo prevede. Viene pagato per ogni kWh esportato (ad es. una tariffa Smart Export Guarantee)? Lo lasci disattivato e inserisca il prezzo di vendita in ogni fascia — in ogni caso le esportazioni vengono valorizzate a quel prezzo.",
+  "netMetering": "Scambio sul posto: i kWh esportati vengono accreditati sui kWh acquistati, regolati mensilmente. Attivarlo solo se il contratto lo prevede. Pagamento per ogni kWh esportato (ad es. una tariffa Smart Export Guarantee)? Lasciarlo disattivato e inserire il prezzo di vendita in ogni fascia — in ogni caso le esportazioni vengono valorizzate a quel prezzo.",
   "sellRatioTitle": "Rapporto di vendita",
   "sellRatio": "Quota del prezzo d'acquisto pagata per un kWh esportato quando la fascia non ha un proprio prezzo di vendita. 0,7 = 70 % del prezzo d'acquisto. Con lo scambio sul posto attivo, l'hub accredita anche questa quota dei kWh di un mese in surplus nel credito.",
   "zoneRatioTitle": "Rapporto di credito",

@@ -1,7 +1,7 @@
 {
-  "unreachable": "Aucun hub ne répond à cette adresse. Vérifiez l'adresse, que le hub est allumé et que vous êtes sur le même Wi-Fi.",
-  "intro": "Connectez-vous à votre appareil. Direct — par son IP sur votre réseau ; Via broker — à distance par MQTT.",
-  "introHub": "Connectez-vous à un hub par son adresse IP sur votre réseau.",
+  "unreachable": "Aucun hub ne répond à cette adresse. Vérifier l'adresse, que le hub est allumé et qu'on est sur le même Wi-Fi.",
+  "intro": "Connexion à l'appareil. Direct — par son IP sur le réseau ; Via broker — à distance par MQTT.",
+  "introHub": "Connexion à un hub par son adresse IP sur le réseau.",
   "modeDirect": "Direct (IP)",
   "modeBroker": "Via broker (MQTT)",
   "hostLabel": "IP ou URL de l'appareil",
@@ -15,6 +15,6 @@
   "or": "ou",
   "openDemo": "Ouvrir le mode démo",
   "hostPlaceholder": "par ex. 192.168.1.20 ou rbgrid-xxxx.local",
-  "hostHelp": "Trouvez l'adresse du hub dans la liste des appareils de votre routeur, ou utilisez rbgrid-xxxx.local — les mêmes quatre caractères que le nom Wi-Fi propre du hub (pas sur tous les téléphones Android). Votre téléphone ou ordinateur doit être sur le même Wi-Fi.",
-  "localNetworkHint": "Si le navigateur demande si ce site peut accéder aux appareils de votre réseau local, autorisez-le (réglages du site → Accès au réseau local)."
+  "hostHelp": "L'adresse du hub se trouve dans la liste des appareils du routeur. Autre possibilité : rbgrid-xxxx.local — les mêmes quatre caractères que le nom Wi-Fi propre du hub (pas sur tous les téléphones Android). Le téléphone ou l'ordinateur doit être sur le même Wi-Fi.",
+  "localNetworkHint": "Si le navigateur demande si ce site peut accéder aux appareils du réseau local, l'autoriser (réglages du site → Accès au réseau local)."
 }

@@ -2,7 +2,7 @@
   "what": "Qu'est-ce que « {what} » ?",
   "more": "Plus dans la documentation",
   "netMeteringTitle": "Compensation nette",
-  "netMetering": "Compensation nette : les kWh exportés sont crédités sur les kWh que vous achetez, réglés chaque mois. Activez-la seulement si votre contrat le prévoit. Payé par kWh exporté (par ex. un tarif de type Smart Export Guarantee) ? Laissez-la désactivée et saisissez le prix de vente sur chaque zone — les exports sont valorisés à ce prix dans tous les cas.",
+  "netMetering": "Compensation nette : les kWh exportés sont crédités sur les kWh achetés, réglés chaque mois. À activer seulement si le contrat le prévoit. Payé par kWh exporté (par ex. un tarif de type Smart Export Guarantee) ? Laisser désactivée et saisir le prix de vente sur chaque zone — les exports sont valorisés à ce prix dans tous les cas.",
   "sellRatioTitle": "Coefficient de vente",
   "sellRatio": "Part du prix d'achat payée pour un kWh exporté lorsque la zone n'a pas de prix de vente propre. 0,7 = 70 % du prix d'achat. Avec la compensation nette activée, le hub crédite aussi cette part des kWh d'un mois excédentaire.",
   "zoneRatioTitle": "Coefficient de crédit",

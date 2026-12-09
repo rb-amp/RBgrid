@@ -1,4 +1,4 @@
 {
-  "differs": "Las horas de las pantallas siguen el reloj del hub ({hub}); el tuyo es {mine}. Si el hub está donde tú estás, ajusta su zona horaria; si no, el día, las horas y las zonas tarifarias quedan desplazados.",
+  "differs": "Las horas de las pantallas siguen el reloj del hub ({hub}); el de este dispositivo es {mine}. Si el hub está en el lugar donde se usa la app, ajustar su zona horaria; si no, el día, las horas y las zonas tarifarias quedan desplazados.",
   "change": "Cambiar la zona →"
 }

@@ -1,0 +1,136 @@
+{
+  "rail_capacity": 12,
+  "bus_limit": 16,
+  "items": {
+    "std_ui1_60": {
+      "product_id": 217,
+      "template_id": 88,
+      "name": "Energy meter 1 phase - STD-UI1 (60A)",
+      "url": "/shop/energy-meter-1-phase-std-ui1-88?attribute_values=14",
+      "price": {
+        "value": 19.9,
+        "text": "$19.90"
+      }
+    },
+    "std_ui1_100": {
+      "product_id": 218,
+      "template_id": 88,
+      "name": "Energy meter 1 phase - STD-UI1 (100A)",
+      "url": "/shop/energy-meter-1-phase-std-ui1-88?attribute_values=16",
+      "price": {
+        "value": 19.9,
+        "text": "$19.90"
+      }
+    },
+    "std_u3i3_60": {
+      "product_id": 219,
+      "template_id": 89,
+      "name": "Energy meter 3 phases - STD-U3I3 (60A)",
+      "url": "/shop/energy-meter-3-phases-std-u3i3-89?attribute_values=14",
+      "price": {
+        "value": 59.9,
+        "text": "$59.90"
+      }
+    },
+    "std_u3i3_100": {
+      "product_id": 220,
+      "template_id": 89,
+      "name": "Energy meter 3 phases - STD-U3I3 (100A)",
+      "url": "/shop/energy-meter-3-phases-std-u3i3-89?attribute_values=16",
+      "price": {
+        "value": 59.9,
+        "text": "$59.90"
+      }
+    },
+    "basic_sct_ui3": {
+      "product_id": 213,
+      "template_id": 74,
+      "name": "[rbAmp-B-SCT-UI3] Basic AC power wattmeter module for SCT-013 clamp (UI3)",
+      "url": "/shop/basic-ac-power-wattmeter-module-for-sct-013-clamp-74?attribute_values=57",
+      "price": {
+        "value": 8.99,
+        "text": "$8.99"
+      }
+    },
+    "basic_sct_ui5": {
+      "product_id": 214,
+      "template_id": 74,
+      "name": "[rbAmp-B-SCT-UI5] Basic AC power wattmeter module for SCT-013 clamp (UI5)",
+      "url": "/shop/basic-ac-power-wattmeter-module-for-sct-013-clamp-74?attribute_values=58",
+      "price": {
+        "value": 13.99,
+        "text": "$13.99"
+      }
+    },
+    "sct013_5": {
+      "product_id": 60,
+      "template_id": 30,
+      "name": "SCT-013 Current Transformer (5A)",
+      "url": "/shop/sct-013-current-transformer-30?attribute_values=9",
+      "price": {
+        "value": 3.59,
+        "text": "$3.59"
+      }
+    },
+    "sct013_10": {
+      "product_id": 61,
+      "template_id": 30,
+      "name": "SCT-013 Current Transformer (10A)",
+      "url": "/shop/sct-013-current-transformer-30?attribute_values=10",
+      "price": {
+        "value": 3.59,
+        "text": "$3.59"
+      }
+    },
+    "sct013_20": {
+      "product_id": 62,
+      "template_id": 30,
+      "name": "SCT-013 Current Transformer (20A)",
+      "url": "/shop/sct-013-current-transformer-30?attribute_values=11",
+      "price": {
+        "value": 3.59,
+        "text": "$3.59"
+      }
+    },
+    "sct013_30": {
+      "product_id": 63,
+      "template_id": 30,
+      "name": "SCT-013 Current Transformer (30A)",
+      "url": "/shop/sct-013-current-transformer-30?attribute_values=12",
+      "price": {
+        "value": 3.59,
+        "text": "$3.59"
+      }
+    },
+    "sct013_50": {
+      "product_id": 64,
+      "template_id": 30,
+      "name": "SCT-013 Current Transformer (50A)",
+      "url": "/shop/sct-013-current-transformer-30?attribute_values=13",
+      "price": {
+        "value": 3.59,
+        "text": "$3.59"
+      }
+    },
+    "sct013_60": {
+      "product_id": 65,
+      "template_id": 30,
+      "name": "SCT-013 Current Transformer (60A)",
+      "url": "/shop/sct-013-current-transformer-30?attribute_values=14",
+      "price": {
+        "value": 3.59,
+        "text": "$3.59"
+      }
+    },
+    "sct013_100": {
+      "product_id": 67,
+      "template_id": 30,
+      "name": "SCT-013 Current Transformer (100A)",
+      "url": "/shop/sct-013-current-transformer-30?attribute_values=16",
+      "price": {
+        "value": 3.59,
+        "text": "$3.59"
+      }
+    }
+  }
+}

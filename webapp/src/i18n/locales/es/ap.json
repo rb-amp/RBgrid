@@ -1,9 +1,9 @@
 {
   "title": "Punto de acceso del hub",
   "network": "Red {ssid}",
-  "userSet": "tu contraseña",
+  "userSet": "contraseña propia",
   "firstLogin": "contraseña de primer acceso",
-  "remind": "La red Wi-Fi propia del hub sigue con la contraseña de primer acceso. Define la tuya para que solo puedas entrar tú.",
+  "remind": "La red Wi-Fi propia del hub sigue con la contraseña de primer acceso. Definir una contraseña propia para que nadie más pueda unirse.",
   "newLabel": "Nueva contraseña del punto de acceso",
   "help": "De 8 a 63 caracteres: letras latinas, dígitos, símbolos. Se aplica al instante con este botón, aparte de la barra de la sección: los dispositivos de la red Wi-Fi del hub se reconectan.",
   "bad": "De 8 a 63 caracteres: solo letras latinas, dígitos y símbolos.",

@@ -1,9 +1,9 @@
 {
   "title": "Ponto de acesso do hub",
   "network": "Rede {ssid}",
-  "userSet": "a sua palavra-passe",
+  "userSet": "palavra-passe própria",
   "firstLogin": "palavra-passe do primeiro acesso",
-  "remind": "O Wi-Fi próprio do hub ainda usa a palavra-passe do primeiro acesso. Defina a sua para que só você possa ligar-se.",
+  "remind": "O Wi-Fi próprio do hub ainda usa a palavra-passe do primeiro acesso. Definir uma palavra-passe própria, para que apenas o utilizador possa ligar-se.",
   "newLabel": "Nova palavra-passe do ponto de acesso",
   "help": "8–63 caracteres: letras latinas, dígitos, símbolos. Aplica-se de imediato com este botão, separadamente da barra da secção — os dispositivos no Wi-Fi do hub voltam a ligar-se.",
   "bad": "8–63 caracteres, apenas letras latinas, dígitos e símbolos.",

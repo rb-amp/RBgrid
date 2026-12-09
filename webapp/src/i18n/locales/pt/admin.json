@@ -5,15 +5,15 @@
   "restoreFailed": "Não foi possível enviar o pedido de reposição.",
   "title": "Administração",
   "rebooting": "A reiniciar…",
-  "reboot": "Reiniciar o dispositivo",
+  "reboot": "Reiniciar dispositivo",
   "restoring": "A repor…",
   "restore": "Reposição de fábrica",
   "rebootBody": "O hub fica offline durante cerca de meio minuto; a medição retoma após o arranque.",
   "rebootAction": "Reiniciar",
   "resetTitle": "Repor o hub para o primeiro arranque?",
-  "resetBody": "As definições, os pontos, a tarifa, o Wi-Fi, os tokens e a palavra-passe do ponto de acesso são apagados. Depois, o hub inicia o seu próprio ponto de acesso {ssid}; ligue-se a ele para voltar a configurá-lo. Esta aplicação deixa de ver o hub.",
+  "resetBody": "As definições, os pontos, a tarifa, o Wi-Fi, os tokens e a palavra-passe do ponto de acesso são apagados. Depois, o hub inicia o seu próprio ponto de acesso {ssid}, ao qual se liga para o configurar de novo. Esta aplicação deixa de ver o hub.",
   "resetEraseHistory": "Apagar também o histórico de medições",
   "resetAction": "Repor o hub",
-  "resetSent": "O hub está a reiniciar como novo. Ligue-se ao seu ponto de acesso {ssid} para o configurar.",
+  "resetSent": "O hub está a reiniciar como novo. Ligar-se ao seu ponto de acesso {ssid} para o configurar.",
   "resetRefused": "O hub recusou: {why}"
 }

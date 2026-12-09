@@ -8,6 +8,7 @@
 import axios from 'axios';
 import { getBaseUrl, isDemo } from '../../services/connection';
 import { tokenStore } from '../auth/authWiring';
+import { filmAi, filmAiDoc, filmAiCall } from '../../mock/demoFilmAi';
 
 type Obj = Record<string, unknown>;
 const num = (v: unknown, d = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -115,6 +116,7 @@ const url = (path: string) => `${getBaseUrl()}${path}`;
 
 export const llmApi = {
   get: async (): Promise<LlmDoc> => {
+    if (isDemo() && filmAi()) return parseLlm(filmAiDoc());
     if (isDemo()) throw new LlmError('demo', 404); // the public demo plays a hub without it
     try { return parseLlm((await axios.get(url('/api/v1/llm'), { headers: tokenStore.authHeader(), timeout: 8000 })).data); } catch (e) { return wrap(e); }
   },
@@ -124,6 +126,7 @@ export const llmApi = {
   },
   /** Runs one tool as the page. The hub serves few calls at once: `busy` is retried after its retry_after_ms. */
   call: async (tool: string, args: Obj = {}): Promise<unknown> => {
+    if (isDemo() && filmAi()) return filmAiCall(tool);
     if (isDemo()) throw new LlmError('demo', 404);
     for (let attempt = 0; ; attempt++) {
       let env: Obj;

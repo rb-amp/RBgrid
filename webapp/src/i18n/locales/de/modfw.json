@@ -1,7 +1,7 @@
 {
   "title": "Firmware des Moduls {model}",
   "current": "Jetzt: Version {fw}",
-  "intro": "Wählen Sie die .ota-Datei des Herstellers des Moduls. Der Hub schreibt sie in die freie Speicherhälfte des Moduls und schaltet das Modul darauf um — etwa 2 Minuten über WLAN. Die Messung läuft weiter.",
+  "intro": "Die .ota-Datei des Herstellers des Moduls wählen. Der Hub schreibt sie in die freie Speicherhälfte des Moduls und schaltet das Modul darauf um — etwa 2 Minuten über WLAN. Die Messung läuft weiter.",
   "chooseFile": ".ota-Datei wählen",
   "otherFile": "Andere Datei",
   "badExt": "Es wird eine .ota-Datei benötigt — die veröffentlicht der Hersteller des Moduls.",
@@ -9,7 +9,7 @@
   "before": "Während des Umschaltens ist das Modul für 10–15 Sekunden vom Bus getrennt — das ist normal. Startet die neue Firmware nicht, kehrt das Modul selbstständig zur alten zurück.",
   "start": "Aktualisieren",
   "sending": "Datei wird gesendet…",
-  "busy": "Der Hub aktualisiert bereits ein Modul. Warten Sie, bis es fertig ist.",
+  "busy": "Der Hub aktualisiert bereits ein Modul. Warten, bis es fertig ist.",
   "refused": "Der Hub hat abgelehnt: {why}",
   "failed": "Die Datei konnte nicht gesendet werden: {why}",
   "state_idle": "Wartet",
@@ -20,7 +20,7 @@
   "state_error": "Das Update ist fehlgeschlagen",
   "pages": "{done} von {total} Blöcken",
   "elapsed": "{s} s",
-  "whileWriting": "Die Messung läuft wie gewohnt weiter. Sie können dieses Fenster schließen — das Update läuft weiter.",
+  "whileWriting": "Die Messung läuft wie gewohnt weiter. Dieses Fenster kann geschlossen werden — das Update läuft weiter.",
   "whileActivating": "Das Modul startet neu und ist kurz vom Bus getrennt.",
   "noAnswer": "Der Hub hat auf die Fortschrittsabfrage nicht geantwortet — neuer Versuch.",
   "done": "Das Modul läuft mit der neuen Firmware: {before} → {after}.",
@@ -34,10 +34,10 @@
   "chooseManifest": ".manifest hinzufügen (falls vorhanden)",
   "otherManifest": "Andere .manifest-Datei",
   "manifestEmpty": "enthält weder Bank noch Platine",
-  "noManifest": "Ohne die .manifest-Datei prüft der Hub die Platine erst nach dem Schreiben des ganzen Images (etwa 2 min). Ist sie bei der .ota-Datei dabei, fügen Sie sie hinzu.",
-  "wrongBank": "Das Image ist für Bank {got} gebaut, die freie ist {want}. Nötig ist ein Image für {want} — fragen Sie den Hersteller.",
+  "noManifest": "Ohne die .manifest-Datei prüft der Hub die Platine erst nach dem Schreiben des ganzen Images (etwa 2 min). Liegt sie der .ota-Datei bei, hinzufügen.",
+  "wrongBank": "Das Image ist für Bank {got} gebaut, die freie ist {want}. Nötig ist ein Image für {want} — beim Hersteller erfragen.",
   "wrongBoard": "Das Image ist für Platine {got}, das Modul ist {want}. Diese Datei ist nicht für dieses Modul.",
   "mfVersion": "Version {fw}",
-  "wrongFile": "Die .manifest-Datei beschreibt {want}, gewählt ist aber {got}. Wählen Sie das passende Paar.",
-  "sameVersion": "Mit dieser Version läuft das Modul bereits. Ein Update ist nicht nötig, außer Sie testen etwas."
+  "wrongFile": "Die .manifest-Datei beschreibt {want}, gewählt ist aber {got}. Das passende Paar wählen.",
+  "sameVersion": "Mit dieser Version läuft das Modul bereits. Ein Update ist nur nötig, wenn getestet wird."
 }

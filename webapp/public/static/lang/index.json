@@ -5,55 +5,55 @@
       "code": "de",
       "label": "Deutsch",
       "intl": "de-DE",
-      "hash": "687b16e24d",
+      "hash": "f57162fa07",
       "file": "de.json",
-      "bytes": 172352
+      "bytes": 181455
     },
     {
       "code": "en",
       "label": "English",
       "intl": "en-GB",
-      "hash": "478469342f"
+      "hash": "b099d9f530"
     },
     {
       "code": "es",
       "label": "Español",
       "intl": "es-ES",
-      "hash": "ddc2d4f78c",
+      "hash": "691ccc0c3c",
       "file": "es.json",
-      "bytes": 167000
+      "bytes": 177747
     },
     {
       "code": "fr",
       "label": "Français",
       "intl": "fr-FR",
-      "hash": "145624c332",
+      "hash": "dc5e9badf2",
       "file": "fr.json",
-      "bytes": 174585
+      "bytes": 184933
     },
     {
       "code": "it",
       "label": "Italiano",
       "intl": "it-IT",
-      "hash": "cbfdcb83c5",
+      "hash": "63fa8c93f2",
       "file": "it.json",
-      "bytes": 167976
+      "bytes": 178747
     },
     {
       "code": "pt",
       "label": "Português",
       "intl": "pt-PT",
-      "hash": "04d18d2087",
+      "hash": "5940eac779",
       "file": "pt.json",
-      "bytes": 168263
+      "bytes": 178794
     },
     {
       "code": "ru",
       "label": "Русский",
       "intl": "ru-RU",
-      "hash": "912adaad42",
+      "hash": "7ad61f1be0",
       "file": "ru.json",
-      "bytes": 227338
+      "bytes": 241928
     }
   ]
 }

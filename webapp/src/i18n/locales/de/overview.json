@@ -1,7 +1,7 @@
 {
   "busLabelMain": "MDB · {v}",
   "groupMain": "HV",
-  "groupEv": "Verteiler Ladestationen",
+  "groupEv": "Ladeverteiler",
   "infrastructure": "Infrastruktur",
   "busLabelParking": "Netzeingang · Parkplatz"
 }

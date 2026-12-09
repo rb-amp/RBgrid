@@ -2,7 +2,7 @@
  * DeviceLanguage — the interface language IS the hub's (system-config `system.language`, an
  * ISO 639-1 code, operator 18.10: one device, one user). Not set → the browser's language when a
  * pack exists → English (i18n.applyHubLang). Changed in «Настройки → Интерфейс», which writes it
- * to the hub. Demo has no hub language: the browser's.
+ * to the hub. Demo has no hub language: the reader's choice in this browser, else the browser's.
  *
  * When the app is served by the hub itself and the hub stores packs compressed (schema endpoint
  * /api/system/lang whose GET says "encoding":"gzip" — operator 30.11: stored and served
@@ -55,8 +55,11 @@ export const DeviceLanguage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
 
+  // Not in the demo: it has no hub language, and this component remounts with every language switch
+  // (I18nProvider keys the tree by language) — applying «the browser's» here undid the reader's choice at once.
+  // The demo's first paint already takes the reader's last choice or the browser's (initialLang).
   useEffect(() => {
-    if (loaded || isDemo()) void applyHubLang(device);
+    if (loaded && !isDemo()) void applyHubLang(device);
   }, [device, loaded]);
   return null;
 };

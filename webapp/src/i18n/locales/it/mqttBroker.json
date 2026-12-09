@@ -6,11 +6,11 @@
   "tlsKept": "L'hub ha salvato un indirizzo sicuro (mqtts). Questa versione dell'app non lo modifica: la connessione sicura dell'hub non è ancora supportata.",
   "user": "Nome utente",
   "pass": "Password",
-  "maskedHint": "L'hub ha salvato un nome utente e una password ma non li mostra. Per salvare un altro indirizzo, li digiti di nuovo — altrimenti il broker viene salvato senza.",
+  "maskedHint": "L'hub ha salvato un nome utente e una password ma non li mostra. Per salvare un altro indirizzo, digitarli di nuovo — altrimenti il broker viene salvato senza.",
   "restartHint": "L'hub si collega al nuovo broker dopo un riavvio.",
   "saved": "Broker salvato.",
   "savedReboot": "Broker salvato sull'hub. Si collega dopo un riavvio.",
   "failed": "L'hub non ha accettato l'indirizzo del broker: {reason}",
-  "invalid": "Inserisca un indirizzo senza spazi e una porta da 1 a 65535.",
-  "passNoUser": "Un broker non accetta una password senza nome utente — inserisca il nome utente."
+  "invalid": "Inserire un indirizzo senza spazi e una porta da 1 a 65535.",
+  "passNoUser": "Un broker non accetta una password senza nome utente — inserire il nome utente."
 }

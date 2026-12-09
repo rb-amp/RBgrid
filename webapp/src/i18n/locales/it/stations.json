@@ -24,7 +24,7 @@
   "measuredTooltip": "RBgrid misura la potenza della linea, non lo stato del connettore",
   "balanceTitle": "Bilancio del carico del parcheggio",
   "limitNotSetDash": "Limite di ingresso non impostato —",
-  "setRatedPower": "imposti la potenza nominale dell'ingresso",
+  "setRatedPower": "impostare la potenza nominale dell'ingresso",
   "toSeeHeadroom": " per vedere il margine.",
   "chartTitle": "Potenza del parcheggio · oggi",
   "byInput": "dall'ingresso di rete",
@@ -41,7 +41,7 @@
   "marginPerHour": "margine {value}",
   "marginToday": "Margine di oggi",
   "purchase": "acquisto {money}",
-  "limitAbove": "↑ limite {power} — il picco della giornata è il {pct} % di esso",
+  "limitAbove": "↑ limite {power} — il picco della giornata è il {pct} % del limite",
   "atCurrentPrice": "al prezzo attuale per kWh",
   "allFreeHidden": "Tutte le {n} stazioni sono libere — quelle libere sono nascoste nelle impostazioni del blocco."
 }

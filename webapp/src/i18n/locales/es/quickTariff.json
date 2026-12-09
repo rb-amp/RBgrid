@@ -11,11 +11,11 @@
   "total": "Total: {price} con IVA.",
   "totalTwo": "Total: día {day}, noche {night} con IVA.",
   "stored": "En el hub: {net} sin IVA + {vat} %.",
-  "save": "Guardar la tarifa",
+  "save": "Guardar tarifa",
   "saving": "Guardando…",
   "saved": "Tarifa guardada en el hub ✓ Las tarifas complejas (cargos, varias zonas) están en la pantalla «Tarifas».",
   "failed": "No se pudo guardar la tarifa: el hub no respondió o la rechazó.",
   "replaceTitle": "¿Sustituir la tarifa del hub?",
-  "replaceBody": "El hub ya tiene un plan más completo (impuestos y cargos, balance neto, pagos fijos o más zonas). Esta tarifa rápida lo sustituye. Para cambiar unos pocos precios, edita el plan en Tarifas.",
+  "replaceBody": "El hub ya tiene un plan más completo (impuestos y cargos, balance neto, pagos fijos o más zonas). Esta tarifa rápida lo sustituye. Para cambiar unos pocos precios, editar el plan en Tarifas en su lugar.",
   "replace": "Sustituir"
 }

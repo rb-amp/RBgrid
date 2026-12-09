@@ -21,7 +21,8 @@
  */
 import type { SensorModule } from '../types/sensors';
 import { demoVariant, DemoVariantId } from './demoVariant';
-import { demoDocs } from './demoDocs';
+import { demoDocs, demoFilm, filmState } from './demoDocs';
+import { t } from '../i18n';
 
 /** A point's day profile (mock/demo.ts demoHourW). */
 export type DemoRole =
@@ -94,13 +95,17 @@ export interface DemoTariff {
 
 const CT5 = { code: 1, a: 5 };
 const CT10 = { code: 2, a: 10 };
+const CT20 = { code: 6, a: 20 };
 const CT30 = { code: 3, a: 30 };
 const CT50 = { code: 4, a: 50 };
 const CT100 = { code: 5, a: 100 };
 
-/** Schema `enums.ct_model` of the demo hub (names as the hub gives them, d03f19ed). */
+/** Schema `enums.ct_model` of the demo hub (names as the hub gives them, d03f19ed): the selectable models of
+ *  the rbAmp sensor registry — code 6 = SCT-013-020 (characterized), 7 = 060 reserved and not offered
+ *  (rbgrid_ct_model_selectable, v1.3.1). */
 export const DEMO_CT_MODELS: Record<string, string> = {
   1: 'SCT-013-005, 5 A', 2: 'SCT-013-010, 10 A', 3: 'SCT-013-030, 30 A', 4: 'SCT-013-050, 50 A', 5: 'SCT-013-100, 100 A',
+  6: 'SCT-013-020, 20 A',
 };
 
 // BASIC-UI* meter consumption (BASIC-I* only watch current — not in the balance, operator 18.10;
@@ -149,16 +154,18 @@ const SITES: Record<DemoVariantId, () => DemoSite> = {
     // The input and the inverter line each on an STD-UI1 (they see export; operator 04.11: always STD
     // there), a BASIC-UI3 for the garage, the charger and the kitchen, a BASIC-UI1 on the water heater
     // that stopped answering.
-    modules: [std1(0), basic(1, 'BASIC-UI1', 1, false), basic(2, 'BASIC-UI3', 3), std1(3)],
+    modules: [std1(0), basic(1, 'BASIC-UI1', 1, demoFilm() && filmState() !== 'quiet'), basic(2, 'BASIC-UI3', 3), std1(3), ...(filmState() === 'c5' ? [std1(4)] : [])],
     points: [
       { id: '9001', point: '', name: 'Main input', short: 'Main', role: 'MAIN_SUPPLY', profile: 'input', module: 0, ch: 0, phase: 1, ratedW: 13800, maxA: 63, ct: CT100 },
       { id: '9021', point: 'solar', name: 'Solar panels', short: 'Solar', role: 'RENEWABLE_SOURCE', profile: 'solar', module: 3, ch: 0, phase: 1, ratedW: 5000, maxA: 25, ct: CT30 },
-      { id: '9020', point: 'floor1.kitchen', name: 'Kitchen', short: 'Kitchen', role: 'ZONE_LOAD', profile: 'kitchen', module: 2, ch: 2, phase: 1, ratedW: 3680, maxA: 16, ct: CT30, group: 1 },
-      { id: '9010', point: 'floor1.boiler', name: 'Water heater', short: 'Water htr', role: 'HEATING_COOLING', profile: 'off', module: 1, ch: 0, phase: 1, ratedW: 2300, maxA: 10, ct: CT30, group: 1, absent: true },
-      { id: '9030', point: 'garage.charger', name: 'Car charger', short: 'Charger', role: 'EV_CHARGING', profile: 'homeEv', module: 2, ch: 0, phase: 1, ratedW: 7400, maxA: 32, ct: CT50 },
-      { id: '9031', point: 'garage.workshop', name: 'Garage', short: 'Garage', role: 'ZONE_LOAD', profile: 'garage', module: 2, ch: 1, phase: 1, ratedW: 3680, maxA: 16, ct: CT30 },
+      { id: '9020', point: 'floor1.kitchen', name: 'Kitchen', short: 'Kitchen', role: 'ZONE_LOAD', profile: 'kitchen', module: 2, ch: 2, phase: 1, ratedW: 3680, maxA: 16, ct: demoFilm() ? CT20 : CT30, group: 1 },
+      { id: '9010', point: 'floor1.boiler', name: 'Water heater', short: 'Water htr', role: 'HEATING_COOLING', profile: 'off', module: 1, ch: 0, phase: 1, ratedW: 2300, maxA: 10, ct: CT30, group: 1, ...(demoFilm() && filmState() !== 'quiet' ? { profile: 'heater' as const } : { absent: true }) },
+      { id: '9030', point: 'garage.charger', name: 'Car charger', short: 'Charger', role: 'EV_CHARGING', profile: 'homeEv', module: 2, ch: 0, phase: 1, ratedW: 7400, maxA: 32, ct: /^c9/.test(filmState() ?? '') ? CT20 : CT50 },
+      ...(filmState() === 'free' ? [] : [{ id: '9031', point: 'garage.workshop', name: 'Garage', short: 'Garage', role: 'ZONE_LOAD' as const, profile: 'garage' as const, module: 2, ch: 1, phase: 1, ratedW: 3680, maxA: 16, ct: filmState() === 'c8' ? CT100 : CT30,
+        ...(filmState() === 'c5' ? { module: 4, ch: 0 } : {}) }]),
     ],
-    free: [],
+    // Filming build `?film=free` (VIDEO-OV F3/F6): the garage's channel not yet bound — a free channel to bind.
+    free: filmState() === 'free' ? [{ module: 2, ch: 1 }] : [],
     groups: [{ id: 1, name: 'First floor' }],
     // Fridge, router, standby (~230 W) and daytime use: dishwasher, washing, home office.
     restW: (h) => 230 + (h >= 7 && h < 23 ? 260 : 0) + (h >= 10 && h < 15 ? 350 : 0),
@@ -240,21 +247,44 @@ const SITES: Record<DemoVariantId, () => DemoSite> = {
 function docsHome(site: DemoSite): DemoSite {
   const points = site.points.map((p) => (p.id === '9030' ? { ...p, inside: '9031' }
     : p.id === '9031' ? { ...p, name: 'Garage sub-panel', short: 'Garage', ratedW: 11040, maxA: 48, ct: CT50 } : p));
-  return {
-    ...site,
-    points: [
-      ...points,
+  return { ...site, points: [...points, ...NODE_POINTS] };
+}
+
+/** Two remote nodes' points (the docs build; the filming build's `?film=nodes`, VIDEO-OV F20): one node online
+ *  with two channels, one offline. */
+const NODE_POINTS: DemoPoint[] = [
       { id: '6A00', point: 'garden.shed', name: 'Garden shed', short: 'Shed', role: 'ZONE_LOAD', profile: 'shed', module: 0, ch: 0, phase: 1, ratedW: 2300, maxA: 10, ct: CT30, node: true },
       { id: '6A01', point: 'garden.pool', name: 'Pool pump', short: 'Pool', role: 'DEVICE_LOAD', profile: 'pool', module: 0, ch: 1, phase: 1, ratedW: 1100, maxA: 6, ct: CT10, node: true },
       { id: '6A10', point: 'garden.greenhouse', name: 'Greenhouse', short: 'Greenhs', role: 'ZONE_LOAD', profile: 'off', module: 0, ch: 0, phase: 1, ratedW: 2300, maxA: 10, ct: CT10, node: true, absent: true },
-    ],
+];
+
+/** A demo name in the reader's language (demoNames.*): the base translated, a phase/number suffix kept
+ *  («Heat pump L1» → «Тепловой насос L1», «EV-2»). Demo only — a real hub's names are the user's own.
+ *  Unknown names stay as written. */
+const SUFFIX = /^(.*?)((?: (?:L[123]|\d|3φ))|(?:-\d))$/;
+export function demoName(en: string): string {
+  const m = SUFFIX.exec(en);
+  const base = m ? m[1] : en;
+  const key = `demoNames.${base.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+  const tr = t(key);
+  return (tr === key ? base : tr) + (m ? m[2] : '');
+}
+
+function localise(site: DemoSite): DemoSite {
+  return {
+    ...site,
+    title: demoName(site.title),
+    groups: site.groups.map((g) => ({ ...g, name: demoName(g.name) })),
+    points: site.points.map((p) => ({ ...p, name: demoName(p.name), short: demoName(p.short) })),
+    tariff: site.tariff && { ...site.tariff, plan: demoName(site.tariff.plan) },
   };
 }
 
-/** The active variant's site. */
+/** The active variant's site, its names in the reader's language. */
 export function demoSite(): DemoSite {
   const site = SITES[demoVariant().id]();
-  return demoDocs() && demoVariant().id === 'home' ? docsHome(site) : site;
+  if (filmState() === 'nodes' && demoVariant().id === 'home') return localise({ ...site, points: [...site.points, ...NODE_POINTS] });
+  return localise(demoDocs() && demoVariant().id === 'home' ? docsHome(site) : site);
 }
 
 /** A demo point by unit id (upper-case HEX4); the legacy input key 0006 is the input. */

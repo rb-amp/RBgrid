@@ -19,7 +19,7 @@
   "logNote": "Las alarmas actuales están abajo, seguidas del registro propio del hub.",
   "offlineTitle": "el sensor no responde",
   "offlineWhere": "módulo {module}, {ch}",
-  "offlineHint": "Revisa la alimentación del módulo rbAmp y el cable I2C hasta el hub. Si no ayuda, contacta con tu instalador.",
+  "offlineHint": "Comprobar la alimentación del módulo rbAmp y el cable I2C hasta el hub. Si no se soluciona, contactar con el instalador.",
   "seenSince": "visto en este navegador desde {time} (el registro del hub no tiene fallos de sondeo de este módulo: quizá no se encontró al arrancar)",
   "lostSince": "Sin conexión con el hub desde {time}. El estado de las alarmas es desconocido: abajo se muestra el último conocido.",
   "lostNever": "Sin conexión con el hub. El estado de las alarmas es desconocido.",
@@ -39,9 +39,9 @@
   "lastRestart": "Último reinicio del hub: {time}.",
   "limitInput": "límite de entrada {w} (aviso desde el {pct} %)",
   "limitBreaker": "magnetotérmico de entrada {a} A",
-  "limitLines": "potencias nominales de línea: {n}",
-  "noLimits": "No hay límites definidos: los eventos de «por encima de la potencia nominal» no pueden darse.",
-  "setLimits": "Definir los límites",
+  "limitLines": "potencia nominal de líneas: {n}",
+  "noLimits": "Sin límites definidos: no puede haber eventos de «por encima de la potencia nominal».",
+  "setLimits": "Definir límites",
   "approach": "La entrada está cerca de su límite: {pct} % ({w} de {lim}).",
   "lineOver": "«{name}» por encima de su potencia nominal: {pct} % ({w} de {lim})."
 }

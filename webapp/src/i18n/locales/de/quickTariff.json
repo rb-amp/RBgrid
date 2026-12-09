@@ -16,6 +16,6 @@
   "saved": "Tarif auf dem Hub gespeichert ✓ Komplexe Tarife (Abgaben, mehrere Zonen) — auf der Seite „Tarife“.",
   "failed": "Der Tarif konnte nicht gespeichert werden: Der Hub hat nicht geantwortet oder abgelehnt.",
   "replaceTitle": "Den Tarif des Hubs ersetzen?",
-  "replaceBody": "Der Hub hat bereits einen umfassenderen Plan (Steuern und Abgaben, Net-Metering, Grundgebühren oder mehr Zonen). Dieser Schnelltarif ersetzt ihn. Um nur wenige Preise zu ändern, bearbeiten Sie stattdessen den Plan unter Tarife.",
+  "replaceBody": "Der Hub hat bereits einen umfassenderen Plan (Steuern und Abgaben, Net-Metering, Grundgebühren oder mehr Zonen). Dieser Schnelltarif ersetzt ihn. Zum Ändern einiger Preise stattdessen den Plan unter Tarife bearbeiten.",
   "replace": "Ersetzen"
 }

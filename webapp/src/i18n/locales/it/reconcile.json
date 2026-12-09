@@ -22,7 +22,7 @@
   "rebootNow": "Riavvia ora",
   "writtenPending": "Scritto, si applica dopo un riavvio: {n}",
   "outOfRange": "L'hub ha rifiutato «{field}»: il valore è fuori intervallo — questa sezione non è stata scritta.",
-  "invalidEdit": "Modifica non accettata — corregga il campo evidenziato in rosso",
+  "invalidEdit": "Modifica non accettata — correggere il campo evidenziato in rosso",
   "partlyApplied": "Non tutto è stato applicato. Non applicato: {list}.",
   "timeOwnPanel": "il fuso orario si salva con «Salva» nel pannello Orario",
   "domainReadOnly": "l'hub non accetta scritture in questa sezione",
@@ -33,8 +33,8 @@
   "rebootSaveBody": "L'hub legge queste impostazioni solo all'avvio: {list}. Le scriverà e si riavvierà — il collegamento torna in 20–30 secondi. La misura dell'energia non si interrompe: i moduli continuano a contare e l'hub contabilizza l'energia dell'interruzione.",
   "rebootSent": "Riavvio inviato",
   "appliedAfterReboot": "L'hub è tornato: tutto ciò che è stato scritto prima del riavvio è in vigore.",
-  "notAppliedAfterReboot": "L'hub è tornato, ma non ha accettato: {list}. Controlli queste impostazioni e le salvi di nuovo.",
-  "formsFailed": "Non tutto è stato salvato: {list} — veda quei blocchi per il motivo.",
-  "waitsRestart": "In attesa del riavvio dell'hub — {n} modifica/e ({list}). Hanno effetto dopo il riavvio.",
+  "notAppliedAfterReboot": "L'hub è tornato, ma non ha accettato: {list}. Controllare queste impostazioni e salvarle di nuovo.",
+  "formsFailed": "Non tutto è stato salvato: {list} — il motivo è indicato in quei blocchi.",
+  "waitsRestart": "In attesa del riavvio dell'hub — modifiche: {n} ({list}). Hanno effetto dopo il riavvio.",
   "rebootSaveAlso": "Anche le altre modifiche della sezione vengono scritte con esse: {list}."
 }

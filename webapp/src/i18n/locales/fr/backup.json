@@ -1,8 +1,8 @@
 {
   "title": "Point de restauration",
-  "intro": "Une copie des réglages du hub, conservée sur le hub : réglages, points, tarifs, heure, modules (sans jetons). Un seul à la fois : un nouveau remplace le précédent. Enregistrez-en un avant les grosses modifications.",
+  "intro": "Une copie des réglages du hub, conservée sur le hub : réglages, points, tarifs, heure, modules (sans jetons). Un seul à la fois : un nouveau remplace le précédent. À enregistrer avant les grosses modifications.",
   "none": "Aucun point de restauration.",
-  "unsealed": "Le point de restauration est incomplet (une sauvegarde s'est arrêtée en cours de route), donc le hub ne le restaurera pas. Enregistrez-en un nouveau.",
+  "unsealed": "Le point de restauration est incomplet (une sauvegarde s'est arrêtée en cours de route), donc le hub ne le restaurera pas. En enregistrer un nouveau.",
   "unknown": "Impossible de savoir s'il existe un point de restauration.",
   "at": "Enregistré {when} · fichiers : {n}",
   "atUnknown": "Enregistré (date inconnue) · fichiers : {n}",
@@ -16,8 +16,8 @@
   "restoreBody": "Les réglages, points et tarifs actuels sont remplacés par ceux enregistrés, puis le hub redémarre (de retour dans 20 à 30 s). La mesure d'énergie n'est pas interrompue.",
   "restored": "Fichiers restaurés : {n}. Le hub redémarre — de retour dans 20 à 30 s.",
   "failed": "Le hub n'a pas pu le faire (pas de connexion ?).",
-  "saveFailed": "Impossible d'enregistrer le point de restauration, et le précédent n'est plus utilisable. Réessayez ; si l'échec persiste, la mémoire du hub est peut-être défaillante.",
-  "incomplete": "Le point de restauration enregistré est incomplet (une sauvegarde précédente s'est arrêtée en cours de route) : le hub ne l'a pas utilisé. Rien n'a été modifié, aucun redémarrage n'est nécessaire. Enregistrez un nouveau point de restauration.",
+  "saveFailed": "Impossible d'enregistrer le point de restauration, et le précédent n'est plus utilisable. Réessayer ; si l'échec persiste, la mémoire du hub est peut-être défaillante.",
+  "incomplete": "Le point de restauration enregistré est incomplet (une sauvegarde précédente s'est arrêtée en cours de route) : le hub ne l'a pas utilisé. Rien n'a été modifié, aucun redémarrage n'est nécessaire. Enregistrer un nouveau point de restauration.",
   "restoreFailed": "La restauration s'est arrêtée en cours de route, et le hub a remis les réglages qu'il avait avant. Rien n'a été modifié, aucun redémarrage n'est nécessaire.",
   "restoredNoReboot": "Fichiers restaurés : {n}, mais la commande de redémarrage n'a pas abouti. Les réglages prendront effet après le redémarrage du hub."
 }

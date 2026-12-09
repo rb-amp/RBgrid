@@ -28,4 +28,11 @@ describe('AlarmsPanel — CT at its limit (BASIC clip / ct_warn)', () => {
     render(<MemoryRouter><AlarmsPanel groups={g} /></MemoryRouter>);
     expect(screen.queryAllByRole('link')).toEqual([]);
   });
+  it('a BASIC clamp fitted backwards is listed — the load is not metered at all, so not «No alarms»', () => {
+    const g = normalizeTelemetryFrame({ v: 1, ts: 0, freq: 50, net_pwr: 0, net_dir: 0,
+      units: { '0101': { src: 'i2c', present: true, age_s: 0.3, i: 2.6, p_act: 0, reversed: true }, '0102': { src: 'i2c', present: true, age_s: 0.3, i: 2, p_act: 430 } } } as never).units;
+    render(<MemoryRouter><AlarmsPanel groups={g} /></MemoryRouter>);
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/point/0101']);
+    expect(document.body.textContent).toMatch(/датчик перевёрнут/);
+  });
 });

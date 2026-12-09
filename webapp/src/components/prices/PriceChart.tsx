@@ -84,6 +84,18 @@ export const PriceChart: React.FC<{
   const day = (ts: number) => formatDeviceTime(clock, ts, { weekday: 'short', day: 'numeric', month: 'short' }, intlLocale());
   const byFrom = new Map(periods.map((p) => [p.from, p]));
   const baseY = H - M.b;
+  // x-axis labels: midnight carries the day («Mon 30 Nov», pt «segunda, 30/11»); an hour label that would run
+  // into a day label is left out (lang-check 03.12: «30 Nov03»). Width estimated at ~6.3 px per char at 11 px.
+  const axis = hours.map((ts) => {
+    const p = clock.parts(ts);
+    const text = p.h === 0 ? day(ts) : String(p.h).padStart(2, '0');
+    const anchor: 'start' | 'middle' | 'end' = ts >= until ? 'end' : ts <= from ? 'start' : 'middle';
+    const w = text.length * 6.3, x = xOf(ts);
+    const x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+    return { ts, midnight: p.h === 0, text, anchor, x0, x1: x0 + w };
+  });
+  const dayBoxes = axis.filter((a) => a.midnight);
+  const shown = axis.filter((a) => a.midnight || !dayBoxes.some((d) => a.x1 + 4 > d.x0 && a.x0 - 4 < d.x1));
 
   return (
     <Box ref={box}>
@@ -95,15 +107,12 @@ export const PriceChart: React.FC<{
           </g>
         ))}
         {neg && <line x1={M.l} x2={W - M.r} y1={yOf(0)} y2={yOf(0)} stroke={ds.inkMuted} strokeWidth={1} />}
-        {hours.map((ts) => {
-          const p = clock.parts(ts);
-          return (
-            <g key={ts}>
-              {p.h === 0 && <line x1={xOf(ts)} x2={xOf(ts)} y1={M.t} y2={baseY} stroke={ds.borderStrong} strokeWidth={1} strokeDasharray="3 3" />}
-              <text x={xOf(ts)} y={baseY + 14} textAnchor={ts >= until ? 'end' : ts <= from ? 'start' : 'middle'} fontSize={11} fill={ds.inkMuted}>{p.h === 0 ? day(ts) : String(p.h).padStart(2, '0')}</text>
-            </g>
-          );
-        })}
+        {axis.filter((a) => a.midnight).map((a) => (
+          <line key={`m${a.ts}`} x1={xOf(a.ts)} x2={xOf(a.ts)} y1={M.t} y2={baseY} stroke={ds.borderStrong} strokeWidth={1} strokeDasharray="3 3" />
+        ))}
+        {shown.map((a) => (
+          <text key={a.ts} x={xOf(a.ts)} y={baseY + 14} textAnchor={a.anchor} fontSize={11} fill={ds.inkMuted}>{a.text}</text>
+        ))}
         {/* periods not priced by the primary: a strip under the axis (backup / HA / the plan) */}
         {periods.filter((p) => !fromPrimary(p)).map((p) => (
           <rect key={`v${p.from}`} x={xOf(p.from)} width={Math.max(1, xOf(p.until) - xOf(p.from))} y={baseY + 20} height={5}

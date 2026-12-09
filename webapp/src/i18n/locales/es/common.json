@@ -15,7 +15,7 @@
   "yes": "Sí",
   "no": "No",
   "edit": "cambiar",
-  "adminTokenRequired": "Se necesita el token de administrador.",
+  "adminTokenRequired": "Requiere token de administrador.",
   "deviceRejected": "El dispositivo rechazó los cambios.",
   "deviceRejectedWith": "El dispositivo rechazó los cambios: {message}.",
   "approx": "≈",
@@ -23,7 +23,7 @@
   "legend": "Leyenda",
   "confirm": "Confirmar",
   "savedDemo": "Guardado (demo: solo en este navegador, no se tocó ningún hub).",
-  "sectionFailed": "No se pudo mostrar «{name}». El resto de la página funciona; recarga para volver a intentarlo.",
+  "sectionFailed": "No se pudo mostrar «{name}». El resto de la página funciona; recargar para reintentar.",
   "appliesAtOnce": "Se aplica al instante",
   "more": "Más",
   "less": "Menos"

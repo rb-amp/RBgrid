@@ -22,7 +22,7 @@
   "rebootNow": "Jetzt neu starten",
   "writtenPending": "Geschrieben, gilt nach einem Neustart: {n}",
   "outOfRange": "Der Hub hat „{field}“ abgelehnt: Der Wert liegt außerhalb des zulässigen Bereichs — dieser Abschnitt wurde nicht geschrieben.",
-  "invalidEdit": "Änderung nicht angenommen — korrigieren Sie das rot markierte Feld",
+  "invalidEdit": "Änderung nicht angenommen — das rot markierte Feld korrigieren",
   "partlyApplied": "Nicht alles wurde übernommen. Nicht übernommen: {list}.",
   "timeOwnPanel": "die Zeitzone wird mit „Speichern“ auf der Seite „Zeit“ gespeichert",
   "domainReadOnly": "der Hub nimmt für diesen Bereich keine Änderungen an",
@@ -33,7 +33,7 @@
   "rebootSaveBody": "Der Hub liest diese Einstellungen nur beim Start: {list}. Er schreibt sie und startet neu — die Verbindung ist in 20–30 Sekunden zurück. Die Energiemessung wird nicht unterbrochen: Die Module zählen weiter, und der Hub rechnet die Lücke nach.",
   "rebootSent": "Neustart gesendet",
   "appliedAfterReboot": "Der Hub ist zurück: Alles, was vor dem Neustart geschrieben wurde, ist wirksam.",
-  "notAppliedAfterReboot": "Der Hub ist zurück, hat aber nicht übernommen: {list}. Prüfen Sie diese Einstellungen und speichern Sie sie erneut.",
+  "notAppliedAfterReboot": "Der Hub ist zurück, hat aber nicht übernommen: {list}. Diese Einstellungen prüfen und erneut speichern.",
   "formsFailed": "Nicht alles wurde gespeichert: {list} — die Gründe stehen in diesen Blöcken.",
   "waitsRestart": "Warten auf einen Neustart des Hubs — {n} Änderung(en) ({list}). Sie gelten nach dem Neustart.",
   "rebootSaveAlso": "Die übrigen Änderungen des Bereichs werden mit geschrieben: {list}."

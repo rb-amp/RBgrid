@@ -1,6 +1,6 @@
 {
   "title": "Registro dell'hub",
-  "intro": "Ciò che l'hub ha registrato da sé: riavvii e relative cause, aggiornamenti, Wi-Fi, errori di interrogazione dei moduli, chiusure di ore e giorni. Le righe sono tecniche — per un tecnico o per l'assistenza; prema «Copia» quando contatta l'assistenza.",
+  "intro": "Ciò che l'hub ha registrato da sé: riavvii e relative cause, aggiornamenti, Wi-Fi, errori di interrogazione dei moduli, chiusure di ore e giorni. Le righe sono tecniche — per un tecnico o per l'assistenza; premere «Copia» quando si contatta l'assistenza.",
   "firmware": "Firmware {version} · immagine {image} · partizione {partition}",
   "showFail": "Errori",
   "showEvent": "Eventi",

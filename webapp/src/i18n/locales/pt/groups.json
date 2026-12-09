@@ -1,6 +1,6 @@
 {
   "title": "Grupos de consumo",
-  "intro": "Os grupos agrupam pontos no esquema de fluxo de energia (separadores). Adicione um ponto a um grupo na respetiva página, campo «Grupo».",
+  "intro": "Os grupos agrupam pontos no esquema de fluxo de energia (separadores). Adicionar um ponto a um grupo na página do ponto, campo «Grupo».",
   "empty": "Ainda não há grupos.",
   "name": "Nome do grupo {id}",
   "points_one": "{count} ponto",
@@ -8,5 +8,5 @@
   "remove": "Remover o grupo {name}",
   "add": "Adicionar grupo",
   "saved": "Grupos guardados no dispositivo.",
-  "orphaned": "Os grupos removidos ainda têm pontos ({names}) — aparecerão sem nome de grupo. Retire-os do grupo na página do ponto."
+  "leaveOnSave": "Os grupos removidos ainda têm pontos ({names}) — ao guardar, saem do grupo."
 }

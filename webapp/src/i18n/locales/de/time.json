@@ -46,7 +46,7 @@
   "tzUsPacific": "USA Westküste — Los Angeles",
   "useBrowserTz": "Übernehmen",
   "browserTzHint": "Zone dieses Browsers: {zone}.",
-  "unsavedHint": "Die Zone ist noch nicht gespeichert — drücken Sie „Speichern“.",
+  "unsavedHint": "Die Zone ist noch nicht gespeichert — „Speichern“ drücken.",
   "afterRebootHint": "NTP-Synchronisierung, Zeitquelle und NTP-Server gelten nach einem Neustart des Hubs; die Zeitzone gilt sofort.",
   "tzSaoPaulo": "Südamerika — São Paulo, Buenos Aires (UTC−3)",
   "tzSantiago": "Chile — Santiago (UTC−4, Sommer UTC−3)",
@@ -64,7 +64,7 @@
   "ageS": "vor {n} s",
   "ageMin": "vor {n} min",
   "ageH": "vor {n} h",
-  "ageD": "vor {n} Tagen",
-  "skew": "Die Uhr des Hubs weicht um {min} min von der dieses Geräts ab. Drücken Sie „Mit NTP synchronisieren“ oder „Zeit dieses Geräts verwenden“.",
+  "ageD": "vor {n} d",
+  "skew": "Die Uhr des Hubs weicht um {min} min von der dieses Geräts ab. „Mit NTP synchronisieren“ oder „Zeit dieses Geräts verwenden“ drücken.",
   "hubNowNoLink": "Die Uhr des Hubs wird angezeigt, sobald der Hub verbunden ist."
 }

@@ -22,7 +22,7 @@
   "rebootNow": "Redémarrer maintenant",
   "writtenPending": "Écrit, s'applique après un redémarrage : {n}",
   "outOfRange": "Le hub a refusé « {field} » : la valeur est hors plage — cette section n'a pas été écrite.",
-  "invalidEdit": "Modification non acceptée — corrigez le champ marqué en rouge",
+  "invalidEdit": "Modification non acceptée — corriger le champ marqué en rouge",
   "partlyApplied": "Tout n'a pas été appliqué. Non appliqué : {list}.",
   "timeOwnPanel": "le fuseau horaire est enregistré avec « Enregistrer » dans le panneau Heure",
   "domainReadOnly": "le hub n'accepte pas de modifications dans cette section",
@@ -33,7 +33,7 @@
   "rebootSaveBody": "Le hub ne lit ces réglages qu'au démarrage : {list}. Il les écrira puis redémarrera — la connexion revient dans 20 à 30 secondes. La mesure d'énergie n'est pas interrompue : les modules continuent de compter et le hub comble le manque.",
   "rebootSent": "Redémarrage envoyé",
   "appliedAfterReboot": "Le hub est de retour : tout ce qui a été écrit avant le redémarrage est en vigueur.",
-  "notAppliedAfterReboot": "Le hub est de retour, mais il n'a pas pris en compte : {list}. Vérifiez ces réglages et enregistrez-les à nouveau.",
+  "notAppliedAfterReboot": "Le hub est de retour, mais il n'a pas pris en compte : {list}. Vérifier ces réglages et les enregistrer à nouveau.",
   "formsFailed": "Tout n'a pas été enregistré : {list} — voir ces blocs pour la raison.",
   "waitsRestart": "En attente d'un redémarrage du hub — {n} modification(s) ({list}). Elles prennent effet après le redémarrage.",
   "rebootSaveAlso": "Les autres modifications de la section sont écrites avec elles : {list}."

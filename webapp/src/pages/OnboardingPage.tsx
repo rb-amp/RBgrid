@@ -35,6 +35,7 @@ import { useUnitsConfig } from '../hooks/useUnitsConfig';
 import { fullDisplayName } from '../entities/siteModel';
 import type { UnitEntityGroup } from '../entities/model';
 import { useConfirm } from '../components/common/ConfirmDialog';
+import { demoFilm } from '../mock/demoDocs';
 
 /** Step title phrase KEYS (titles stay English in useOnboarding — resolved with t() at render). */
 const STEP_TITLE_KEY: Record<StepKey, string> = {
@@ -64,7 +65,7 @@ const WifiStep: React.FC = () => {
       <Stack spacing={1.5}>
         <Typography variant="h6" fontWeight={700}>{t('onboarding.wifiTitle')}</Typography>
         <Typography color="text.secondary">
-          {demo ? t('onboarding.wifiDemo') : t('onboarding.wifiAddress', { address: base || t('onboarding.wifiThisDevice') })}
+          {demo && !demoFilm() ? t('onboarding.wifiDemo') : t('onboarding.wifiAddress', { address: base || t('onboarding.wifiThisDevice') })}
         </Typography>
         <Typography variant="body2" color="text.secondary">
           {t('onboarding.wifiHint')}

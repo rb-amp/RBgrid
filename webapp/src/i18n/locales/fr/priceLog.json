@@ -1,6 +1,6 @@
 {
   "title": "Prix appliqués",
-  "hint": "Le prix que le hub a retenu pour chaque période de 15 min clôturée, conservé 40 jours. Servez-vous-en pour vérifier une facture ligne par ligne.",
+  "hint": "Le prix que le hub a retenu pour chaque période de 15 min clôturée, conservé 40 jours. Permet de vérifier une facture ligne par ligne.",
   "day": "Jour",
   "csv": "Télécharger le CSV",
   "empty": "Aucune période clôturée enregistrée pour ce jour.",

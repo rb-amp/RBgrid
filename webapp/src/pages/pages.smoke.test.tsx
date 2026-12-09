@@ -164,36 +164,36 @@ describe('page smoke tests', () => {
     const first = renderPage(<DashboardPage />);
     await screen.findByText('Сегодня по часам', {}, { timeout: 4000 });
     fireEvent.click(screen.getByRole('button', { name: 'Вид' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Настроить' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Убрать «Сегодня по часам»' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Настроить' }, { timeout: 5000 }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Убрать «Сегодня по часам»' }, { timeout: 5000 }));
     fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Готово' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Готово' })).toBeNull(), { timeout: 5000 });
     expect(screen.queryByText('Сегодня по часам')).toBeNull();
     first.unmount();
     renderPage(<DashboardPage />);
-    await screen.findByRole('heading', { name: 'Обзор' });
-    await screen.findByText('Сегодня', {}, { timeout: 4000 });
+    await screen.findByRole('heading', { name: 'Обзор' }, { timeout: 5000 });
+    await screen.findByText('Сегодня', {}, { timeout: 5000 });
     expect(screen.queryByText('Сегодня по часам')).toBeNull();
     window.localStorage.clear();
-  }, 30_000);
+  }, 60_000); // ~23 s alone; past 30 s under a full run's load (05.12), as the tiles test below
 
   it('DashboardPage: one tile per appliance (the heat pump and the charger, not their phases)', async () => {
     window.localStorage.clear();
     renderPage(<DashboardPage />);
-    expect(await screen.findByText('Heat pump', {}, { timeout: 4000 })).toBeInTheDocument();
-    expect(screen.getByText('EV charger')).toBeInTheDocument();
-    expect(screen.queryByText('Heat pump L1')).toBeNull();
+    expect(await screen.findByText('Тепловой насос', {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(screen.getByText('Зарядка авто')).toBeInTheDocument();
+    expect(screen.queryByText('Тепловой насос L1')).toBeNull();
     expect(screen.getAllByText('фаз: 3').length).toBe(2);
   });
 
   it('DashboardPage: tiles keep their order; in «Настроить» a tile moves with the arrows and hides', async () => {
     window.localStorage.clear();
     renderPage(<DashboardPage />);
-    await screen.findAllByText('Kitchen', {}, { timeout: 4000 });
+    await screen.findAllByText('Кухня', {}, { timeout: 4000 });
     fireEvent.click(screen.getByRole('button', { name: 'Вид' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Настроить' }));
-    expect(await screen.findByRole('button', { name: '«Kitchen» раньше' })).toBeDisabled(); // first in the hub's order
-    fireEvent.click(screen.getByRole('button', { name: '«Kitchen» позже' }));
+    expect(await screen.findByRole('button', { name: '«Кухня» раньше' })).toBeDisabled(); // first in the hub's order
+    fireEvent.click(screen.getByRole('button', { name: '«Кухня» позже' }));
     const hideBtns = screen.getAllByRole('button', { name: 'Показана' });
     fireEvent.click(hideBtns[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
@@ -321,7 +321,7 @@ describe('page smoke tests', () => {
         </DeviceProvider>
       </ThemeProvider>,
     );
-    expect(await screen.findByRole('heading', { name: 'Heat pump' }, { timeout: 6000 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Тепловой насос' }, { timeout: 6000 })).toBeInTheDocument();
     expect(screen.getByText('Фазы прибора')).toBeInTheDocument();
     expect(screen.getAllByText(/^L[123]$/).length).toBe(3);
   }, 30_000);

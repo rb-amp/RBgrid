@@ -55,6 +55,21 @@ describe('hub → node: checks', () => {
 
 describe('hub → node: the step', () => {
   beforeEach(() => mockOta.mockReset());
+  // root 03.12: the history survives only on the statistics chip; node 2.0 reuses the internal stats region.
+  it.each([
+    ['external', /остаётся|хранится на внешнем чипе памяти/, /будет перезаписана/],
+    ['internal', /будет перезаписана/, /хранится на внешнем чипе памяти, узел его не трогает/],
+    [null, /только на плате с внешним чипом памяти/, /будет перезаписана/],
+  ])('the confirm says what happens to the history (stats_media %s)', async (media, says, never) => {
+    const { container } = render(<ConfirmProvider><HubToNodeSection target="esp32s3-n16r8" version="1.3.1" busy={false} statsMedia={media} /></ConfirmProvider>);
+    if (media === 'internal') expect(screen.getByText(/будет перезаписана/)).toBeTruthy(); // warned before any click
+    fireEvent.change(container.querySelector('input[type=file]') as HTMLInputElement, { target: { files: [fileOf(image('rbgrid_node', 9))] } });
+    fireEvent.click(await screen.findByRole('button', { name: /^(Turn into a node|Превратить в узел)$/ }));
+    const dlg = await screen.findByRole('dialog');
+    expect(dlg.textContent).toMatch(says);
+    expect(dlg.textContent).not.toMatch(never);
+    expect(dlg.textContent).toMatch(/Точки, тариф, настройки, Wi-Fi и токены/);
+  });
   it('an ESP32 hub says why; an older hub shows nothing', () => {
     view('esp32-wrover-psram');
     expect(screen.getByText(/only an ESP32-S3 hub|только хаб на ESP32-S3/i)).toBeTruthy();

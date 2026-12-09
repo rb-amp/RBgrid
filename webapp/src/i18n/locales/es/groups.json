@@ -1,6 +1,6 @@
 {
   "title": "Grupos de consumo",
-  "intro": "Los grupos agrupan puntos en el esquema de flujo de energía (pestañas). Añade un punto a un grupo en su página, campo «Grupo».",
+  "intro": "Los grupos agrupan puntos en el esquema de flujo de energía (pestañas). Añadir un punto a un grupo en su página, campo «Grupo».",
   "empty": "Aún no hay grupos.",
   "name": "Nombre del grupo {id}",
   "points_one": "{count} punto",
@@ -8,5 +8,5 @@
   "remove": "Quitar el grupo {name}",
   "add": "Añadir grupo",
   "saved": "Grupos guardados en el dispositivo.",
-  "orphaned": "Los grupos eliminados aún tienen puntos ({names}): se mostrarán sin nombre de grupo. Sácalos del grupo en la página del punto."
+  "leaveOnSave": "Los grupos eliminados aún tienen puntos ({names}): al guardar, saldrán del grupo."
 }

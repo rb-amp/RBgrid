@@ -1,6 +1,6 @@
 {
   "title": "Registo do hub",
-  "intro": "O que o próprio hub registou: reinícios e as suas causas, atualizações, Wi-Fi, falhas de leitura dos módulos, fecho de horas e dias. As linhas são técnicas — para um engenheiro ou para o apoio; prima «Copiar» ao contactar o apoio.",
+  "intro": "O que o próprio hub registou: reinícios e as suas causas, atualizações, Wi-Fi, falhas de leitura dos módulos, fecho de horas e dias. As linhas são técnicas — para um engenheiro ou para o apoio; premir «Copiar» ao contactar o apoio.",
   "firmware": "Firmware {version} · imagem {image} · partição {partition}",
   "showFail": "Falhas",
   "showEvent": "Eventos",
