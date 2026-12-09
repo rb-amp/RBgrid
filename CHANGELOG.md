@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.3.2 — not released yet (goes out with the documentation update, on the operator's word)
+## v1.3.2 — 2026-12-09
 
 ### Numbers never pass to a new owner
 - **A new point never gets a deleted point's id.** The hub keeps the highest id it has ever given and hands out the
