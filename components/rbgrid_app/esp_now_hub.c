@@ -531,6 +531,13 @@ void esp_now_hub_node_counts(int *total, int *online)
     if (total) *total = s_reg_nodes;
     if (online) *online = on;
 }
+int rbgrid_node_point_line(uint16_t unit_id)
+{
+    for (int i = 0; i < ENH_MAX_UNITS; i++)
+        if (s_units[i].used && s_units[i].last_us != 0 && rbgrid_create_espnow_unit_id(s_units[i].mac, s_units[i].ch) == unit_id)
+            return (s_units[i].flags & RBN_RT_F_BASIC) ? 0 : -1;   /* no flag says nothing: Node 2.0 doesn't send it (from node RC7 on it does) */
+    return -1;
+}
 bool esp_now_hub_unit_is_basic(uint16_t unit_id)
 {
     for (int i = 0; i < ENH_MAX_UNITS; i++)
