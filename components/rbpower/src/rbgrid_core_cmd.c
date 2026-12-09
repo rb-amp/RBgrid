@@ -465,7 +465,7 @@ static char* cmd_series(const cJSON* root)
     if (limit == 0 || limit > 720) limit = 168;
     /* Page through the ring newest first (offset 0 = newest) until the records are older than `from`: reading only the
      * newest `limit` records and filtering left every window older than them empty, so an import that pages back by
-     * time stopped after 720 hours (svc-ha, 01.12). */
+     * time stopped after 720 hours. */
     cJSON* out = NULL;
     cJSON* rows = NULL;
     uint32_t emitted = 0;
