@@ -4016,12 +4016,15 @@ esp_err_t rbamp_bridge_i2c_set_addr(uint8_t m, uint8_t addr, char *why, size_t w
 bool rbgrid_point_is_basic(uint16_t unit_id)
 {
     if (esp_now_hub_unit_is_basic(unit_id)) return true;
-    const rbpower_unit_definition_t *d = rbpower_home_get_unit_definition(unit_id);
-    if (!d || d->sources_count == 0 || d->sources[0].source_type != RBPOWER_SOURCE_I2C_SENSOR) return false;
-    uint8_t m = (uint8_t)d->device_uid;
-    if (m >= s_cfg.module_count || virt_is(m)) return false;
-    rbpower_module_desc_t md;
-    return rbpower_get_module_desc(m, &md) && !strncmp(md.model, "BASIC", 5);
+    for (uint8_t m = 0; m < s_cfg.module_count && m < RBAMP_MAX_MODULES; ++m) {   /* the bridge's own entry→point map */
+        if (virt_is(m)) continue;
+        for (uint8_t e = 0; e < s_cfg.modules[m].entry_count && e < RBAMP_MAX_ENTRIES; ++e) {
+            if (s_cfg.modules[m].entries[e].unit_id != unit_id) continue;
+            rbpower_module_desc_t md;
+            return rbpower_get_module_desc(m, &md) && !strncmp(md.model, "BASIC", 5);
+        }
+    }
+    return false;
 }
 
 /* Remove a module from the hub's configuration. Only the last-numbered module and only without points: points hold

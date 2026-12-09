@@ -33,6 +33,7 @@
 #include "esp_rom_crc.h"   /* rbgrid_core_config_version */
 #include "rbhome_types.h"
 #include "littlefs_raw.h"   /* HA discovery tombstones (/ha_tomb) */
+int __attribute__((weak)) rbgrid_node_point_line(uint16_t unit_id) { (void)unit_id; return -1; }
 #include "rbpower_constants.h"
 #include "rbpower_enums.h"
 #include "rbgrid.h"   /* RBGRID_IS_I2C_UNIT / RBGRID_I2C_GET_* — telemetry source tag */
@@ -2555,6 +2556,10 @@ char* rbgrid_json_create_sensors_list(const rbgrid_json_context_t* context) {
                 (u->definition.sources_count > 0 &&
                  u->definition.sources[0].source_type == RBPOWER_SOURCE_ESP_NOW)
                     ? "espnow" : "native_adc");         /* = fields_by_source key */
+            {   /* a node input's module line (BASIC / STD) from its live samples, as for an rbAmp module on the bus */
+                int nl = rbgrid_node_point_line(u->definition.unit_id);
+                if (nl >= 0) cJSON_AddStringToObject(s, "line", nl == 1 ? "std" : "basic");
+            }
             cJSON_AddNumberToObject(s, "channel",     src_id);
             cJSON_AddNumberToObject(s, "sensor_type", prof);
         }
@@ -3311,6 +3316,7 @@ static void rbgrid_telemetry_add_source(cJSON* obj, uint16_t unit_id) {
     } else if (is_espnow) {
         cJSON_AddStringToObject(obj, "src", "espnow");
         cJSON_AddStringToObject(obj, "src_class", "espnow");
+        { int nl = rbgrid_node_point_line(unit_id); if (nl >= 0) cJSON_AddStringToObject(obj, "line", nl == 1 ? "std" : "basic"); }
         uint8_t em = rbpower_get_unit_energy_mode(unit_id);
         static const char* emn_str[] = { "none", "on_device", "host" };
         if (em <= RBPOWER_ENERGY_MODE_HOST) {
