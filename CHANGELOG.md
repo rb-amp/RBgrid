@@ -24,6 +24,10 @@
   module once added stayed configured for good, and one taken off the bus counted as missing.
 
 ### Fixed
+- **No sign setting on a BASIC point: fit the clamp along its arrow.** A BASIC module meters one direction, so
+  `invert_sign` could only turn a correctly fitted clamp's consumption into export. The hub now refuses it on a BASIC
+  point (`409 BASIC_NO_INVERT`) and doesn't apply one set earlier, so a point where it was ticked reads right again from
+  the update on. What was booked as export before the update stays as it was. `invert_sign` stays for STD modules.
 - **Nodes keep talking to the hub after it joins another Wi-Fi channel.** Node peers followed the start-up channel;
   when the hub's Wi-Fi moved to another channel, every send to the node failed until a restart.
 - **Home Assistant history import past 720 hours.** The series reader read only the newest records, so older time

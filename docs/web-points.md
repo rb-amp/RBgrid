@@ -91,6 +91,7 @@ Two things that do go wrong:
 
 - **`invert_sign` left over from an older firmware.** Before v1.1.5 a Generation point needed it to read production at all. After updating, clear it (`POST /api/v1/units/<id> {"invert_sign": false}`) or the point reads consumption again: `invert_sign` still flips the result on top of the role.
 - **The wrong kind of channel.** A BASIC module's channels count **consumption only** — they don't see export — which is why **Generation** and **Storage** aren't offered on them. Production needs a channel that measures direction. Which modules measure direction: [the rbAmp module guide](https://www.rbamp.com/products/modules/which-one).
+- **On a BASIC module, fit the clamp along its arrow: there is no sign setting for it.** A BASIC channel meters one direction, so turning the sign round could only make a correctly fitted clamp's consumption read as export. From firmware 1.3.2 the hub refuses `invert_sign` on a BASIC point (`409 BASIC_NO_INVERT`) and ignores one set earlier. `invert_sign` is for STD modules, which measure both directions.
 
 ### Phase
 
