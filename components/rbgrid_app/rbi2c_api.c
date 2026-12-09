@@ -93,15 +93,17 @@ static esp_err_t i2c_post(httpd_req_t *req)
     else if (sscanf(tail, "modules/%u/address", &m) == 1 && strstr(tail, "/address")) op = "address";
     else if (sscanf(tail, "modules/%u/bus", &m) == 1 && strstr(tail, "/bus")) op = "bus";
     else if (sscanf(tail, "modules/%u/drdy", &m) == 1 && strstr(tail, "/drdy")) op = "drdy";
+    else if (sscanf(tail, "modules/%u/remove", &m) == 1 && strstr(tail, "/remove")) op = "remove";
+    else if (!strcmp(tail, "address")) op = "address";   /* a module not added: {bus, from, to} */
     else if (!strcmp(tail, "modules")) op = "add";
     else if (sscanf(tail, "buses/%u", &bus) == 1) op = "pins";
     if (!op) {
         cJSON_Delete(b);
-        return send_err(req, "404 Not Found", "ROUTE", "scan | modules | modules/<m>/address | modules/<m>/bus | buses/<b>");
+        return send_err(req, "404 Not Found", "ROUTE", "scan | modules | modules/<m>/address | modules/<m>/bus | modules/<m>/remove | address | buses/<b>");
     }
     cJSON_DeleteItemFromObject(b, "op");
     cJSON_AddStringToObject(b, "op", op);
-    if (!strcmp(op, "address") || !strcmp(op, "bus") || !strcmp(op, "drdy")) {
+    if (strcmp(tail, "address") && (!strcmp(op, "address") || !strcmp(op, "bus") || !strcmp(op, "drdy") || !strcmp(op, "remove"))) {
         cJSON_DeleteItemFromObject(b, "module");
         cJSON_AddNumberToObject(b, "module", m);
     }
