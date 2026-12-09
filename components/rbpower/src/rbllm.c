@@ -4232,7 +4232,7 @@ static cJSON *i2c_fail(rbllm_cx_t *cx, cJSON *rep, int st)
     else if (strstr(msg, "not present")) code = "module_not_found";
     else if (strstr(msg, "not confirmed by UID") || strstr(msg, "may still answer")) code = "module_silent";
     else if (strstr(msg, "out of 0x08")) code = "address_out_of_range";
-    if (strstr(msg, "still has points")) return fail(cx, "conflict", msg, "Delete the module's points first (list_points shows them), then remove the module.");
+    if (strstr(msg, "still has points")) return fail(cx, "conflict", msg, "Delete the module's points first (list_module_inputs shows them; delete_point), then remove the module.");
     if (strstr(msg, "only the last module") || strstr(msg, "default module and stays")) return fail(cx, "conflict", msg, NULL);
     if (strstr(msg, "is not running") || !strcmp(msg, "ESP_ERR_INVALID_STATE"))
         return fail(cx, "conflict", "I2C bus 1 is not running: it has no pins yet, so nothing on it can be scanned, added or read",
@@ -5418,7 +5418,8 @@ char *rbllm_manifest_json(void)
         bool ds = fm || !strcmp(TOOLS[i].name, "add_module") || !strcmp(TOOLS[i].name, "set_module_address") ||
                   !strcmp(TOOLS[i].name, "set_bus_pins") || !strcmp(TOOLS[i].name, "restart_hub") || !strcmp(TOOLS[i].name, "delete_point") ||
                   !strcmp(TOOLS[i].name, "set_module_bus") || !strcmp(TOOLS[i].name, "node_action") ||
-                  !strcmp(TOOLS[i].name, "set_clock") || !strcmp(TOOLS[i].name, "set_module_drdy") || !strcmp(TOOLS[i].name, "set_point_slug");
+                  !strcmp(TOOLS[i].name, "set_clock") || !strcmp(TOOLS[i].name, "set_module_drdy") || !strcmp(TOOLS[i].name, "set_point_slug") ||
+                  !strcmp(TOOLS[i].name, "remove_module");
         bool ro = !fm && (TOOLS[i].scope == RBLLM_SCOPE_READ || !strncmp(TOOLS[i].name, "get_", 4) || !strcmp(TOOLS[i].name, "propose_config") ||
                   !strcmp(TOOLS[i].name, "list_config_versions"));   /* config scope but no change */
         cJSON_AddBoolToObject(an, "readOnlyHint", ro);
