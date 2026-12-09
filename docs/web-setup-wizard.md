@@ -18,7 +18,7 @@ The wizard has seven steps:
 
 - Move with **Back** and **Next**. Optional steps also have **Skip**.
 - Nothing is blocked. If a required step isn't finished, the forward button reads **Continue** instead of **Next**, and the wizard shows: "This step isn't finished yet. You can finish it now or continue and come back later."
-- The step list at the top is clickable, so you can jump to any step. On a phone it shows "Step n of 7" and a progress bar instead.
+- The step list at the top is clickable, so you can jump to any step. On a phone it shows "Step n of 7" — "of 8" on a hub that counts the nodes step — and a progress bar instead.
 - A finished step gets a tick. Optional steps get their tick once you've moved past them.
 - Each time you open the wizard, it reads the current state from the hub, so finished steps show as finished. The step you were on is remembered in this browser only; another browser starts again at step 1.
 

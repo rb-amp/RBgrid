@@ -71,6 +71,12 @@ Pick lean unless you are using fields that only full carries. A dashboard showin
 does not need full, and the difference is bytes over your network every few seconds, for as long as the client
 runs.
 
+🔴 **With Home Assistant over MQTT, use full.** The profile is the hub's, not the client's, so it
+applies to the discovery frames too: on lean the energy fields are left out, the discovery messages
+carry `expire_after: 30`, and the hub's Energy In and Energy Out go *unavailable* half a minute
+later — the Energy dashboard stops with them, and nothing says why.
+→ [Home Assistant discovery](hub-mqtt.md#home-assistant-discovery)
+
 ---
 
 ## Reading what arrives

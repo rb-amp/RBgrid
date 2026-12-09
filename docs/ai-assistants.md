@@ -173,6 +173,7 @@ grows with firmware. → [What an AI assistant reads and changes](ai-tools.md)
 - Pair an AI assistant, step by step → [Connect an AI assistant](ai-connect.md)
 - What must run on your own computer → [Where an AI assistant runs](ai-clients.md)
 - What the hub offers and what it will let an AI assistant change → [What an AI assistant reads and changes](ai-tools.md)
+- What a session on a working hub actually finds → [Finding where the money goes](web-ai-analysis-session.md)
 - Installing the bridge in one particular app, as we walked it → [Claude Desktop](ai-client-claude-desktop.md) — so far the only app we have walked ourselves, on Windows
 
 ## Troubleshooting

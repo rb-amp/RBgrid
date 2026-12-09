@@ -4,9 +4,13 @@
 
 A **remote node** is a small ESP32 board with its own rbAmp modules. It measures where an I2C cable from the hub can't reach: a garage, a pool pump, a water heater in the basement, a sub-panel in an outbuilding. It sends its readings to the hub by radio, over **ESP-NOW**. The node is not on your Wi-Fi network and has no address of its own: it talks to its hub only. Its channels become ordinary **points** on the hub, with live values, history and cost like any other point.
 
-This page is the complete documentation of nodes: the board and modules, wiring, flashing, pairing, how a node keeps time and energy, what the app shows, the hub's API and MQTT topics, and what to do when something is off. Remote nodes need hub firmware **v1.1.7 or later** and web app 1.1.7 or later. On a hub with older firmware the app shows no Nodes section at all; "Remote nodes are not available in this hub firmware." appears only for a hub whose firmware image can't run nodes.
+This page documents the node that runs firmware **1.x** on a classic ESP32 end to end: the board and modules, wiring, flashing, pairing, how a node keeps time and energy, what the app shows, the hub's API and MQTT topics, and what to do when something is off. **Node 2**, the ESP32-S3 node that came with package 1.3.1, shares the pairing and the app screens but has its own board, its own capacity and its own way of being updated; where the two differ, it is said on the line. Remote nodes need hub firmware **v1.1.7 or later** and web app 1.1.7 or later. On a hub with older firmware the app shows no Nodes section at all; "Remote nodes are not available in this hub firmware." appears only for a hub whose firmware image can't run nodes.
 
-A node is a sender. It has no display, no web page and no history you can read, and it has no update over the air: you flash it over USB. From firmware 1.5 it does keep finished 15-minute periods in its own flash until the hub has them — that is a queue, not a record you can open. The hub does the rest.
+A node is a sender. It has no display, no web page and no history you can read. From firmware 1.5 it does keep finished 15-minute periods in its own flash until the hub has them — that is a queue, not a record you can open. The hub does the rest.
+
+**How its firmware is updated depends on which node you have.** A **Node 2** on an ESP32-S3 takes its updates from the hub: from package 1.3.1 the hub hands it the application image **over the radio**, with the progress and the result shown as it goes, and Home Assistant offers the same update as an entity of its own. **You** flash that node once, from your own computer over USB, and after that the hub carries every update. A node on firmware **1.x**, on a classic ESP32, has no receiver for a radio update — **you** flash it from your computer every time, and hub 1.3.1 changes nothing for it.
+
+🔸 The hub never writes a node over a cable: the only thing it can do is send an application image over the radio. Every USB flash, first or later, is you at the node with your own computer.
 
 > For any work inside an electrical panel, call a qualified electrician.
 
@@ -14,13 +18,13 @@ A node is a sender. It has no display, no web page and no history you can read, 
 
 | | Requirement |
 |---|---|
-| **Node board** | An original **ESP32** module with **4 MB flash**. PSRAM is not needed. On v1.1.7 the node firmware is built and tested for the original ESP32 only: ESP32-S2, S3 and C3 boards are not built for and not tested. |
+| **Node board** | Node firmware **2.0** runs on an **ESP32-S3** and takes up to eight modules and 16 inputs; the table below describes node firmware **1.5** on an original ESP32, which is unchanged and still supported. An original **ESP32** module with **4 MB flash**. PSRAM is not needed. On v1.1.7 the node firmware is built and tested for the original ESP32 only: ESP32-S2, S3 and C3 boards are not built for and not tested. |
 | **rbAmp modules on the node** | Up to **three** modules on the node's I2C bus, at addresses `0x50`, `0x51` and `0x52` (the module's own setting); SDA is GPIO 25 and SCL is GPIO 26. The hub uses up to **four** current channels per node. |
 | **A voltage input on the node** | On v1.1.7 a node records energy only when one of its modules measures voltage. A current-only module on a node gives live current, but no 15-minute periods, so no history and no cost. Fit a **single-phase rbAmp set with a voltage input**. |
 | **Phases** | On v1.1.7 a node measures single-phase points only. There is no phase grouping on a node and no "use as the three-phase input": that is for a module on the hub. An STD-U3I3 on a node is untested. |
 | **The hub** | Firmware v1.1.7 or later, connected to your Wi-Fi. The hub's radio for nodes runs on the same channel as your router; a hub with no Wi-Fi can't run nodes. One hub takes up to **six** nodes. |
 | **History slots** | Node points share the hub's history slots with the hub's own points; they don't add to them. The Nodes section shows "History: *used* of *n* points in use" before you pair. |
-| **A computer with USB** | For flashing the node, and for every later update of the node firmware. |
+| **A computer with USB** | Yours, with a cable to the node. For a **Node 2**: the first install only — after that the hub sends updates over the radio (package 1.3.1 and later). For a node on firmware **1.x**: every update, every time. |
 | **Current clamps** | As for a module on the hub; the clamp model is set per channel from the hub (see [Node settings](#node-settings)). |
 
 ## Wiring the node
@@ -45,7 +49,7 @@ With the board in download mode and esptool installed (`pip install esptool`), w
 python -m esptool --chip esp32 -p <PORT> -b 460800 write_flash 0x1000 bootloader.bin 0x8000 partition-table.bin 0x10000 rbgrid-node_vX.Y.Z.bin
 ```
 
-> ⚠️ **Updating a node to firmware 1.5 writes all three files, not the application alone.** 1.5 adds the flash partition the kept periods live in. A node given only the new application runs 1.5 with nowhere to keep them and falls back to eight periods in memory, and the card does not say so. Writing all three is also what you want for any later update: it costs nothing, and a node paired under 1.4 does not need pairing again.
+> ⚠️ **Flashing a node to firmware 1.5 over USB writes all three files, not the application alone.** 1.5 adds the flash partition the kept periods live in. A node given only the new application runs 1.5 with nowhere to keep them and falls back to eight periods in memory, and the card does not say so. Whenever you go to the node with a cable, write all three: it costs nothing, and a node paired under 1.4 does not need pairing again.
 
 Building the firmware yourself, and the pins to change if your board wires I2C differently, are in `node/README.md` of the RBgrid repository.
 

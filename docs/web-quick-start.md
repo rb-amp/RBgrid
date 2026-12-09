@@ -11,7 +11,7 @@ This page takes the shortest path: one hub and one rbAmp **STD-UI1** energy mete
 | **A board of your own** — an **ESP32** or **ESP32-S3** with PSRAM and **16 MB** flash. Both matter, so check a board you already have with `esptool.py -p <PORT> flash_id` before you erase it. You also need a computer with Python (for esptool) and `curl`. | You flash the firmware yourself. |
 | **An RBgrid hub board**, which comes with the firmware already on it. | **Skip step 2.** Power it over USB and go to step 3. |
 
-> 🔴 **If your hub came with the firmware on it, do not flash it.** Step 2 erases the board, and on a ready hub there is nothing to gain by it — the image it ships with is the release image, and later versions arrive over the air.
+> ⚠️ **If your hub came with the firmware on it, do not flash it.** Step 2 erases the board, and on a ready hub there is nothing to gain by it — the image it ships with is the release image, and later versions arrive over the air.
 
 > For any work inside an electrical panel, call a qualified electrician.
 
@@ -28,7 +28,7 @@ Details: [Hardware](https://www.rbgrid.io/hardware), the rbAmp STD wiring guide.
 
 ## 2. Flash the firmware — only on a board of your own
 
-Download the four files from the [latest release](https://github.com/rb-amp/RBgrid/releases/latest) and run the esptool command from the release notes. → [Build & flash](https://www.rbgrid.io/source/build)
+Download the release archive, unpack it and run one esptool command: the firmware and the web app go on together, and no toolchain is involved. → [Flash the released image](https://www.rbgrid.io/source/build#flash-the-released-image)
 
 An RBgrid hub board arrives flashed: power it over USB and go on to step 3.
 

@@ -46,10 +46,10 @@ More: [Hardware](https://www.rbgrid.io/hardware) and the rbAmp STD wiring guide.
 
 ## Step 2. Flash the hub — only on a board of your own
 
-> 🔴 **An RBgrid hub board comes with the firmware already on it.** Skip this step: power it over USB and go
+> ⚠️ **An RBgrid hub board comes with the firmware already on it.** Skip this step: power it over USB and go
 > to step 3. Flashing it would erase a board that is already ready, and new versions arrive over the air.
 
-Download the four firmware files from the [latest release](https://github.com/rb-amp/RBgrid/releases/latest): `bootloader.bin`, `partition-table.bin`, `ota_data_initial.bin` and `main_release.bin`. Connect the board over USB and run the `esptool` command from the release notes. It writes all four files at their addresses. → [Build & flash](https://www.rbgrid.io/source/build)
+Download the release archive, connect the board over USB and run the one `esptool` command that ships inside it: the bootloader, the partition table, the OTA data, the firmware and the web app go on together. → [Flash the released image](https://www.rbgrid.io/source/build#flash-the-released-image)
 
 After flashing, the hub restarts and opens its own Wi-Fi network for setup.
 **On an ESP32-S3 board, the green light says where the hub is in all this.** A slow blink means it is running its own Wi-Fi and waiting for your settings, a fast blink means it is joining your network, and a short flash every few seconds means it is up and running. A red light counting out groups of flashes means something needs attention. → [Status lights](web-settings.md#status-lights)

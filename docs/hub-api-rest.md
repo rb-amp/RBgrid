@@ -158,6 +158,17 @@ A refused pin comes back as `{"status":"error","message":…}` with the reason t
 it is a boot strap pin, the console UART, or otherwise spoken for. Read the message rather than retrying: the
 same pin will be refused again.
 
+The modules on the buses, all with the admin token:
+
+| Route | Body | What it does |
+|---|---|---|
+| `POST /api/v1/i2c/scan` | `{"bus": 0}` | every device that answers on the bus, with the rbAmp model and whether it is added (`module`) or not (`null`) |
+| `POST /api/v1/i2c/modules` | `{"bus": 0, "addr": 80}` | adds the module at that address; up to eight per hub, on either bus |
+| `POST /api/v1/i2c/modules/<m>/address` | `{"addr": 81}` | writes a new address into an added module, checked by its unique ID; the address must be free on its bus |
+| `POST /api/v1/i2c/address` | `{"bus": 0, "from": 80, "to": 81}` | **from 1.3.2:** the same for a module that answers but is not added. The target may be the address of an added module that is absent: that module then joins at once (a module moved to `0x50` becomes the hub's default module 0) |
+| `POST /api/v1/i2c/modules/<m>/remove` | — | **from 1.3.2:** takes the module out of the configuration, so it no longer counts as missing. Only the last-numbered module, not module 0, and only when it has no points: delete them first |
+| `POST /api/v1/i2c/modules/<m>/bus` | `{"bus": 1}` | the module's cable moved to the other bus at the same address; its points and history stay |
+
 ### The status lights
 
 `GET /api/v1/led` returns the current mode and what the lights are showing. `POST /api/v1/led` sets the mode —

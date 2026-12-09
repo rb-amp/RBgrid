@@ -76,6 +76,7 @@ token, and every assistant is paired with a six-digit code shown in the app.
 - [Where an AI assistant runs](ai-clients.md) — the bridge on your own computer, what it needs, and why a phone or a browser cannot do it.
 - [What an AI assistant reads and changes](ai-tools.md) — the manifest is the list; read-only mode.
 - [Set up a hub by talking to it](ai-first-setup.md) — modules, points and a tariff from a chat.
+- [Finding where the money goes](web-ai-analysis-session.md) — a session on a hub that has been measuring for a while: which questions it answers, and which only partly.
 
 **One app, walked by hand**
 - [Claude Desktop](ai-client-claude-desktop.md) — the install we did ourselves, start to finish, on Windows.

@@ -12,7 +12,7 @@ straight to it.
 
 | Section | Address | Panels |
 |---|---|---|
-| **Site** | `#/config/site` | Site · Mains · Consumer groups · Charging stations · a card linking to Tariffs and to Points |
+| **Site** | `#/config/site` | Site · Mains · Consumer groups · Charging stations · **Tariff**, a card linking to Tariffs and to Points |
 | **Interface** | `#/config/ui` | Interface — language, formats, theme, and the density choice **Roomy** or **Compact** |
 | **Network & time** | `#/config/network` | Wi-Fi · Hub access point · Time |
 | **Integrations** | `#/config/integrations` | Home Assistant (MQTT) · Telemetry · a card linking to AI assistants |
@@ -26,7 +26,7 @@ Some panels appear only when your hub supports the feature; each section below s
 Three things moved. **Status** and **Connection** are now one **Wi-Fi** card, with *Join another network*
 under the link you have. **Site scenario** is gone: the standard Overview follows what is actually connected
 instead of asking you, so there is no scenario to choose anywhere in the app. And Settings has no **Points**
-panel any more — points live on their own page, which the card in **Site** links to.
+panel any more — points live on their own page, and the **Tariff** card in **Site** is what takes you there.
 
 ![Settings: the sections down the left, with Site open](https://www.rbgrid.io/assets/img/webapp-docs/wa-settings-groups.webp)
 
@@ -153,17 +153,14 @@ The light/dark theme isn't in Settings: its switch is at the bottom of the left 
 
 Always shown. The time zone, the time servers (SNTP) and setting the hub's clock from your browser. The panel says: "NTP sync, the time source and the NTP server apply after a hub restart; the time zone applies at once." See [Time](web-time.md).
 
-## Tariff
+## Tariff and Points
 
-![Settings: the Tariff panel](https://www.rbgrid.io/assets/img/webapp-docs/wa-settings-tariff.webp)
+![Settings: the Tariff card in Site, with «Open "Tariffs"» and «Open "Points"»](https://www.rbgrid.io/assets/img/webapp-docs/wa-settings-tariff.webp)
 
-Always shown. A link card: the tariff plan, its zones and prices are set on the **Tariffs** page. **Open "Tariffs"** takes you there. See [Tariffs](web-tariffs.md).
-
-## Points
-
-![Settings: the Points panel](https://www.rbgrid.io/assets/img/webapp-docs/wa-settings-points.webp)
-
-Always shown. A link card: each point's name, role, phase, nominals and the input limit are set on that point's page under **Points**. **Open "Points"** takes you there. See [Points](web-points.md).
+Always shown, in **Site**. Neither the tariff nor a point is set here: the card exists to say where they are
+set and to take you there. The tariff plan, its zones and prices are on the **Tariffs** page — **Open
+"Tariffs"**. Each point's name, role, phase, nominals and input limit are on that point's own page under
+**Points** — **Open "Points"**. See [Tariffs](web-tariffs.md) and [Points](web-points.md).
 
 ## Telemetry
 
@@ -347,6 +344,12 @@ The panel also lists what to pick in Home Assistant's **Energy** dashboard:
 
 Topics, discovery and the command channel: see [MQTT broker](hub-mqtt.md).
 
+## AI assistants
+
+Always shown, in the **Integrations** section. A link card, like Tariff and Points: pairing an assistant with the hub, and
+what it is allowed to do, are set on their own page, and the card's button opens it. See [AI
+assistants](ai-assistants.md).
+
 ## Security
 
 ![Settings: the Security panel](https://www.rbgrid.io/assets/img/webapp-docs/wa-settings-security.webp)
@@ -416,6 +419,12 @@ Wi-Fi, settings, points, tariff, tokens, history and the installed web app are k
 
 > ⚠️ **Give the hub a minute before you restart it.** For about a minute after an update the new firmware is still unconfirmed, and a restart inside that minute — by hand or by pulling the power — rolls the hub back to the firmware it had before. Wait until the app confirms the new version.
 
+## Setup wizard
+
+Always shown, in the **Device** section. A link card: the wizard walks a new hub through the connection, the site and time,
+the sensors, the tariff and the integrations, and the card's button opens it. You can run it at any time, not
+only on a new hub. See [First setup: the wizard](web-setup-wizard.md).
+
 ## Administration
 
 ![Settings: the Administration panel](https://www.rbgrid.io/assets/img/webapp-docs/wa-settings-admin.webp)
@@ -435,7 +444,7 @@ Always shown.
 - An API token is set on the hub. Enter it in **Security**.
 
 **The app can't reach the hub after a change**
-- If you changed the Wi-Fi network, the hub may now have another address. Join its own access point, `rbgrid-<id>`, and check **Status**.
+- If you changed the Wi-Fi network, the hub may now have another address. Join its own access point, `rbgrid-<id>`, and read its address off the **Wi-Fi** card.
 
 **Settings went wrong after an experiment**
 - If you saved a restore point earlier, use **Restore and restart**. Save one before the next experiment.

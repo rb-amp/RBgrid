@@ -175,7 +175,7 @@ From v1.3.0 the block also carries a **Yesterday** line.
 
 One tile per metered **line** (the input and the voltage module aren't tiles), the ones answering first, then by power. Each tile shows an icon guessed from the point's name, the name, its power (Money mode: ≈ cost per hour) and its voltage and current. Click a tile to open that point (see [Points](web-points.md)).
 
-A status word appears only when something deviates: **offline**, **no such channel on the module**, **clipping**, **sensor limit**, or **sensor reversed — not metered** for a basic module wired backwards.
+A status word appears only when something deviates: **offline**, **no such channel on the module**, **clipping**, **sensor limit**, or **sensor reversed — not metered** for a basic module **wired to the hub** and fitted backwards. 🔸 Behind a remote node that word does not appear on firmware 1.3.1: the point reads as exporting instead, and the circuit goes unmetered without a warning. → [First measurements](web-first-measurements.md)
 
 A ≈ before a line's power means it's an estimate: a multi-phase line measured with one current sensor is multiplied by the number of its conductors.
 
@@ -202,9 +202,7 @@ The export figure now has a colour of its own, so import and export read apart a
 
 All points including the input: **Point**, **Role**, **P** (Money mode: ≈ per hour), **Trend** (power since you opened the page), **Today** and **Status**. The input's Today matches the Today card; a solar point shows its output. Besides the tile statuses, a line can show **high · {pct}%** (above 80 % of its rating) or **above rating**.
 
-### Tariff today
-
-![«Tariff today»: the day's zones and the current one](https://www.rbgrid.io/assets/img/webapp-docs/wa-dashboard-tariff-ribbon.webp)
+### Tariff · today
 
 ![«Tariff · today»: the day's zones and the current one](https://www.rbgrid.io/assets/img/webapp-docs/wa-dashboard-tariff-ribbon.webp)
 
@@ -232,7 +230,7 @@ From v1.3.0 **close to its limit** starts at **80 %**, the same rule the Events 
 
 ### Input against its limit
 
-The big figure is the input power against your **input limit**, with a bar, "{pct}% of limit" and the **headroom** left. Above 92 % the bar is marked **near limit**, above 100 % **above limit**.
+On the board this block is headed **Grid input vs limit** (**Add a block** lists it under the name above). The big figure is the input power against your **input limit**, with a bar, "{pct}% of limit" and the **headroom** left. Above 92 % the bar is marked **near limit**, above 100 % **above limit**.
 
 The limit is the smaller of two values from the input point's settings: its rated power, and what its breaker passes (amps × nominal voltage × number of conductors, 230 V if no nominal voltage is set).
 
@@ -252,7 +250,7 @@ From v1.3.0 the big figure is always in kilowatts; with money showing, the hourl
 
 One row per line: **Line**, **Phase**, **P**, **≈ per hour** (with a tariff; first in Money mode), **I**, **Today** (output for generation, import for the others), **Load** and **Status**.
 
-**Load** is the line's power against its rated power. The status appears only on a deviation: offline, no such channel on the module, clipping, sensor limit, **high** (above 80 % of rating) or **above limit** (above 100 %). Generation lines have no load status.
+**Load** is the line's power against its rated power. The status appears only on a deviation: offline, no such channel on the module, clipping, sensor limit, **high** (above 80 % of rating) or **above rating** (above 100 %). Generation lines have no load status.
 
 From v1.3.0 the table has a **Month to date** column, keeps a stable row order, and reads **normal** where it used to leave the status blank.
 
@@ -435,7 +433,7 @@ Before 3 nights are in, the block reads "Standby use: collecting data — {n} of
 
 ### Find vampires
 
-![«Find vampires»: measure one device's standby draw](https://www.rbgrid.io/assets/img/webapp-docs/wa-dashboard-find-vampires.webp)
+![The guided standby test that «Find vampires» opens](https://www.rbgrid.io/assets/img/webapp-docs/wa-dashboard-find-vampires.webp)
 
 **Find vampires** opens a short guided test that finds devices on standby from the steps they leave in the live input power:
 

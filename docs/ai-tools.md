@@ -9,8 +9,12 @@ when a connection is made, so a restarted bridge reads the current list.
 This page describes the **kinds of thing** that are there, which do not change when a new one is added.
 
 **If you are writing your own client**, that manifest answers more than *what*: every tool in it says what it
-takes, and nearly all of them say what they give back — so neither has to be found out by trial. The hub serves
-it to a token; without one it answers 401.
+takes, and all but one say what they give back — so neither has to be found out by trial. The hub serves it to a
+token; without one it answers 401.
+
+On firmware **v1.3.0** the one exception is the tool that lists ESP-NOW nodes: it says its reply is an object and
+nothing more. That is a known gap rather than something you are reading wrong, and the next firmware release
+closes it.
 
 > 🔸 **Two things worth knowing before you start, because both cost an hour to discover.** The extension file
 > you install — the bridge's own bundle — carries **no tool list at all**: the tools come from the hub, so the
@@ -70,8 +74,9 @@ before it happens, in the same conversation; and a proposal never used simply ex
 
 ### Setup actions — done when you ask
 
-Adding a module on either bus, moving a module to another address, creating, moving or deleting a point, setting
-the pins of the second bus, restarting the hub.
+Adding a module on either bus, moving a module to another address (an added one, or from 1.3.2 one that answers on
+the bus but is not added), taking the last module out of the configuration (from 1.3.2), creating, moving or
+deleting a point, setting the pins of the second bus, restarting the hub.
 
 **These take effect at once.** There is no diff and no confirmation from the hub: you asked, and it was done. Some
 apps will ask you first on their own, because the hub marks these as actions that change things — but that is
@@ -110,7 +115,7 @@ A restore never creates, deletes or moves points.
 | What went wrong | What to do | What happens to the history |
 |---|---|---|
 | The point is on the wrong input | Ask to **move** it | Kept. The id, name, role and recorded history stay; only the input changes |
-| The point should not exist | Ask to **delete** it | 🔴 **Erased.** The hub frees the history slot, and what that point recorded is gone |
+| The point should not exist | Ask to **delete** it | ⚠️ **Erased.** The hub frees the history slot, and what that point recorded is gone |
 | The clamp rating was wrong | Ask to set the right one | Applies from that moment. Records already written are **not** recalculated, so the old readings stay as they were measured |
 | A settings change was wrong | Restore, one step at a time | Settings only; the recorded measurements are untouched |
 
@@ -128,9 +133,30 @@ Five things look like mistakes and are not.
 
 - **Energy and cost for the current hour are behind.** They are updated every fifteen minutes, so the last few minutes
   may not be in the answer yet. Live readings are not behind — they are the current moment.
-- **There is nothing finer than an hour.** Ask for a shorter period and you still get hours.
+- **For energy and cost there is nothing finer than an hour.** Ask for a shorter period and you still get
+  hours. Peaks and prices are the exception — those are kept per **15-minute period**, and an answer about
+  them carries that period.
 - **Cost rounds to the cent.** Over a short period that is 0.00 or 0.01, and nothing is wrong.
-- **Anomaly detection stays quiet on a new installation.** It needs about ten full days of recorded history. Silence then means *not enough history*, not *nothing is wrong*.
+- **Anomaly detection needs history, and its two checks need different history.** It is a tool an assistant
+  has; the app has no anomaly search of its own. *Unusual day* compares a day with that point's 30-day average
+  and needs **10 closed days of daily records** — today does not count. *Night standby rise* compares the last
+  seven days with the seven before, counting only the hours whose middle falls between 01:00 and 05:00, and needs
+  **at least eight such hours in each of those two weeks**. Both thresholds are the same on every hub, and both
+  are per **point**: a point you added yesterday has no history even though the hub has plenty.
+
+  > ⚠️ **It is records, not days on the calendar.** A hub switched on for two hours each afternoon will never
+  > collect night hours, so the night check will never have enough — waiting longer does not help.
+
+  **Reading the answer, which is the part worth knowing:** the hub does not simply go quiet when it has too
+  little. It returns no findings, marks the answer as having gaps, counts how many checks had enough history, and
+  says in words what is missing. So an **empty answer with that count above nought means the checks ran and found
+  nothing** — all is well. The one case where silence does hide a gap: the note appears only when *no* check had
+  enough data anywhere, so if an older point has enough and a new one does not, you hear nothing about the new
+  one.
+
+  > ⚠️ **On firmware 1.3.0 the hub's own note to an assistant says the night check needs fourteen days of hours.**
+  > That is wider than the check really is, so an assistant may tell you to wait longer than you have to. A later
+  > firmware corrects the note; the check itself is unchanged.
 - **In live values, power is not voltage times current.** Two reasons, and both are normal. A module averages
   current, voltage and power separately, so the three figures in one answer are not three parts of one
   multiplication. And on a load that is not purely resistive, active power is below apparent power anyway — that
@@ -162,6 +188,8 @@ off now; tell me which channel sees it."*
 23:00 to 07:00."* · *"Set the time zone to Europe/Berlin."*
 
 An assistant with `read` will answer the first two groups and tell you it cannot do the third.
+
+→ A worked session that uses the first group on a hub with months of records: [Finding where the money goes](web-ai-analysis-session.md)
 
 ## Not paired yet?
 

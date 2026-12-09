@@ -34,6 +34,12 @@ The rules need the hub's clock to be set, and they use the hub's own time zone t
 
 Up to **eight** rules, each with a name you choose, and each switchable on and off on its own. A name is at most **23 bytes** as the hub stores it — the app says so plainly, and a Cyrillic letter counts as two.
 
+**From 1.3.2 a rule's number is the hub's.** A new rule gets a number no rule has had before, so a rule created
+after a deletion never takes over what pointed at the deleted one — an entity in Home Assistant, an automation
+that switches a load on its window. Send a new rule without `id`; an `id` that names an existing rule edits it,
+and a rule sent without `id` keeps the number of the existing rule with the same name and kind. Read the rules
+back after saving to see the numbers given. Rules saved by 1.3.1 keep their numbers.
+
 ### Price below a level
 The app calls it **Price below a level**. You give a price at or below which the window **opens**, and a price at or above which it **closes** — the window is a signal, and what to do with it stays with whatever reads it.
 

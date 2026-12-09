@@ -24,11 +24,39 @@ Open the point and check against something you know:
 
 - **The load is metered the right way round.** A clamp fitted backwards shows differently by module:
   - On a **BASIC** module the point reads **sensor reversed — not metered**. A BASIC module meters forward flow only, so the load is **not metered at all** until you fix it.
-  - On an **STD** module a reversed clamp reads as export (negative power), with no flag.
+  - On an **STD** module a reversed clamp is booked as **export**, and nothing flags it. The point shows the load with an export arrow — **↑**, in the export colour — and the tile prices it, so a consuming circuit sits on the Overview looking as though it earns. That look **is** the symptom, and the only one the app gives you: an export arrow on the figure, income on the money line.
 
-  Either way, turn the clamp round on the wire, with the arrow on its body towards the load. There's no software setting for the direction.
+  **On a BASIC module the clamp itself is the remedy** — turn it round on the wire, arrow on its
+  body towards the load. The hub clips a negative reading to zero before any sign setting reaches
+  it, and it marks those hours `REVERSE_LOST`, so the wire is where you fix it.
 
-  > ⚠️ **One exception to "negative means backwards": a point with the Generation role.** There the arrow also points towards the load — from the inverter towards the house — and negative power is exactly what you want: the role books that flow as production, into **Energy out**. Turning that clamp round is what breaks it. → [Points](web-points.md#roles)
+  **Leave Invert sign alone on a Basic point.** The panel offers the box for every point, and on a
+  Basic module it cannot undo a reversed clamp — the reading is already zero when the sign is
+  applied. Ticked on a clamp that is mounted correctly, it turns consumption negative, so the point
+  reports export and the energy is booked as *energy out*, priced as something you sold — and
+  unticking it later does not put those hours back. Measured on firmware 1.3.1: a period is filed by
+  the setting's state when that period closes, and nothing on the hub rebooks what is already
+  closed.
+
+  **On an STD module you have two ways.** Turn the clamp round, or switch **Invert sign** on in the
+  point's **Edit** form: direction, energy in and out, and the money all follow from that moment.
+  Measured on firmware 1.3.1, 2026-12-07: **what the hub already booked stays as it was booked** —
+  the hours collected while the clamp read backwards remain in *energy out*, priced as export. The
+  15-minute period in progress flips whole, by the state of the setting when that period closes.
+
+  > ⚠️ **The flag belongs to a BASIC module wired to the hub. Behind a remote node it is not raised.**
+  > Measured on firmware 1.3.1, 2026-12-06: a BASIC channel on a module behind an ESP-NOW node, with
+  > its clamp backwards, reads the circuit as **exporting** — about −720 W — and **no flag appears**.
+  > What it does **not** do is count: the module books only forward windows, so the hour's energy is
+  > zero either way (0.018 Wh against 630 Wh on a correctly fitted channel beside it). The reversed
+  > *check* runs only for modules wired to the hub; a node sends finished numbers past that step.
+  > ⇒ **behind a node the circuit is still unmetered — you simply are not told.** The fix is the same:
+  > turn the clamp round. 
+  
+
+  On a BASIC module **wired to the hub** the flag has two conditions: the hub raises it once the point stays below about −1.5 % of the channel's rated power in three of the last five readings, with mains present. So put a real load on the circuit — around 70 W on a 20 A clamp — and give it a few seconds. Once it is up, the point's page explains it in words, and the hour's record in History is marked **sensor reversed — consumption not metered**.
+
+  > ⚠️ **One exception to "export means backwards": a point with the Generation role.** There the arrow also points towards the load — from the inverter towards the house — and being counted as export is exactly what you want: the role books that flow as **production**. The point reads *Produced today*, the Overview counts it under *Exported*, and the hub keeps it on its export side — the value Home Assistant shows as **Energy Out**. Turning that clamp round is what breaks it. → [Points](web-points.md#roles) 
 - **The value is plausible.** Switch a known load on and off (a kettle, a heater) and watch the point follow it. The reading is the current on **that one conductor** — RBgrid never multiplies it by the number of phases.
 - **No limit flags.** If the point shows **`clipping`** or **`sensor limit`**, the current is at or near the CT's range: readings above a CT's rating are under-counted and the module cannot tell, so fit a CT with a higher rating (or move it to a smaller branch). The flags appear on the point's tile on the Overview, in **Load lines**, in the points table and in **Needs attention**, and the point's page shows an alert. → [The Overview](web-dashboard.md)
 - **Correction applied.** If the module card shows **"readings not corrected"** with a reason, the module did not apply its CT correction, and the values may differ from the real ones. Check that the **Current sensor** set for the point matches the clamp, and that the module recognises it.
@@ -41,12 +69,13 @@ Open the point and check against something you know:
 - Check the module's I²C wiring and that it appears on the expected address.
 
 **Reading is zero or tiny**
-- On a BASIC module, very small currents read as zero, and energy under that threshold isn't counted. Live current, power and power factor read 0 below about 1.5 % of the sensor's nominal current. A 15-minute period whose average power stays below about 0.2 % of the sensor's nominal power counts no energy, so tiny standby loads aren't counted. Put a real load on the circuit to confirm.
+- On a BASIC module the hub keeps two floors of its own, and both scale with the clamp's rating. For **live readings**, below about 1.5 % of the clamp's nominal current it reports current, power and power factor as 0, in place of a figure it treats as noise. For **energy**, a 15-minute period whose average power stays below about 0.2 % of the clamp's nominal power books nothing, so a standby load under that level stays out of history and cost. Both thresholds are the hub's, not the module's: the clamp itself reads usefully from about 0.5 % of its rating, which is lower. STD modules do their metering on the module itself, so these two floors belong to BASIC alone. Put a real load on the circuit to confirm. → [Why a circuit reads zero](https://www.rbgrid.io/blog/circuit-reads-zero)
 - A large clamp on a small circuit makes this threshold higher: choose a clamp rating close to the circuit.
 - Make sure the CT is around **one** conductor — a CT around both live and neutral sees (almost) no net current.
 
 **"Sensor reversed — not metered", or a negative reading on a consuming load**
 - The CT is fitted backwards. Turn it round on the wire (arrow towards the load). On a BASIC module the load isn't metered until you do.
+- Two more places say the same thing in their own words, each outside the point's own flags: the health check of the AI assistant reports a load point reading below −20 W as `ct_reversed`, "Turn the clamp round"; and a main supply reading negative on a site with no generation gets the Overview card text "The input reads export to the grid…".
 
 **Reading looks too high / too low by a round factor**
 - Check that the **Current sensor** set for the point matches the clamp fitted; a mismatch applies the wrong correction. Change it only if a different clamp is really fitted.
