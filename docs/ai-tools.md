@@ -70,8 +70,9 @@ before it happens, in the same conversation; and a proposal never used simply ex
 
 ### Setup actions — done when you ask
 
-Adding a module on either bus, moving a module to another address, creating, moving or deleting a point, setting
-the pins of the second bus, restarting the hub.
+Adding a module on either bus, moving a module to another address (an added one, or from 1.3.2 one that answers on
+the bus but is not added), taking the last module out of the configuration (from 1.3.2), creating, moving or
+deleting a point, setting the pins of the second bus, restarting the hub.
 
 **These take effect at once.** There is no diff and no confirmation from the hub: you asked, and it was done. Some
 apps will ask you first on their own, because the hub marks these as actions that change things — but that is
