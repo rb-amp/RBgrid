@@ -58,7 +58,7 @@ describe('derived kit (RBgrid mode)', () => {
     expect(k.cartUrl).toBe('https://shop.rbamp.com/kit?i=221x1,basic_sct_ui3x3,sct013_20x4,sct013_50x1,sct013_100x3&src=rbgrid.io');
     expect(k.lines.find((l) => l.key === 'hub')?.product).toBeNull();
   });
-  it('the cart link names the hub by its catalog key once the catalog carries it (02.12), else by variant 221', () => {
+  it('the cart link names the hub by its catalog key once the catalog carries it, else by variant 221', () => {
     const withHub = { ...cat, items: { ...cat.items, hub_mini: { product_id: 221, name: 'RBgrid Mini Hub', url: '/shop/rbgrid-mini-hub-90', price: { value: 4.99, text: '$4.99' } } } };
     const k = deriveKit(house3, withHub);
     expect(k.cartUrl).toBe('https://shop.rbamp.com/kit?i=hub_minix1,basic_sct_ui3x3,sct013_20x4,sct013_50x1,sct013_100x3&src=rbgrid.io');
@@ -142,14 +142,14 @@ describe('derived kit (RBgrid mode)', () => {
     expect(k2.lines.find((l) => l.key === 'basic-ui7')!.units![0].map((u) => u.id)).toEqual(['s1', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5']);
     expect(k2.lines.find((l) => l.key === 'basic-ui3')!.units![0].map((u) => u.id)).toEqual(['c6', 'c7']);
   });
-  it('no ribbon-cable line: the cables come with the modules (29.11)', () => {
+  it('no ribbon-cable line: the cables come with the modules', () => {
     const one = emptyProject(1);
     one.circuits.push({ id: 'c0', role: 'CIRCUIT_BREAKER', name: 'C0', amps: 16, poles: 1, phase: 1 });
     const k = deriveKit(one, { items: {} });
     expect(k.lines.some((l) => l.key === 'ribbon')).toBe(false);
     expect(k.lines.some((l) => l.group === 'measure')).toBe(true);
   });
-  it('cheapest Basic set from the shop ladder (marketing 29.11; not wired until commerce sends the full ladder)', () => {
+  it('cheapest Basic set from the shop ladder (not wired yet)', () => {
     const ladder = [{ ch: 7, price: 18.99 }, { ch: 5, price: 13.99 }, { ch: 3, price: 8.99 }, { ch: 2, price: 6.49 }, { ch: 1, price: 3.99 }];
     const pick = (n: number) => Object.fromEntries(Array.from(cheapestBasic(n, ladder).entries()).sort((a, b) => b[0] - a[0]));
     expect(pick(0)).toEqual({});
@@ -166,7 +166,7 @@ describe('derived kit (RBgrid mode)', () => {
     expect(basicVariants(cat).map((v) => v.ch)).toEqual([5, 3]);
     expect(cheapestBasic(5, []).size).toBe(0);
   });
-  it('rule (b): the cheapest set that fits the sockets, else fewer modules (marketing 29.11)', () => {
+  it('rule (b): the cheapest set that fits the sockets, else fewer modules', () => {
     const ladder = [{ ch: 7, price: 18.99 }, { ch: 5, price: 13.99 }, { ch: 3, price: 8.99 }, { ch: 2, price: 6.49 }, { ch: 1, price: 3.99 }];
     const pick = (n: number, s?: number) => Object.fromEntries(Array.from(cheapestBasic(n, ladder, s).entries()).sort((a, b) => b[0] - a[0]));
     expect(pick(6, 8)).toEqual({ 5: 1, 1: 1 });   // two sockets fit: still the cheaper pair

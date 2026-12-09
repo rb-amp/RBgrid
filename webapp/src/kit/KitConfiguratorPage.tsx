@@ -661,8 +661,8 @@ export const KitConfiguratorPage: React.FC = () => {
 
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1320, mx: 'auto' }}>
-      {/* On the site's /kit page the page has its own H1: no second title. No «prototype» chip anywhere (
-          30.11): the tool goes to rbgrid.io and its frames, where the chip reads as «not ready to use». */}
+      {/* On the site's /kit page the page has its own H1: no second title. No «prototype» chip anywhere:
+          the tool goes to rbgrid.io and its frames, where the chip reads as «not ready to use». */}
       {!embedded && <Typography variant="h4" fontWeight={800} sx={{ mb: 0.5 }}>{t('kit.title')}</Typography>}
       <Typography color="text.secondary" sx={{ mb: 3 }}>{t('kit.lead')}</Typography>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 380px' }, gap: 3, alignItems: 'start' }}>

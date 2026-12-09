@@ -7,7 +7,7 @@ import sample from './catalog-sample-20261125.json';
 const rpc = (result: unknown) => ({ jsonrpc: '2.0', id: null, result });
 const ok = (body: unknown) => Promise.resolve({ ok: true, json: () => Promise.resolve(body) } as Response);
 
-describe('the shop catalog (live prices, operator 02.12)', () => {
+describe('the shop catalog (live prices)', () => {
   const realFetch = global.fetch;
   afterEach(() => { global.fetch = realFetch; window.location.hash = ''; });
 
@@ -79,7 +79,7 @@ describe('the shop catalog (live prices, operator 02.12)', () => {
     return c;
   };
 
-  it('total ≡ the sum of the shown line prices, the hub included: the operator\'s set gives $36.93', async () => {
+  it('total ≡ the sum of the shown line prices, the hub included: the reference set gives $36.93', async () => {
     global.fetch = jest.fn(() => ok(rpc(withHub()))) as never;
     window.location.hash = '#/kit';
     render(<KitConfiguratorPage />);

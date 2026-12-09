@@ -132,7 +132,7 @@ describe('monthForecast on the hub calendar (Kimi #16)', () => {
 });
 
 import { generationPerHour } from './costRate';
-describe('a generation point that draws (root 06.12)', () => {
+describe('a generation point that draws', () => {
   const r = { buy: 0.3, sell: 0.1, zone: null, currency: 'EUR', netPerHour: null };
   it('producing earns: self-use at buy, export at sell', () => {
     expect(generationPerHour(-2000, -500, r)).toBeCloseTo(-(1.5 * 0.3 + 0.5 * 0.1));

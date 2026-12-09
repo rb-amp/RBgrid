@@ -87,7 +87,7 @@ describe('on the public /kit page', () => {
   });
 });
 
-describe('price form ratified by commerce 29.11', () => {
+describe('price form', () => {
   it('an indicative total, never a bare «Total»; priced lines link to the tagged product card; no ribbon line', async () => {
     window.location.hash = '#/kit?ft=google';
     global.fetch = jest.fn(() => Promise.reject(new TypeError('no network in tests'))) as never;
@@ -104,7 +104,7 @@ describe('price form ratified by commerce 29.11', () => {
     expect(screen.queryByText(/Ribbon|шлейф/i)).toBeNull();
   });
 
-  it('cables come with the modules: the third basis note, not a kit line and no price (operator 30.11)', () => {
+  it('cables come with the modules: the third basis note, not a kit line and no price', () => {
     window.location.hash = '#/kit';
     render(<KitConfiguratorPage />);
     const note = screen.getByText(/The cables that connect the modules come with the modules\.|Кабели для подключения модулей идут вместе с модулями\./);
