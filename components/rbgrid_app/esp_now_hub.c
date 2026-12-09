@@ -531,6 +531,12 @@ void esp_now_hub_node_counts(int *total, int *online)
     if (total) *total = s_reg_nodes;
     if (online) *online = on;
 }
+bool esp_now_hub_unit_is_basic(uint16_t unit_id)
+{
+    for (int i = 0; i < ENH_MAX_UNITS; i++)
+        if (s_units[i].used && s_units[i].unit_id == unit_id) return (s_units[i].flags & RBN_RT_F_BASIC) != 0;
+    return false;
+}
 bool esp_now_hub_unit_switched_off(uint16_t unit_id)
 {
     enh_off_rebuild();

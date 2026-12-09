@@ -274,10 +274,16 @@ static void calculate_final_statistics(uint8_t unit_id, const rbpower_period_acc
  * convention; for a Generation point (RENEWABLE_SOURCE) the arrow points FROM the inverter, so its production
  * arrives as P > 0 and must be flipped to the hub's "out of the point" (P < 0, Energy Out). invert_sign remains
  * the per-install exception (a sensor fitted the other way) — the two combine by XOR. */
+bool __attribute__((weak)) rbgrid_point_is_basic(uint16_t unit_id) { (void)unit_id; return false; }
+
+/* invert_sign is not applied to a point on a BASIC module: BASIC meters one direction only (a negative reading is
+ * set to 0 before this boundary), so the flip could only turn a correctly fitted clamp's consumption into export.
+ * The clamp goes on along its arrow (operator 09.12); the role's own flip (Generation) still applies. */
 static inline bool unit_orientation_inverted(const rbpower_unit_definition_t *d)
 {
     bool by_role = (d->role == RBPOWER_ROLE_RENEWABLE_SOURCE);
-    return by_role != (bool)d->sources[0].invert_sign;
+    bool inv = (bool)d->sources[0].invert_sign && !rbgrid_point_is_basic(d->unit_id);
+    return by_role != inv;
 }
 
 uint8_t find_unit_index_by_id(rbpower_unit_id_t unit_id) {

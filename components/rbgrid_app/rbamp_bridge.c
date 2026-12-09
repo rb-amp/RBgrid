@@ -24,6 +24,7 @@
 
 #include "rbgrid_core.h"   /* rbgrid_nvs_open: RBgrid data in its NVS partition */
 #include "rbamp_bridge.h"
+#include "esp_now_hub.h"   /* rbgrid_point_is_basic: node inputs */
 #include "rbllm.h"   // setup events (module added / readdressed / moved, bus pins) for get_events
 #include "esp_heap_caps.h"
 #include "rbstats_v4_types.h"
@@ -4008,6 +4009,19 @@ esp_err_t rbamp_bridge_i2c_set_addr(uint8_t m, uint8_t addr, char *why, size_t w
     { char ei[40]; snprintf(ei, sizeof(ei), "module %u address 0x%02X->0x%02X bus %u", m, old, addr, b); rbllm_setup_event(ei); }
     rbpower_hw_rev_bump();
     return se;
+}
+
+/* A point on a BASIC module: a hub-bus rbAmp point whose module the descriptor names BASIC, or a node input whose
+ * samples carry the BASIC flag. A module not identified yet (absent since boot) counts as not BASIC. */
+bool rbgrid_point_is_basic(uint16_t unit_id)
+{
+    if (esp_now_hub_unit_is_basic(unit_id)) return true;
+    const rbpower_unit_definition_t *d = rbpower_home_get_unit_definition(unit_id);
+    if (!d || d->sources_count == 0 || d->sources[0].source_type != RBPOWER_SOURCE_I2C_SENSOR) return false;
+    uint8_t m = (uint8_t)d->device_uid;
+    if (m >= s_cfg.module_count || virt_is(m)) return false;
+    rbpower_module_desc_t md;
+    return rbpower_get_module_desc(m, &md) && !strncmp(md.model, "BASIC", 5);
 }
 
 /* Remove a module from the hub's configuration. Only the last-numbered module and only without points: points hold
