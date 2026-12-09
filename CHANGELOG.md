@@ -13,6 +13,16 @@
   rule created after a deletion could take over the deleted rule's entity and the automation that switches a load on
   its window. Rules saved by 1.3.1 keep their ids. After saving, read the rules back to see the ids given.
 
+### Modules
+- **A module that answers on the bus but isn't added can be given another address:** `POST /api/v1/i2c/address`
+  `{"bus":0,"from":80,"to":81}` (MQTT `set i2c` with `op:address`, `bus`, `from`, `to`; the AI assistant's
+  `set_module_address` with `bus` and `from`). Checked by the module's unique ID. The target may be the address of an
+  added module that is absent: that module then joins at once, so a module moved to `0x50` becomes the hub's default
+  module 0.
+- **A module can be taken out of the configuration:** `POST /api/v1/i2c/modules/<m>/remove` (MQTT `op:remove`, the
+  assistant's `remove_module`). Only the last-numbered module, not module 0, and only when it has no points. Before, a
+  module once added stayed configured for good, and one taken off the bus counted as missing.
+
 ### Fixed
 - **Nodes keep talking to the hub after it joins another Wi-Fi channel.** Node peers followed the start-up channel;
   when the hub's Wi-Fi moved to another channel, every send to the node failed until a restart.
