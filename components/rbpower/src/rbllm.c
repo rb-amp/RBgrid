@@ -4232,6 +4232,8 @@ static cJSON *i2c_fail(rbllm_cx_t *cx, cJSON *rep, int st)
     else if (strstr(msg, "not present")) code = "module_not_found";
     else if (strstr(msg, "not confirmed by UID") || strstr(msg, "may still answer")) code = "module_silent";
     else if (strstr(msg, "out of 0x08")) code = "address_out_of_range";
+    if (strstr(msg, "still has points")) return fail(cx, "conflict", msg, "Delete the module's points first (list_points shows them), then remove the module.");
+    if (strstr(msg, "only the last module") || strstr(msg, "default module and stays")) return fail(cx, "conflict", msg, NULL);
     if (strstr(msg, "is not running") || !strcmp(msg, "ESP_ERR_INVALID_STATE"))
         return fail(cx, "conflict", "I2C bus 1 is not running: it has no pins yet, so nothing on it can be scanned, added or read",
                     "Ask which GPIO pins the bus-1 connector uses (SDA, SCL), call set_bus_pins, then restart_hub after the user agrees, then scan_modules {bus: 1}.");
