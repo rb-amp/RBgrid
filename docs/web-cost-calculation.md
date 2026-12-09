@@ -101,7 +101,7 @@ A period is priced **by its own time, not by the time it was processed**. That h
 
 ## Export is not a discount
 
-Exported energy is valued at a sell price - the zone's own, or the plan's selling ratio × the buy price - and **no taxes, fees or VAT are applied to it**. Export value is kept beside the cost, not subtracted from it. Economics shows both, plus **Net cost** (cost − export value) and **Net energy** (imported − exported).
+Exported energy is valued at a sell price - the zone's own, or the plan's selling ratio × the buy price - and **no taxes, fees or VAT are applied to it**. Export value is kept beside the cost, not subtracted from it. Economics shows both — the second as **Grid export earnings** — plus **Net cost** (cost − those earnings) and **Net energy** (imported − exported).
 
 If your contract pays nothing for exported energy, the sell prices must be **0**: the hub values exports whether net metering is on or off. Setting them up, and the kWh credit on top, are in [Tariffs](web-tariffs.md) and [Economics](web-economics.md).
 

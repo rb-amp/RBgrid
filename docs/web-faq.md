@@ -119,6 +119,8 @@ A current sensor on the input most likely faces the wrong way. Switch off the su
 **A point says "sensor reversed — not metered".**
 A Basic module counts consumption in one direction only. Its sensor faces the wrong way, so the load isn't counted. Turn the sensor round (arrow towards the load).
 
+🔸 **On a module behind a remote node you get no such message** (measured on firmware 1.3.1, 06.12): there a backwards clamp simply reads as **export**. The load is still not counted — only the warning is missing. The fix is the same — turn the clamp round. → [First measurements](web-first-measurements.md)
+
 **What do "clipping" and "sensor limit" mean?**
 The current is at, or near, the top of the sensor's range. Above it, readings are cut off and the point counts less than it uses. Fit a sensor with a higher rating.
 
@@ -151,7 +153,7 @@ The token is kept per browser. Enter it once in the other browser (**Settings �
 The hub's own Wi-Fi still uses the setup password, or no API token is set, or both. The warning's buttons lead to **Access-point password** and **API token**. It goes away only when both are done: without a token, the hub doesn't tell the app whether its password was changed.
 
 **I forgot the token.**
-There's no way to reset it from the app: every change, factory reset included, needs the token. The only way back is a clean flash over USB: erase the flash and write the four release files again (the "start clean" steps in the release notes). That erases Wi-Fi, settings, points, tariff and tokens; expect the history to be lost too. Keep your API token somewhere safe.
+There's no way to reset it from the app: every change, factory reset included, needs the token. The only way back is a clean flash over USB: erase the flash and write the release's images again, in the order the `FLASH.txt` inside the release package gives (the "start clean" steps in the release notes). That erases Wi-Fi, settings, points, tariff and tokens; expect the history to be lost too. Keep your API token somewhere safe.
 
 ## Updates
 

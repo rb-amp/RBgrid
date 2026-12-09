@@ -40,9 +40,9 @@ Always shown for the selected point:
 | **Imported** | energy taken from the supply in the period |
 | **Exported** | energy sent back in the period |
 | **Cost** | cost of the imported energy at your tariff |
-| **Export value** | value of the exported energy at your sell price |
+| **Grid export earnings** | value of the exported energy at your sell price |
 | **Net energy** | imported − exported |
-| **Net cost** | cost − export value |
+| **Net cost** | cost − grid export earnings |
 
 A footnote says where the figures come from:
 
@@ -50,7 +50,7 @@ A footnote says where the figures come from:
 - the input, on periods that include today: "Today from the hub's day counters (as on the Overview), earlier days from closed records."
 - other points: "From the hub’s closed records; the running hour is not included."
 
-**Points on a BASIC module** count consumption only. For them, only **Imported** and **Cost** are shown, with a note that there is no export, export value or net figure.
+**Points on a BASIC module** count consumption only. For them, only **Imported** and **Cost** are shown, with a note that there is no export, export value or net figure. 🔸 A BASIC point **behind a remote node** can show export on firmware 1.3.1 — that is a wrongly fitted clamp rather than production, and the circuit is unmetered while it lasts. See [First measurements](web-first-measurements.md).
 
 If the point has no records for the period, the block says "No data for this point."
 
@@ -177,7 +177,7 @@ Amounts use the currency of the hub's active tariff plan and the number of decim
 **Cost is zero but energy isn't**
 - The zones have no buy price, or the plan's default zone has none. → [Tariffs](web-tariffs.md)
 
-**Export value is 0, or a value you didn't expect**
+**Grid export earnings is 0, or a value you didn't expect**
 - Exports are valued at the zones' sell prices whether net metering is on or off. If your contract pays nothing, every zone's sell price must be 0 — check them all, not only the zone in force now. → [Tariffs](web-tariffs.md#export-valuation)
 
 **The month here doesn't match my bill**

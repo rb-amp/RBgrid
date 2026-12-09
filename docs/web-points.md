@@ -83,15 +83,29 @@ At the bottom: "Home Assistant entities for the new point appear after the hub r
 
 #### Metering a generation point
 
-**Fit the clamp exactly as you fit every other one: the arrow in the normal direction of flow, which on a generation circuit is from the inverter towards the house.** There is no reversed clamp, no special wiring and no software switch to set. The **role** does the rest: from firmware **v1.1.5** a Generation point counts flow in the arrow's direction — from the source towards the consumers — as **production**, so it reads negative power and its energy goes into **Energy out**.
+**Fit the clamp exactly as you fit every other one: the arrow in the normal direction of flow, which on a generation circuit is from the inverter towards the house.** There is no reversed clamp, no special wiring and no software switch to set. The **role** does the rest: from firmware **v1.1.5** a Generation point counts flow in the arrow's direction — from the source towards the consumers — as **production**. On screen that is an export arrow and *Produced today* on the point, *Exported* in the Overview's day; there is no minus sign to look for. The energy is kept on the hub's export side, which is the value Home Assistant shows as **Energy Out**.
 
 > ⚠️ **Negative power on a generation point is correct — don't "fix" it.** It is what the role is for. Turning the clamp round to make the sign look positive is the one way to break a correctly fitted generation point: production then lands in **Energy in**, and *Produced* stays at zero.
+
+**A generation point swings both ways, and both readings are normal.** The clamp stays where it is — **arrow from the inverter** — and reads whichever way the power is going on that line. With the arrow fitted that way, flow **towards the panel is positive**:
+
+| On the inverter line | What it means | Where the energy lands |
+|---|---|---|
+| Current **positive** | the panels are generating, and the house is being supplied from them | **production** — the hub's export side, *Produced today*, Home Assistant's **Energy Out** |
+| Current **negative** | no generation: the inverter is drawing — its own supply at night or in standby, or a hybrid inverter **charging its battery** | **energy in** — counted as consumed, not as production |
+
+🔎 **The tile itself does not say which way it is going.** It prints the power as a number with no sign and no direction word, the same in both rows above; the secondary line stays the usual V·A. Direction shows up in the **energy totals**, not on the tile. (The one direction word in the app, *sensor reversed — not metered*, belongs to a BASIC channel, not to this role.)
+
+Nothing is wrong in the second row, and nothing needs changing when it happens: one clamp measures both directions, because it is on a module that can see direction. It is also why this line is worth a point of its own — it separates what the panels made from what the inverter and the battery took back.
+
+**A hybrid inverter, with its battery behind the same clamp, takes the Generation role**, arrow from the inverter, exactly as above: the hub flips the sign for this role and for no other, so production lands on the export side and whatever the inverter draws lands on the import side.
 
 Two things that do go wrong:
 
 - **`invert_sign` left over from an older firmware.** Before v1.1.5 a Generation point needed it to read production at all. After updating, clear it (`POST /api/v1/units/<id> {"invert_sign": false}`) or the point reads consumption again: `invert_sign` still flips the result on top of the role.
-- **The wrong kind of channel.** A BASIC module's channels count **consumption only** — they don't see export — which is why **Generation** and **Storage** aren't offered on them. Production needs a channel that measures direction. Which modules measure direction: [the rbAmp module guide](https://www.rbamp.com/products/modules/which-one).
+- **The wrong kind of channel.** A BASIC module's channels count **consumption only** — they don't see export — which is why **Generation** and **Storage** aren't offered on them. 🔸 **One measured exception, and it is about the warning, not the counting:** on a module **behind a remote node**, firmware 1.3.1 raises no *sensor reversed* flag — a backwards clamp there simply reads as export. The energy is **not** counted either way: the module books forward windows only (measured 2026-12-06, 0.018 Wh in an hour against 630 Wh on a correct channel beside it).
 - **On a BASIC module, fit the clamp along its arrow: there is no sign setting for it.** A BASIC channel meters one direction, so turning the sign round could only make a correctly fitted clamp's consumption read as export. From firmware 1.3.2 the hub refuses `invert_sign` on a BASIC point (`409 BASIC_NO_INVERT`) and ignores one set earlier. `invert_sign` is for STD modules, which measure both directions.
+ It still cannot be given the Generation role; what differs is only what a wrongly fitted clamp does. Production needs a channel that measures direction. Which modules measure direction: [the rbAmp module guide](https://www.rbamp.com/products/modules/which-one).
 
 ### Phase
 
@@ -264,6 +278,10 @@ A point you bind while the hub is running starts keeping history after the next 
 The chip is what lifts stored history from 12 points to 49. It adds **points, not depth**: each point is kept
 for the same time with the chip as without it (see the table above).
 
+**What the app calls it.** On the hub's own pages the chip is the **external memory chip**, and the hub's API
+reports it as `stats_media: external` (`internal` when the records are in the hub's own flash). This page calls
+it the statistics chip, by what it does for you; it is one and the same part.
+
 It works on an **ESP32-S3** hub, from firmware **v1.3.0**. An ESP32 hub keeps its history in its own flash, so
 **12 points is its limit**; the firmware there does not look for a chip at all, and fitting one to an ESP32
 changes nothing.
@@ -315,7 +333,9 @@ keeping history, and the app shows its *chip not answering* warning.
 - A producing circuit bound with the wrong role lands in the wrong block: generation is not a line and is never subtracted. → [Economics](web-economics.md#balance-input-and-lines)
 
 **A generation point reads consumption**
-- On firmware v1.1.5 and later the role itself sets the direction; an `invert_sign` left over from an older firmware flips it back. Clear it (see *Roles*).
+- **First, look at the time of day and at the battery.** A generation point whose energy lands under *energy in* is the normal picture whenever the inverter is drawing instead of supplying: at night, in standby, or while a hybrid inverter charges its battery. Nothing is miswired, and turning the clamp round would break a correct installation. If production comes back with the sun, there was never a fault.
+- **If it reads consumption while the panels are plainly producing**, then look at the installation. On firmware v1.1.5 and later the role itself sets the direction; an `invert_sign` left over from an older firmware flips it back. Clear it (see *Roles*) — but only if you or an earlier guide actually set it: clearing it on a hub that never had it turns a working point around.
+- **Check the channel, too.** Direction is measured by the module, not by the clamp: a BASIC channel counts consumption only, which is why **Generation** and **Storage** aren't offered on one. A solar line belongs on an STD meter.
 
 **A node's point lost its name, role or ratings after a restart**
 - That was fixed in firmware **v1.1.8**: node points are rebuilt from the node list at boot, and until v1.1.8 their name, role, ratings, clamp orientation and **measured inside** were reset to defaults. On v1.1.7 and earlier, set them again after each restart — or update the hub. → [Remote nodes](web-nodes.md)

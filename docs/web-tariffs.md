@@ -156,7 +156,7 @@ The toggle is saved with the plan: if it's on when you press **Save**, the kWh c
 
 > On app **v1.1.4** and earlier, the zones' sell prices are hidden while net metering is off, which leaves two things worth knowing on an older hub. To see what your zones are actually charging for export, open **Economics** and look at the export value for a period with exports: if it isn't 0 and your contract pays nothing, the zones carry prices the editor isn't showing you. And if you switch net metering on only to reach the fields, switch it **off again before Save** — the sell prices you set are kept as you set them.
 
-Export value = exported kWh × sell price. No taxes, fees or VAT are applied to it, and it isn't subtracted from the cost: cost and export value are kept separately and shown side by side. Economics also shows **Net cost** (cost − export value) and **Net energy** (imported − exported).
+Export value = exported kWh × sell price. No taxes, fees or VAT are applied to it, and it isn't subtracted from the cost: cost and export value are kept separately and shown side by side. Economics also shows **Net cost** (cost − the grid export earnings) and **Net energy** (imported − exported); the tile with that value is **Grid export earnings**.
 
 Net metering **adds** a **kWh credit** on top: Economics shows a "Net metering — kWh credit" block with the credit balance, import and export this period, and credit earned and used. The credit is settled at each boundary of the local calendar month and doesn't change the money figures. It doesn't require a Main Supply point. Binding your supply as the **Main** point is still recommended, so the hub's totals describe your whole connection.
 

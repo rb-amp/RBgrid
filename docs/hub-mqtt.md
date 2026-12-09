@@ -147,11 +147,53 @@ A real frame from a test hub, shortened to one point: a kitchen line drawing abo
 
 On every connect the hub publishes retained discovery messages, so Home Assistant creates the devices and sensors by itself. Each sensor reads its value from the telemetry topic and its availability from the status topic (a sensor goes *unavailable* about 30 seconds after the hub stops sending).
 
-- **Each measurement point**: current (A), power (W), reactive power (var), power factor, energy in and energy out (Wh, lifetime and today).
-- **The hub**: net power (W) and frequency (Hz).
-- **The voltage bus**: voltage (V).
+### What appears, and what it is called
 
-The energy sensors (`total_increasing`, Wh) go straight into the Energy dashboard; see [Integrations](https://www.rbgrid.io/integrations).
+The names come from the hub, so this is what you will see in Home Assistant:
+
+| Device | Sensors |
+|---|---|
+| **RBGrid System** | Net Power, Frequency, Cost (Total), Cost (Day), Export value (Total), Export value (Day) |
+| **RBGrid *&lt;point name&gt;*** — one per bound point, model *RBGrid Power Monitor* | Current, Power, Reactive Power, Power Factor, Energy In, Energy Out, Energy In (Day), Energy Out (Day) |
+| **RBGrid Voltage Bus** | Bus Voltage |
+| **RBGrid ESPNOW *&lt;node&gt;*** | the node's own points, the same eight sensors each |
+
+Entity ids follow the point's name: `sensor.rbgrid_kitchen_energy_in`.
+
+**Name your points before they first reach Home Assistant.** The entity id is fixed at the **first**
+discovery and keeps the name the point had then; renaming the point in the app changes the label you
+read, not the id behind it. A point first announced as *UI7 I2* stays `sensor.rbgrid_ui7_i2_energy_in`
+after you rename it *Kitchen*. You can rename the ids in Home Assistant afterwards, but it is one
+step instead of none.
+
+### Which sensors the Energy dashboard wants
+
+The energy sensors are `total_increasing` in Wh, and Home Assistant converts units itself, so they go
+into the dashboard directly — no `utility_meter`, no template.
+
+| Dashboard field | What to pick |
+|---|---|
+| Grid consumption | your supply point's **Energy In** |
+| Return to grid | your supply point's **Energy Out** |
+| Individual devices | each load point's **Energy In** |
+| Costs | the hub's **Cost (Total)** |
+
+**Pick the lifetime counters, not the `(Day)` ones.** Both are `total_increasing`, so the picker
+offers all four and nothing warns you; the `(Day)` pair resets at local midnight, and the lifetime
+pair is the one that carries a whole year.
+
+🔴 **The telemetry profile has to be `full` for this.** On the **lean** profile the hub leaves the
+energy fields out of the frame, and the discovery messages carry `expire_after: 30` — so Energy In
+and Energy Out go *unavailable* half a minute later and the Energy dashboard stops with them. Lean is
+the right choice for a dashboard of your own that reads power only; with Home Assistant, use full.
+→ [Telemetry profiles](hub-api-websocket.md#how-much-the-hub-sends)
+
+### These names belong to this route
+
+Over MQTT the names stay flat — *Energy In*, *Energy Out*, *Cost (Total)*. The role you gave a point
+is not visible in Home Assistant at all: every role gets the same eight sensors and the same model.
+The role names some guides show — *Grid Import*, *Consumption*, *Production* — come from the **RBgrid
+integration**, which works with the ESPHome image rather than this one. → [Both routes compared](https://www.rbgrid.io/integrations)
 
 When you delete (or unbind) a point, the hub clears its discovery messages, and Home Assistant removes its entities. This works only while the hub is connected to the broker. If you delete a point while MQTT is off or the broker is down, its entities stay in Home Assistant as unavailable: remove the device by hand (**Settings → Devices & services → MQTT**, the device, **Delete**).
 

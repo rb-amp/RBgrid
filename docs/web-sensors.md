@@ -32,7 +32,7 @@ It gives the module index, its I2C address, its channel make-up (`1U` voltage + 
 - the **calibration** status: "calibration confirmed", "calibration status not reported by the module" or "calibration: no data" (not shown for BASIC modules);
 - "firmware *version*";
 - notes where they apply:
-  - BASIC module: it counts consumption only (it doesn't see export), and its firmware isn't updated through the hub;
+  - BASIC module: it counts consumption only (the hub keeps its reading to forward flow), and its firmware isn't updated through the hub. 🔸 On a module behind a remote node, firmware 1.3.1 shows a backwards clamp as export instead of flagging it — the channel is unmetered either way;
   - current-only module: "Current-only module: for current monitoring, not energy metering — no kWh or cost shown for it."
   - uncalibrated module: the sensor model can't be chosen;
 - one line per current channel (below);
