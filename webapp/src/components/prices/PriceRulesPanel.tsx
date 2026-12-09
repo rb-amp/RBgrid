@@ -36,7 +36,7 @@ export function ruleProblem(r: PriceRule): string | null {
 }
 
 /** A rule not yet on the hub. It goes out without `id`: from core 1.3.2 the hub gives the next id
- *  itself (one no rule has had), and a made-up id is not taken (08.12). */
+ *  itself (one no rule has had), and a made-up id is not taken. */
 export const NEW_RULE_ID = 0;
 
 const blank = (kind: RuleKind, id: number): PriceRule => kind === 'threshold'

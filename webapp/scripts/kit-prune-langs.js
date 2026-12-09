@@ -3,7 +3,7 @@
  * The kit configurator build (build:kit-proto) ships only the languages whose packs carry the kit.* phrases.
  * public/static/lang now has de/es/fr/it/pt for the hub web app, but none of them translates kit.* yet: on /de/kit the
  * frame would mix German app phrases with English kit text. A pack without kit.* is dropped from the build and its
- * index, so the frame shows English, as every kit build before 02.12 did.
+ * index, so the frame shows English, as the earlier kit builds did.
  *   node scripts/kit-prune-langs.js <build dir>
  */
 const fs = require('fs');

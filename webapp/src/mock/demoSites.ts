@@ -259,7 +259,7 @@ const NODE_POINTS: DemoPoint[] = [
 ];
 
 /** A demo name in the reader's language (demoNames.*): the base translated, a phase/number suffix kept
- *  («Heat pump L1» → «Тепловой насос L1», «EV-2»). Demo only — a real hub's names are the user's own.
+ *  («Heat pump L1» → «Wärmepumpe L1», «EV-2»). Demo only — a real hub's names are the user's own.
  *  Unknown names stay as written. */
 const SUFFIX = /^(.*?)((?: (?:L[123]|\d|3φ))|(?:-\d))$/;
 export function demoName(en: string): string {

@@ -62,7 +62,7 @@ describe('derived kit (RBgrid mode)', () => {
     const withHub = { ...cat, items: { ...cat.items, hub_mini: { product_id: 221, name: 'RBgrid Mini Hub', url: '/shop/rbgrid-mini-hub-90', price: { value: 4.99, text: '$4.99' } } } };
     const k = deriveKit(house3, withHub);
     expect(k.cartUrl).toBe('https://shop.rbamp.com/kit?i=hub_minix1,basic_sct_ui3x3,sct013_20x4,sct013_50x1,sct013_100x3&src=rbgrid.io');
-    expect(k.totalCents).toBe(deriveKit(house3, cat).totalCents + 499); // the hub counts in the total (operator 02.12, kit-total)
+    expect(k.totalCents).toBe(deriveKit(house3, cat).totalCents + 499); // the hub counts in the total
     expect(k.hubPriced).toBe(true);
     expect(deriveKit(house3, cat).hubPriced).toBe(false);
   });

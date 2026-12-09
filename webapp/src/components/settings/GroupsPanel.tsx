@@ -5,7 +5,7 @@
  * from units-config. A group number is never given again while anything carries it: a new group
  * takes 1 + the highest id among the groups and every point's group_id, and Save takes the points
  * of a removed group out of it first (group_id 0) — else a later group would silently adopt them
- * (08.12: numbers are never reused).
+ * (numbers are never reused).
  * Shown only when the hub reports `groups` (older firmware has no names).
  */
 import React, { useEffect, useMemo, useState } from 'react';

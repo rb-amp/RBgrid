@@ -1,10 +1,10 @@
 /**
- * The configurator inside the site's /kit page (marketing kit-screen-build-handoff 27.11): an iframe the
+ * The configurator inside the site's /kit page: an iframe the
  * page creates by script. What crosses the frame, all by postMessage, nothing secret in it:
  *  - to the page: `{ source: 'rbgrid-kit', type: 'height', height }` — the content's height, so the page sizes the frame
  *    and there is no scroll inside a scroll; `{ source: 'rbgrid-kit', type: 'event', name, p? }` — key steps (preset,
  *    project changed, cart, catalog, AliExpress, copy link) for the page's own counter; the event names may change
- *    when marketing gives its form.
+ *    when the site gives its form.
  *  - from the page: `{ source: 'rbgrid-site', type: 'viewport', top, height }` — which part of the frame the visitor
  *    sees (frame-relative px), so a dialog opens there and not in the middle of a 2 400 px tall frame.
  * `share=<the page's own address>` in the frame's address: «Copy link» then gives `<share>?p=<code>` (the site's /kit),

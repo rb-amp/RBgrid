@@ -55,7 +55,7 @@ describe('hub → node: checks', () => {
 
 describe('hub → node: the step', () => {
   beforeEach(() => mockOta.mockReset());
-  // root 03.12: the history survives only on the statistics chip; node 2.0 reuses the internal stats region.
+  // The history survives only on the statistics chip; node 2.0 reuses the internal stats region.
   it.each([
     ['external', /остаётся|хранится на внешнем чипе памяти/, /будет перезаписана/],
     ['internal', /будет перезаписана/, /хранится на внешнем чипе памяти, узел его не трогает/],

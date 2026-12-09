@@ -292,7 +292,7 @@ export const lightTheme = createTheme({
           };
         },
         // The action button («Open prices», «Use it») keeps its label on one line; the message wraps
-        // instead (lang-check 03.12: it «Usa questo» and en «Open prices» broke onto two lines at 390).
+        // instead (it «Usa questo» and en «Open prices» broke onto two lines at 390 px).
         action: { '& .MuiButton-root': { whiteSpace: 'nowrap', flexShrink: 0 } },
       },
     },

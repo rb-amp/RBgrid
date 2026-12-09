@@ -9,7 +9,7 @@
  */
 export const demoDocs = (): boolean => process.env.REACT_APP_DEMO_DOCS === 'true';
 
-/** The filming build (`REACT_APP_DEMO_FILM=true`, the presentation film, operator 04.12: variant A): on «home»
+/** The filming build (`REACT_APP_DEMO_FILM=true`, the presentation film): on «home»
  *  the water heater's BASIC-UI1 answers and the heater runs its day (2 kW 06–08 and 20–22), so the Overview has no
  *  «sensors not responding» banner. Never deployed: the public demo keeps the module that stopped answering. */
 export const demoFilm = (): boolean => process.env.REACT_APP_DEMO_FILM === 'true';

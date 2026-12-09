@@ -1,12 +1,12 @@
 /**
- * RBgrid kit project — ONE format for four places (marketing kit-configurator-project-format 25.11):
+ * RBgrid kit project — ONE format for four places:
  * the configurator (rbgrid.io /hardware, a demo-build screen), the cart link (shop.rbamp.com/kit?i=…),
  * the demo «your home on simulated data», and the hub's setup wizard.
  *
  * The project holds only what the buyer says: phases, sources, circuits (name, role, breaker current,
  * poles, phase), groups. Everything sold — modules, clamps, the hub, the bus layout — is DERIVED
  * (kit/derive.ts) and never stored, so a rule change re-prices old links instead of freezing them.
- * No physical binding (which module channel is which circuit): the wizard asks the person (root 25.11).
+ * No physical binding (which module channel is which circuit): the wizard asks the person.
  *
  * Wire form: compact JSON → base64url, `?p=<code>` (decodeProject never throws; junk → null).
  */
@@ -23,7 +23,7 @@ export interface ProjectSource {
   name: string;
   /** Breaker current, A. For the grid input: the main breaker. */
   amps: number;
-  /** Feeds energy back and that export is counted. On the main input: «export to the grid is counted» (operator 25.11). */
+  /** Feeds energy back and that export is counted. On the main input: «export to the grid is counted». */
   exports: boolean;
 }
 export interface ProjectCircuit {
@@ -39,7 +39,7 @@ export interface ProjectCircuit {
   /** Optional group id (the flow view's «Kitchen», «Garage»…). */
   group?: string;
 }
-/** A group's own feeder meter (operator 25.11, «2nd variant»): a point on the line that feeds the group — the group is
+/** A group's own feeder meter: a point on the line that feeds the group — the group is
  *  counted by it, its points are the breakdown and «rest of the group» shows. Without it the group is virtual (Σ points). */
 export interface GroupFeeder { amps: number; poles: 1 | 3; phase: 1 | 2 | 3 }
 export interface ProjectGroup {
@@ -54,7 +54,7 @@ export interface KitProject {
   v: 1;
   name: string;
   phases: 1 | 3;
-  /** Accurate accounting on the main input — 1 phase: «like the utility meter»; 3 phases: «on all phases» (operator 25.11). */
+  /** Accurate accounting on the main input — 1 phase: «like the utility meter»; 3 phases: «on all phases». */
   billing: boolean;
   sources: ProjectSource[];
   circuits: ProjectCircuit[];

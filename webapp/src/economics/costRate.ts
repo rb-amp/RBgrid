@@ -87,7 +87,7 @@ export function moneyPerHour(signedW: number | null | undefined, r: LiveRate): n
 export function generationPerHour(genW: number | null | undefined, gridW: number | null | undefined, r: LiveRate): number | null {
   if (genW == null) return null;
   // A generation point is signed by role (− = producing). P > 0 = the inverter draws itself or charges
-  // its batteries: that costs like any load, it earns nothing (root 06.12).
+  // its batteries: that costs like any load, it earns nothing.
   if (genW > 0) return moneyPerHour(genW, r);
   const g = -genW / 1000;
   if (gridW == null) return moneyPerHour(genW, r);

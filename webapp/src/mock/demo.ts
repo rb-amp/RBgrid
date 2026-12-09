@@ -38,7 +38,7 @@ export function demoEnvelope<T>(type: string, data: T): BaseResponse<T> {
 
 /** «Still» capture mode (localStorage rbgrid.demoStill = '1', set by the screenshot plans): the jitter depends
  *  only on the value, not on how many polls ran before the shot, so the same scene shot in seven languages shows
- *  the same readings (site screenshots per language, 03.12). Off for visitors: the demo stays lively. */
+ *  the same readings (site screenshots per language). Off for visitors: the demo stays lively. */
 const still = (() => { try { return localStorage.getItem('rbgrid.demoStill') === '1'; } catch { return false; } })();
 const stillNoise = (base: number) => { const x = Math.sin(base * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 const jitter = (base: number, pct = 0.04) => base * (1 + ((still ? stillNoise(base) : Math.random()) - 0.5) * pct);
@@ -307,7 +307,7 @@ export function demoSensors(): SensorListEntry[] {
   });
 }
 
-/** SCT-013 clipping starts ≈ 16 % over nominal (rbAmp sensor registry, root 04.11; measured 22.10 — rbamp-dev 05.12:
+/** SCT-013 clipping starts ≈ 16 % over nominal (rbAmp sensor registry, measured:
  *  20 A → 23.2 A, 50 A → 58 A; the 0.958 × in the hub's older registry copy is the superseded calculated one). */
 const SCT_FS = 1.16;
 

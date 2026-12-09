@@ -82,7 +82,7 @@ const SPECS: Record<Role, RoleSpec> = {
 interface Props {
   target: string | null | undefined; version: string | undefined; project?: string; busy: boolean;
   /** Where the hub keeps its history (`stats_media`): 'external' = the statistics chip, 'internal' = the board's own
-   *  flash, which node 2.0 reuses for its unsent periods (root 03.12: the history there is overwritten). */
+   *  flash, which node 2.0 reuses for its unsent periods (the history there is overwritten). */
   statsMedia?: string | null;
 }
 /** The sentence about the hub's history in the hub → node confirm: kept on the chip, overwritten without it. */

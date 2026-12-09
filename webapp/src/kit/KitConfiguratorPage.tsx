@@ -5,7 +5,7 @@
  * Two or three tile questions place the first nodes; then «Add» a source or a circuit; a tap edits a node (name,
  * role, breaker current, poles, phase, group). Two views of ONE project: energy flow and the panel (rails of
  * breakers). Numbers on the drawing are an example, said so. On the side: what the kit holds and its price
- * (catalog snapshot 25.11), the cart link, «copy link» (?p=<code>, kit/project.ts) and the kit sheet (print).
+ * (catalog snapshot), the cart link, «copy link» (?p=<code>, kit/project.ts) and the kit sheet (print).
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -40,19 +40,19 @@ const snapshotDay = () => {
   try { return new Intl.DateTimeFormat(dateLocale(), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${SNAPSHOT_DATE}T12:00:00Z`)); } catch { return SNAPSHOT_DATE; }
 };
 const RAIL = 12; // DIN modules per rail (the shop's rail capacity)
-/** The rbAmp store on AliExpress and its product pages by catalog key (operator gives them, 25.11); until then the
+/** The rbAmp store on AliExpress and its product pages by catalog key, once given; until then the
  *  button and the list say the links come later. AliExpress has no variants: one page per product the buyer adds by hand. */
 const ALIEXPRESS_URL: string | null = 'https://www.aliexpress.com/store/1950989/pages/all-items.html?productGroupId=40000008666903&shop_sortType=bestmatch_sort';
 const ALIEXPRESS_PRODUCTS: Record<string, string> = {};
-/** The store is the site's canon target `ali-store` (the site's outbound.json, operator 05.11: 1950989 is ours). Every
+/** The store is the site's canon target `ali-store` (the site's outbound.json: store 1950989). Every
  *  AliExpress link out of here carries aff_platform=rbgrid (tagAli) and data-ali-dest like the site's own links, and the
  *  click goes to the page as an event with that ali_dest, so the page can send its `ali_outbound`. Dest names: ours until
  *  the site renames them. */
 export const ALI_DEST_STORE = 'store-kit-builder';
 export const ALI_DEST_ITEM = 'item-kit-builder';
-/** The shop's kit cart (`shop.rbamp.com/kit?i=…`) lives on the shop's kit module, out until the operator's window; until
- *  then the button opens the catalog (marketing 27.11: «until the shop's window, the button opens the catalog»). Set at build time
- *  (`REACT_APP_KIT_CART_LIVE=true`), so the build after the window is the same commit with the flag on (02.12). */
+/** The shop's kit cart (`shop.rbamp.com/kit?i=…`) lives on the shop's kit module, not live yet; until
+ *  then the button opens the catalog. Set at build time
+ *  (`REACT_APP_KIT_CART_LIVE=true`), so the build after it goes live is the same commit with the flag on. */
 // Read at render: the build inlines the value; tests can set it.
 const cartLive = (): boolean => process.env.REACT_APP_KIT_CART_LIVE === 'true';
 const SHOP_BASE = 'https://shop.rbamp.com';
@@ -102,8 +102,8 @@ export function setOption(p: KitProject, h: Have, on: boolean): KitProject {
   return next;
 }
 
-/** «Export to the grid is counted»: STD on the input, and the solar / battery lines count their export too (operator 25.11:
- *  without export a BASIC input does, and solar is a BASIC line — cost accounting without generation counters). */
+/** «Export to the grid is counted»: STD on the input, and the solar / battery lines count their export too
+ *  (without export a BASIC input does, and solar is a BASIC line — cost accounting without generation counters). */
 export function setExport(p: KitProject, on: boolean): KitProject {
   return { ...p, sources: p.sources.map((s) => (s.role === 'MAIN_SUPPLY' || s.id === OPT_ID('solar') || s.id === OPT_ID('battery') ? { ...s, exports: on } : s)) };
 }
@@ -315,7 +315,7 @@ const PanelView: React.FC<{ p: KitProject; hot: Set<string>; onEdit: (e: Edit) =
 
 const lineTitle = (l: KitLine) => t(`kit.line_${l.title.replace(/^sct013_\d+$/, 'sct013')}`, { a: l.title.split('_')[1] ?? '' });
 
-/** Where each module / clamp goes (operator 25.11): a module lists the points on its channels (with its phase on a
+/** Where each module / clamp goes: a module lists the points on its channels (with its phase on a
  *  three-phase supply), the clamps list their points. */
 export function slotName(p: KitProject, id: string): string {
   const src = p.sources.find((x) => x.id === id);
@@ -395,7 +395,7 @@ const KitSide: React.FC<{ p: KitProject; onHover: (ids: string[]) => void; onCop
   const live = shop.source === 'live';
   const k = useMemo(() => deriveKit(p, shop.catalog), [p, shop.catalog]);
   const items = shop.catalog.items;
-  // The hub's price comes from the catalog (02.12) and counts in the total (operator 02.12, kit-total).
+  // The hub's price comes from the catalog and counts in the total.
   const hubItem = k.hubPriced ? items[HUB_KEY] : undefined;
   const isHub = (l: KitLine) => l.key === 'hub';
   // Lines without a price, not counting the hub (it has its own note when unpriced) nor what the shop doesn't sell now.
@@ -414,7 +414,7 @@ const KitSide: React.FC<{ p: KitProject; onHover: (ids: string[]) => void; onCop
               {l.units && <UnitsList line={l} p={p} />}
               {isHub(l) && hubItem && <Typography variant="caption" color="text.secondary" component="div" data-testid="kit-hub-note">{t('kit.hubDiscountNote')}</Typography>}
             </Box>
-            {/* An indicative price per line, linked to its live product card (commerce 29.11); no number → the shop prices it. */}
+            {/* An indicative price per line, linked to its live product card; no number → the shop prices it. */}
             {(l.product || isHub(l)) && loading ? (
               <Skeleton variant="text" width={52} data-testid="kit-price-loading" />
             ) : isHub(l) && hubItem ? (
@@ -439,7 +439,7 @@ const KitSide: React.FC<{ p: KitProject; onHover: (ids: string[]) => void; onCop
         ))}
       </Stack>
       <Stack direction="row" sx={{ mt: 1.5 }}>
-        {/* The sum of the prices shown above, the hub included (operator 02.12, kit-total), indicative: the cart applies the
+        {/* The sum of the prices shown above, the hub included, indicative: the cart applies the
             hub's −$1 per order and is the final word. Without the hub's price the total says so, never passes as whole. */}
         <Typography fontWeight={700}>{t('kit.subtotal')}</Typography>
         <Typography fontWeight={700} sx={{ ml: 'auto', pl: 1, whiteSpace: 'nowrap' }} data-testid="kit-total">{loading ? <Skeleton variant="text" width={64} /> : cents(k.totalCents)}</Typography>
@@ -450,7 +450,7 @@ const KitSide: React.FC<{ p: KitProject; onHover: (ids: string[]) => void; onCop
         {live && k.missing > 0 ? `${t('kit.notInShopNote', { n: k.missing })} ` : ''}
         {unpricedShown > 0 ? `${t('kit.totalNote', { n: unpricedShown })} ` : ''}{t('kit.hubFacts', { m: k.modules, max: MINI_HUB.buses * MINI_HUB.socketsPerBus, s: k.std, nodes: k.nodes, pts: k.points })}
       </Typography>
-      {/* Where the numbers come from (operator 02.12): the snapshot form names its day — an old price
+      {/* Where the numbers come from: the snapshot form names its day — an old price
           without a date would be a claim we can no longer back. */}
       <Typography variant="caption" color="text.secondary" component="div" data-testid="kit-price-source">
         {loading ? t('kit.pricesLoading') : live ? t('kit.pricesLive') : t('kit.pricesSnapshot', { date: snapshotDay() })}
@@ -459,7 +459,7 @@ const KitSide: React.FC<{ p: KitProject; onHover: (ids: string[]) => void; onCop
         <Alert key={i} severity={m.level === 'block' ? 'error' : 'warning'} sx={{ mt: 1 }}>{t(`kit.msg_${m.key}`, { n: m.n ?? '' })}</Alert>
       ))}
       <Stack spacing={1} sx={{ mt: 2 }}>
-        {/* Two ways to buy (operator 25.11): the shop takes the kit into its cart by link; AliExpress has no variants —
+        {/* Two ways to buy: the shop takes the kit into its cart by link; AliExpress has no variants —
             the buyer fills the cart by hand from the list. */}
         {cartLive() ? (
           <Button variant="contained" startIcon={<ShoppingCartIcon />} disabled={loading || !k.cartUrl} href={!loading && k.cartUrl ? tagShop(k.cartUrl, firstTouch()) : undefined} target="_blank" rel="noopener" onClick={() => kitEvent('cart')}>
@@ -477,7 +477,7 @@ const KitSide: React.FC<{ p: KitProject; onHover: (ids: string[]) => void; onCop
         </Stack>
       </Stack>
       <AliDialog open={ali} onClose={() => setAli(false)} text={kitAsText(p, k.lines)} rows={kitRows(p, k.lines)} />
-      {/* Every rule still to confirm is listed, used by this kit or not (marketing: stubs stay explicit). */}
+      {/* Every rule still to confirm is listed, used by this kit or not (stubs stay explicit). */}
       <Alert severity="info" sx={{ mt: 2 }}>
         <Typography variant="caption" component="div" fontWeight={700}>{t('kit.stubsTitle')}</Typography>
         {RULE_STUBS.map((s) => <Typography key={s} variant="caption" component="div">{stubs.has(s) ? '* ' : '· '}{t(`kit.stub_${s}`)}</Typography>)}
@@ -542,7 +542,7 @@ const SettingsPanel: React.FC<{ p: KitProject; setP: (p: KitProject) => void; on
         </Stack>
 
         <Typography variant="overline" color="text.secondary">{t('kit.points')}</Typography>
-        {/* Points by group (operator 25.11: «Add a group» must make a group you can fill and see): each group is a
+        {/* Points by group («Add a group» makes a group you can fill and see): each group is a
             block with its name, its points and «Add a point» into it; each point can be moved with its group picker. */}
         {[...p.groups.map((g) => ({ id: g.id as string | null, name: g.name })), ...(p.groups.length ? [{ id: null, name: t('kit.noGroup') }] : [{ id: null, name: '' }])].map((g) => {
           const list = points.filter((e) => (e.kind === 'circuit' ? e.node.group ?? null : null) === g.id);

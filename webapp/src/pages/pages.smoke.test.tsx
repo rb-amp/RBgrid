@@ -175,7 +175,7 @@ describe('page smoke tests', () => {
     await screen.findByText('Сегодня', {}, { timeout: 5000 });
     expect(screen.queryByText('Сегодня по часам')).toBeNull();
     window.localStorage.clear();
-  }, 60_000); // ~23 s alone; past 30 s under a full run's load (05.12), as the tiles test below
+  }, 60_000); // ~23 s alone; past 30 s under a full run's load, as the tiles test below
 
   it('DashboardPage: one tile per appliance (the heat pump and the charger, not their phases)', async () => {
     window.localStorage.clear();

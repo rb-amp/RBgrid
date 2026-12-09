@@ -1,6 +1,6 @@
 /**
- * Tags on every link out of the configurator — the site's canon (the site's src/config/outbound.json, its UTM canon
- * 29.10; the site 25.11: «all links rbgrid.io → rbamp.com / shop.rbamp.com must be tagged, else that traffic is lost
+ * Tags on every link out of the configurator — the site's canon (the site's src/config/outbound.json, its UTM canon:
+ * «all links rbgrid.io → rbamp.com / shop.rbamp.com must be tagged, else that traffic is lost
  * from measurement for good»):
  *  - shop (conversion): utm_medium=referral, utm_campaign=cross-site-rbgrid, utm_source = the visitor's first touch;
  *  - AliExpress: aff_platform=rbgrid.

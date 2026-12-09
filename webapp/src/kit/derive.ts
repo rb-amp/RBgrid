@@ -1,15 +1,15 @@
 /**
  * What a kit project needs — derived, never stored (kit/project.ts). RBgrid mode: the data goes to one
  * RBgrid Mini Hub; BASIC first, STD where counters are needed (export, or the input of a house that
- * exports) — marketing 25.11.
+ * exports).
  *
  * Rules and where each comes from:
- *  - The main input (operator 25.11): 1 phase → STD-UI1 when export is counted or accounting «like the utility meter»
+ *  - The main input: 1 phase → STD-UI1 when export is counted or accounting «like the utility meter»
  *    is wanted; 3 phases → STD-U3I3 when accounting on all phases (or export) is wanted; otherwise a BASIC channel
  *    per phase on the input, counted with that phase's circuits. Kit sensor 60 A up to a 60 A main
  *    breaker, else 100 A; above 100 A the kit sensors don't cover it (the shop's «big»; 60 A threshold: to confirm).
  *  - Another source (solar, battery) gets its own STD-UI1 only when its export is counted; else it is a BASIC channel
- *    (cost accounting without generation counters — operator 25.11).
+ *    (cost accounting without generation counters).
  *  - Everything else is a BASIC channel; a BASIC module measures only the circuits of its own phase
  *    (the shop's per-phase rule), so channels are counted per phase and packed by thresholds into UI7 / UI5 / UI3 / UI1.
  *    A three-pole circuit takes one channel on each phase (the shop: «three single-phase lines»).
@@ -17,16 +17,16 @@
  *    up to 4 points each (hub firmware 1.3.0).
  *  - A group is virtual (Σ its points) unless it has its own feeder point: a channel on the line that feeds it, with
  *    its clamp. A remote group is measured by its node(s): its channels go into modules «on a node», not on the hub's
- *    sockets (operator 25.11 — nodes exist on ESP-NOW today).
- *  - One hub per order; hub price is the shop's ($4.99, $3.99 with a module — commerce), not in the catalog snapshot.
+ *    sockets (nodes exist on ESP-NOW today).
+ *  - One hub per order; hub price is the shop's ($4.99, $3.99 with a module), not in the catalog snapshot.
  *
- * RULE_STUBS — the basis of the count, listed under the kit as «What the kit is based on» (29.11:
- * on the public page they explain the count, they are not doubts):
+ * RULE_STUBS — the basis of the count, listed under the kit as «What the kit is based on»
+ * (on the public page they explain the count, they are not doubts):
  *  - clamp rating by breaker current: the smallest SCT-013 rating ≥ the breaker current;
  *  - a node: for each group marked «on a remote node», one node per 4 of its points, its modules packed like the hub's.
- *  - the cables that connect the modules come with the modules (operator 30.11): a note only, never a
+ *  - the cables that connect the modules come with the modules: a note only, never a
  *    kit line or a price (no cable SKU in any shop), and no connector type or pin count (unpublished).
- * No ribbon-cable line: the cables come with the modules (marketing 27.11, mh.box.body), the shop has no such item.
+ * No ribbon-cable line: the cables come with the modules, the shop has no such item.
  */
 import { KitProject } from './project';
 
@@ -34,12 +34,12 @@ export interface CatalogItem { product_id: number; name: string; url?: string; p
 export interface Catalog { items: Record<string, CatalogItem> }
 
 export const CLAMP_RATINGS = [5, 10, 20, 30, 50, 60, 100] as const;
-/** The Mini Hub's variant in the shop (25.11, from its product card); no catalog key for it yet. */
+/** The Mini Hub's variant in the shop (from its product card); no catalog key for it yet. */
 export const HUB_VARIANT = 221;
-/** The hub's key in the shop's catalog (02.12). Its price ($4.99) shows on the hub line and counts in the
- *  total (operator 02.12, kit-total); the −$1 is a per-ORDER cart reward, never subtracted here. The cart link names the hub by this
- *  key when the catalog carries it (product assigned 02.12: /kit?i=hub_minix1 → cart), else by HUB_VARIANT
- *  (the 25.11 snapshot has no hub). */
+/** The hub's key in the shop's catalog. Its price ($4.99) shows on the hub line and counts in the
+ *  total; the −$1 is a per-ORDER cart reward, never subtracted here. The cart link names the hub by this
+ *  key when the catalog carries it (/kit?i=hub_minix1 → cart), else by HUB_VARIANT
+ *  (the build's snapshot has no hub). */
 export const HUB_KEY = 'hub_mini';
 
 /** A kit line's price in whole cents (unit price rounded to cents × qty) — what the line shows, and what the total adds. */
@@ -57,7 +57,7 @@ export interface KitLine {
   qty: number;
   /** Project ids the line covers (sources, circuits) — highlighted on the drawing. */
   covers: string[];
-  /** Where each piece goes (operator 25.11: «what goes into which module / clamp, so it's clear where to put it»):
+  /** Where each piece goes (what goes into which module / clamp, so it's clear where to put it):
    *  per module the points on its channels, per clamp its point; `feeder-<groupId>` = a group's own feeder point. */
   units?: Slot[][];
   /** The line stands on a rule stub (RULE_STUBS). */
@@ -95,7 +95,7 @@ export interface Slot { id: string; phase: 1 | 2 | 3 }
 
 export const clampFor = (a: number): number | null => CLAMP_RATINGS.find((r) => r >= a) ?? null;
 
-/** BASIC SCT-UIx is one module in 1-, 3-, 5- and 7-channel variants (operator 25.11): per phase, whole 7-channel
+/** BASIC SCT-UIx is one module in 1-, 3-, 5- and 7-channel variants: per phase, whole 7-channel
  *  modules, then the remainder by thresholds — 1 → UI1, 2–3 → UI3, 4–5 → UI5, 6 → UI7. */
 export type BasicPack = { ui7: number; ui5: number; ui3: number; ui1: number };
 export function packBasic(n: number): BasicPack {
@@ -107,11 +107,11 @@ export function packBasic(n: number): BasicPack {
   return p;
 }
 
-/** A Basic variant the shop sells: its channel count and price (commerce's ladder). */
+/** A Basic variant the shop sells: its channel count and price (the shop's price ladder). */
 export interface BasicVariant { ch: number; price: number }
 
-/** The Basic variants the catalog sells, from its `basic_sct_ui<N>` keys (marketing 29.11: the rule takes every variant
- *  the shop sells, from commerce's ladder, not a list in code; a variant the shop drops falls out by itself). */
+/** The Basic variants the catalog sells, from its `basic_sct_ui<N>` keys (the rule takes every variant
+ *  the shop sells, from its price ladder, not a list in code; a variant the shop drops falls out by itself). */
 export function basicVariants(cat: Catalog | null): BasicVariant[] {
   return Object.entries(cat?.items ?? {})
     .map(([k, v]) => ({ m: /^basic_sct_ui(\d+)$/.exec(k), v }))
@@ -120,7 +120,7 @@ export function basicVariants(cat: Catalog | null): BasicVariant[] {
     .sort((a, b) => b.ch - a.ch);
 }
 
-/** The cheapest set of Basic modules that covers n channels and fits in `sockets` modules (marketing 29.11, rule (b)):
+/** The cheapest set of Basic modules that covers n channels and fits in `sockets` modules:
  *  ties → fewer modules, then fewer spare channels; if nothing fits, the set with the fewest modules (then the cheapest).
  *  Returns channel count → quantity; empty when nothing is sold or n ≤ 0. */
 export function cheapestBasic(n: number, variants: BasicVariant[], sockets = Infinity): Map<number, number> {
@@ -194,7 +194,7 @@ export function deriveKit(p: KitProject, cat: Catalog | null, shop = 'https://sh
   add({ key: 'hub', product: null, group: 'hub', title: 'hub', qty: 1, covers: [] });
 
   // the input
-  // ratings (marketing 29.11): the smallest that covers the current — clamp by the breaker, meter by the supply; above
+  // ratings: the smallest that covers the current — clamp by the breaker, meter by the supply; above
   // the biggest, the kit offers none and says so
   if (main.amps > 100) messages.push({ level: 'block', key: stdInput && three ? 'supplyTooBig' : 'inputTooBig', n: main.amps });
   if (stdInput && main.amps > 100) {
@@ -203,7 +203,7 @@ export function deriveKit(p: KitProject, cat: Catalog | null, shop = 'https://sh
     const sens = main.amps <= 60 ? 60 : 100;
     add({ key: 'in-std', product: `${three ? 'std_u3i3' : 'std_ui1'}_${sens}`, group: 'measure', title: three ? 'std_u3i3' : 'std_ui1_in', qty: 1, covers: [main.id] });
   } else {
-    // a BASIC channel per phase on the input, counted with that phase's circuits (operator 25.11)
+    // a BASIC channel per phase on the input, counted with that phase's circuits
     const phs = ([1, 2, 3] as const).slice(0, three ? 3 : 1);
     phs.forEach((ph) => perPhase[ph].push(main.id));
     clamp(main.amps, main.id, [...phs]);
@@ -214,7 +214,7 @@ export function deriveKit(p: KitProject, cat: Catalog | null, shop = 'https://sh
     else if (s.exports) add({ key: 'src-std', product: `std_ui1_${s.amps <= 60 ? 60 : 100}`, group: 'measure', title: 'std_ui1_src', qty: 1, covers: [s.id] });
     else { perPhase[1].push(s.id); clamp(s.amps, s.id, [1]); }
   }
-  // circuits, and a group's own feeder point (operator 25.11, «2nd variant»)
+  // circuits, and a group's own feeder point
   for (const c of p.circuits) channel(binOf(c.group), c.id, c.amps, c.poles, c.phase);
   for (const g of p.groups) if (g.feeder) channel(binOf(g.id), `feeder-${g.id}`, g.feeder.amps, g.feeder.poles, g.feeder.phase);
   if (!p.circuits.length && !others.length) messages.push({ level: 'attention', key: 'noCircuits' });
@@ -266,14 +266,14 @@ export function deriveKit(p: KitProject, cat: Catalog | null, shop = 'https://sh
   const priced = lines.filter((l) => l.product && items[l.product]);
   const unpriced = lines.filter((l) => !l.product || !items[l.product]).length;
   const missing = lines.filter((l) => l.product && !items[l.product]).length;
-  // The total is the sum of the prices shown on the lines, the hub included when the catalog prices it (operator 02.12
-  // kit-total — replaces commerce's form B «hub out of the subtotal»). In whole cents, so the shown
+  // The total is the sum of the prices shown on the lines, the hub included when the catalog prices it
+  // (not left out of the subtotal). In whole cents, so the shown
   // total always equals the sum of the shown line prices. No discount: the cart applies the hub's −$1 per order.
   const hubPrice = items[HUB_KEY] ? lineCents(items[HUB_KEY].price.value, 1) : null;
   const totalCents = priced.reduce((a, l) => a + lineCents(items[l.product!].price.value, l.qty), 0) + (hubPrice ?? 0);
   const total = totalCents / 100;
   const blocked = messages.some((m) => m.level === 'block');
-  // The shop's /kit route (the shop's kit link, format agreed 25.11): catalog KEYS, not database ids — a
+  // The shop's /kit route (the shop's kit link): catalog KEYS, not database ids — a
   // key survives a product being re-created and reads in the link; the hub has no catalog key yet, so its variant id
   // (221, measured on the shop). Only lines the catalog prices; `src` lands in the order's kit_source.
   const parts = priced.map((l) => `${l.product}x${l.qty}`);

@@ -25,7 +25,7 @@ import { KioskPage } from './pages/KioskPage';
 import { AppliancePage } from './pages/AppliancePage';
 import { ConfirmProvider } from './components/common/ConfirmDialog';
 
-/** Kit configurator PROTOTYPE (marketing 25.11): demo build only — the env check is replaced at build time, so the
+/** Kit configurator PROTOTYPE: demo build only — the env check is replaced at build time, so the
  *  hub's kit and the hosted app carry none of it. */
 const KitConfiguratorPage = process.env.REACT_APP_DEMO_ONLY === 'true' ? React.lazy(() => import('./kit/KitConfiguratorPage')) : null;
 

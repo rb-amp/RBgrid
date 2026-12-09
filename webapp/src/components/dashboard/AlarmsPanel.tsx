@@ -60,7 +60,7 @@ export const AlarmsPanel: React.FC<AlarmsPanelProps> = ({ groups, title: titlePr
   const clip = points.filter((g) => g.present && !isAlarm(g) && g.attributes?.clip === true);
   const ctWarn = points.filter((g) => g.present && !isAlarm(g) && g.attributes?.clip !== true && g.attributes?.ct_warn === true);
   // A BASIC clamp fitted backwards (hub `reversed`, fw 1.3.x): the only state in which the load isn't metered at all —
-  // the Overview must not say «No alarms» over it (05.12: the user comes back a month later to zeros).
+  // the Overview must not say «No alarms» over it (the user would come back a month later to zeros).
   const reversed = points.filter((g) => g.present && !isAlarm(g) && g.attributes?.reversed === true);
   const inPct = limitPct(input?.powerW, input?.limitW);
   const near = inPct != null && inPct >= APPROACH_PCT ? inPct : null;

@@ -1,20 +1,20 @@
 /**
- * Live prices from the shop (operator 02.12, kit-live-prices): on start the configurator asks the shop's
+ * Live prices from the shop: on start the configurator asks the shop's
  * public read-only catalog and prices the kit lines from its answer; the snapshot in the build is the fallback.
  *
  *   POST https://shop.rbamp.com/rbamp_configurator/catalog   Content-Type: application/json
  *   {"jsonrpc":"2.0","method":"call","params":{},"id":null}  →  { result: { items: { <key>: { product_id, url, price } } } }
  *
- * Traps (from Odoo's http.py): errors come with HTTP 200 in "error"; no credentials (Odoo sends no
+ * Traps of the shop's JSON-RPC: errors come with HTTP 200 in "error"; no credentials (the shop sends no
  * Allow-Credentials); a key whose product is archived/unpublished is ABSENT from the answer — «not in the shop», never
- * «price 0». CORS on the route comes with website_rbamp_configurator 19.0.1.10.0 (operator window); until then the
+ * «price 0». CORS on the route comes with a later shop release; until then the
  * request fails and the snapshot shows with its date.
  */
 import { useEffect, useState } from 'react';
 import type { Catalog, CatalogItem } from './derive';
 
 export const CATALOG_URL = 'https://shop.rbamp.com/rbamp_configurator/catalog';
-/** The day the snapshot in the build was taken (catalog-sample-20261125.json, 25.11). */
+/** The day the snapshot in the build was taken (catalog-sample-20261125.json). */
 export const SNAPSHOT_DATE = '2026-11-25';
 export const CATALOG_TIMEOUT_MS = 6000;
 

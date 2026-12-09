@@ -85,7 +85,7 @@ export const PriceChart: React.FC<{
   const byFrom = new Map(periods.map((p) => [p.from, p]));
   const baseY = H - M.b;
   // x-axis labels: midnight carries the day («Mon 30 Nov», pt «segunda, 30/11»); an hour label that would run
-  // into a day label is left out (lang-check 03.12: «30 Nov03»). Width estimated at ~6.3 px per char at 11 px.
+  // into a day label is left out (else they run together). Width estimated at ~6.3 px per char at 11 px.
   const axis = hours.map((ts) => {
     const p = clock.parts(ts);
     const text = p.h === 0 ? day(ts) : String(p.h).padStart(2, '0');

@@ -68,8 +68,8 @@ describe('the shop catalog (live prices, operator 02.12)', () => {
     expect(screen.queryAllByText('сейчас нет в магазине').length).toBe(0);
   });
 
-  // The invariant the operator's check broke (02.12, kit-total): the shown total is the sum of the shown line prices,
-  // in whole cents. The default house is the operator's set: hub, BASIC 5 ch, 4× clamp 20 A, 1× clamp 100 A.
+  // The invariant: the shown total is the sum of the shown line prices,
+  // in whole cents. The default house: hub, BASIC 5 ch, 4× clamp 20 A, 1× clamp 100 A.
   const centsOf = (txt: string | null) => { const m = /^\$(\d+)\.(\d\d)$/.exec((txt ?? '').trim()); if (!m) throw new Error(`not a price: ${txt}`); return Number(m[1]) * 100 + Number(m[2]); };
   const shownLines = () => screen.getAllByTestId('kit-line-price').map((e) => centsOf(e.textContent));
   const shownTotal = () => centsOf(screen.getByTestId('kit-total').textContent);
