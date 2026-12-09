@@ -1,6 +1,6 @@
 /**
- * The filming build's «AI assistants» page (`?film=ai`, VIDEO-OV F19, operator 05.12 «цифры можно
- * поставить»): what a hub on fw 1.3.x answers on GET /api/v1/llm with the API on, read-only, one assistant asking
+ * The filming build's «AI assistants» page (`?film=ai`, VIDEO-OV F19, example figures):
+ * what a hub on fw 1.3.x answers on GET /api/v1/llm with the API on, read-only, one assistant asking
  * to pair. The code is made up for the frame — never a hub's. The public demo keeps a hub without the API.
  */
 import { filmState } from './demoDocs';

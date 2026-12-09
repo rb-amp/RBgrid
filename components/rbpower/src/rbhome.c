@@ -278,7 +278,7 @@ bool __attribute__((weak)) rbgrid_point_is_basic(uint16_t unit_id) { (void)unit_
 
 /* invert_sign is not applied to a point on a BASIC module: BASIC meters one direction only (a negative reading is
  * set to 0 before this boundary), so the flip could only turn a correctly fitted clamp's consumption into export.
- * The clamp goes on along its arrow (operator 09.12); the role's own flip (Generation) still applies. */
+ * The clamp goes on along its arrow; the role's own flip (Generation) still applies. */
 static inline bool unit_orientation_inverted(const rbpower_unit_definition_t *d)
 {
     bool by_role = (d->role == RBPOWER_ROLE_RENEWABLE_SOURCE);

@@ -54,7 +54,7 @@ if (!checkOnly) {
   for (const [ns, o] of Object.entries(byNs)) {
     const order = enOrder(ns);
     // Plural forms English doesn't have (ru _few/_many, …) are never in a translator's file keyed by English:
-    // keep the ones already in the pack, so an import can't drop «3 точки» to «3 точек» (03.12).
+    // keep the ones already in the pack, so an import can't turn a ru _few form into the _many one.
     const nsFile = path.join(dir, `${ns}.json`);
     const prev = fs.existsSync(nsFile) ? JSON.parse(fs.readFileSync(nsFile, 'utf8')) : {};
     for (const [k, v] of Object.entries(prev)) if (/_(zero|two|few|many)$/.test(k) && !(k in o) && order.includes(k.replace(/_[a-z]+$/, '_other'))) o[k] = v;

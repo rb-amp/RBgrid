@@ -16,7 +16,7 @@ export const demoFilm = (): boolean => process.env.REACT_APP_DEMO_FILM === 'true
 
 /**
  * A staged state for one film frame, named in the address of the filming build only (`?film=c4`;
- * VIDEO-1.2 / VIDEO-OV, operator 05.12 «цифры можно поставить»). The fixture reports a state a hub can really be in
+ * VIDEO-1.2 / VIDEO-OV; example figures). The fixture reports a state a hub can really be in
  * (v1.3.1 rules: a reversed BASIC drops P to 0 and says `reversed`; below 1.5 % of the CT the live reading is 0);
  * the app draws its own flags and figures. Never in a deployed build.
  *   c3 / c4    Kitchen: reading 0 (both conductors in the jaw) / BASIC CT reversed (+ the hour's quality bit 11)

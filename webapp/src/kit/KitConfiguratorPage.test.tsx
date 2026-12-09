@@ -28,7 +28,7 @@ describe('KitConfiguratorPage (prototype, demo build)', () => {
     const solar = screen.getByRole('checkbox', { name: /Solar panels|Солнечные панели/ });
     expect((solar as HTMLInputElement).checked).toBe(false);
     fireEvent.click(solar);
-    expect(screen.queryAllByText(/STD-UI1( meter with| с датчиком)/).length).toBe(0); // solar alone: no STD (operator 25.11)
+    expect(screen.queryAllByText(/STD-UI1( meter with| с датчиком)/).length).toBe(0); // solar alone: no STD
     fireEvent.click(screen.getByRole('checkbox', { name: /Export to the grid is counted|Учитывать отдачу/ }));
     expect(screen.getAllByText(/STD-UI1( meter with| с датчиком)/).length).toBe(2); // input + solar line
     fireEvent.click(screen.getByRole('button', { name: /3-phase house|Трёхфазный дом/ }));

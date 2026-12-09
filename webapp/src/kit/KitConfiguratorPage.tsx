@@ -1,6 +1,6 @@
 /**
- * Kit configurator — PROTOTYPE, demo build only (marketing kit-configurator-project-format 25.11; operator: «на
- * подобии energy flow», «в odoo схема щита … варианты для пользователя»). Not deployed: the operator looks first.
+ * Kit configurator — PROTOTYPE, demo build only (project format: docs/web-kit-project-format.md): a view like the
+ * energy flow, plus the panel drawing with options for the user. Not deployed.
  *
  * Two or three tile questions place the first nodes; then «Add» a source or a circuit; a tap edits a node (name,
  * role, breaker current, poles, phase, group). Two views of ONE project: energy flow and the panel (rails of
