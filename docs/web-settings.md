@@ -2,7 +2,7 @@
 
 **Settings** holds the hub's own configuration: the site, the interface and time, metering, the network and Home Assistant, access, and maintenance. Tariffs and points have their own pages; Settings links to them.
 
-Settings are kept in the hub's own memory and survive a restart. Once an API token is set (see [Security](#security)), every change needs it; without it the app shows "Admin token required."
+Settings are kept in the hub's own memory and survive a restart. Once an API token is set (see [Security](#security)), every change needs it, and a browser without it gets "Admin token required." when it saves.
 
 ## The sections and their panels
 
@@ -55,7 +55,7 @@ Most settings apply at once. These need a hub restart:
 | Restoring a restore point | the hub restarts at once |
 | A firmware update | the hub restarts by itself |
 
-The access-point password normally applies at once; if the hub needs a restart for it, the panel says so.
+The access-point password applies at once, with no restart.
 
 ![The bar at the top of Settings with one unsaved change: Reset · Apply](https://www.rbgrid.io/assets/img/webapp-docs/wa-settings-savebar.webp)
 
@@ -142,7 +142,7 @@ Always shown.
 
 | Field | What it does | When it applies |
 |---|---|---|
-| **Interface language** | **English** or **Русский**. "Not set — browser language" follows each browser's language. The language is stored in the hub: it's the same for everyone who opens it. If the hub doesn't store a language, the field is off and the browser's language is used. | At once, no restart. |
+| **Interface language** | English, Russian, German, French, Italian, Spanish or Portuguese. English is built in; another language is downloaded once and kept on the hub, so it works without internet afterwards. "Not set — browser language" follows each browser's language. The language is stored in the hub: it's the same for everyone who opens it. If the hub doesn't store a language, the field is off and the browser's language is used. | At once, no restart. |
 | **Number and date format** | How numbers and dates look: as the language, or a fixed format (ru-RU, en-GB, en-US, de-DE). Each option shows a sample. | At once, **this browser only**. |
 
 The light/dark theme isn't in Settings: its switch is at the bottom of the left panel (on a phone, under **More**).
@@ -238,10 +238,11 @@ you do not have to count them yourself.
 | What you see | What it means |
 |---|---|
 | Both light briefly, then green stays on | The hub is starting. |
-| Slow blink | The hub is running its own setup access point and waiting for Wi-Fi settings. |
-| Fast blink | It is connecting to Wi-Fi. |
+| Slow blink, about once a second | The hub is running its own setup access point and waiting for Wi-Fi settings. |
+| Fast blink, about five times a second | It is connecting to Wi-Fi. |
 | Two flashes, repeating | A pairing window is open — an AI assistant's code or a node pairing — and the hub is waiting for you. |
-| A short flash every few seconds | Normal operation. The flash comes from the running firmware, so if it stops, the hub has stopped. |
+| Three flashes, repeating | The hub is preparing its statistics storage. |
+| A short flash every three seconds | Normal operation. The flash comes from the running firmware, so if it stops, the hub has stopped. |
 
 **Red counts out something that needs attention.** The hub repeats a group of flashes with a pause between
 groups; count the flashes.
@@ -291,10 +292,10 @@ Shown on hubs with firmware v1.1.2 or later. The hub runs its own Wi-Fi access p
 | **Network** … | The access point's name, with **your password** or **first-login password** (the setup password is still in use). The hub shows which only with the API token. |
 | **New access-point password** | Your own password: 8–63 characters, Latin letters, digits and symbols only. |
 
-- **Change password** sets it, after you confirm. It applies at once; devices on the access point have to reconnect with the new password. If the hub needs a restart for it, the panel says "It takes effect after a restart." and shows a restart button.
+- **Change password** sets it, after you confirm: "Change the hub's Wi-Fi password? Phones and laptops connected to the hub's own Wi-Fi drop off and need the new password." It applies at once, with no restart, and the hub stays on your home network. Changing it needs the API token on a hub that has one.
 - **Back to the first-login password** returns to the setup password. Shown only once you've set your own.
 
-The app never shows or makes up a password. Keep yours somewhere safe.
+The access point stays on all the time, so you can always reach the hub at `http://192.168.4.1`; there is no switch to turn it off or hide it. That is why it should carry a password of your own. The app never shows or makes up a password. Keep yours somewhere safe.
 
 ## Home Assistant
 
@@ -360,11 +361,15 @@ The **API token** is a password for changing the hub. The chip shows **set** or 
 
 | Action | What it does |
 |---|---|
-| **Set token** + **Set** | Sets a token: any text you choose. From then on every change to the hub needs it ("Token set — writes now require it."). |
+| **Set token** + **Set** | Sets a token of your choice, 1–46 characters; use Latin letters and digits. From then on every change to the hub needs it ("Token set — writes now require it."). |
 | **New token (change)** + **Change** | Replaces the token. The app asks first: "Change the API token? Current sessions will need to use the new token." |
-| **Delete** | Removes the token, after you confirm. Changes become open to anyone who reaches the hub. |
+| **Delete** | Removes the token, after you confirm: "Delete the API token? Writes will become open (no authorization)." Changes become open to anyone who reaches the hub. |
 
-The app keeps the token in this browser. In another browser or device, you'll be asked for it. Keep it like a password.
+**Make changes from the browser you set the token in.** The app keeps the token in that browser, for that hub's address. In app version 1.3.9 another browser or phone can't take a token that already exists: it shows everything, and its changes are refused with "Admin token required." (some fields say only "Could not apply"). Clearing this browser's site data removes the token from it as well. A change from anywhere else goes through the hub's API, with the token in the request. → [The two tokens](hub-api-rest.md#the-two-tokens)
+
+Keep the token with your passwords: if it is lost, the hub still shows everything, but no setting can be changed, factory reset included; write to [support](https://www.rbgrid.io/contact). → [FAQ: I forgot the token](web-faq.md)
+
+On a hub with no token, every change is open — the factory reset too. AI assistants also need a token before they can be switched on.
 
 ## Browser access (CORS)
 
@@ -407,7 +412,7 @@ Shown when your hub supports firmware updates over the network.
 
 The panel shows the hub's current version and build. To update:
 
-1. **Choose a .bin file**: `main_release.bin` from the release (the other three release files are for USB flashing only). The app checks the file first. It refuses a file that isn't a firmware image, one without a description, and firmware for another device or another chip ("This is another device's firmware, not the hub's"). If you pick the build that is already installed, it says "This build is already installed. No need to update."; **Install** is still offered.
+1. **Choose a .bin file**: from the release, `main_release_s3.bin` for an ESP32-S3 hub (the Mini Hub is one) or `main_release.bin` for an ESP32 hub. The app checks the file first. It refuses a file that isn't a firmware image, one without a description, and firmware for another device or another chip ("This is another device's firmware, not the hub's"). If you pick the build that is already installed, it says "This build is already installed. No need to update."; **Install** is still offered.
 2. **Install**, after you confirm. A progress bar shows the upload.
 3. The hub restarts by itself. The app waits for it (up to about three minutes) and then confirms the new firmware started.
 

@@ -1,20 +1,25 @@
 # First setup: the wizard
 
-The setup wizard takes a new hub through the settings it needs to start measuring: the site name, the time, the first metering points and a simple tariff. The wizard never opens by itself. On a new hub the Overview shows a banner: "The hub still has its factory settings: … The setup wizard takes a couple of minutes." Press **Set up →** to start. You can also open the wizard at any time from **Setup wizard** in the app's **System** menu.
+The setup wizard takes a new hub through the settings it needs to start measuring: the site name, the time, the first metering points and a simple tariff. The wizard never opens by itself. On a new hub the Overview carries the card **Left to set up**: press its **Step-by-step wizard** button to start. Until the hub is set up, the menu has **Setup wizard** too, in the **Set up** group. After that the menu item goes, and the button on the **Left to set up** card is the way back in.
 
 ## How the wizard works
 
-The wizard has seven steps:
+▶ Watch it done: [RBgrid setup, step 2: the setup wizard](https://www.youtube.com/watch?v=38mIVkC6qmY) — about two minutes.
 
-| # | Step | Can be skipped |
-|---|---|---|
-| 1 | **Connection** | no (information only) |
-| 2 | **Security** | yes |
-| 3 | **Site & time** | no |
-| 4 | **Sensors** | no |
-| 5 | **Tariff** | yes |
-| 6 | **Integrations** | yes |
-| 7 | **Done** | — |
+The wizard has seven steps, or eight on a hub that can run remote nodes:
+
+| Step | Can be skipped |
+|---|---|
+| **Connection** | no (information only) |
+| **Security** | yes |
+| **Site & time** | no |
+| **Sensors** | no |
+| **ESP-NOW nodes** — only on a hub that can run nodes | yes |
+| **Tariff** | yes |
+| **Integrations** | yes |
+| **Done** | — |
+
+Optional steps carry the caption **optional** under their name.
 
 - Move with **Back** and **Next**. Optional steps also have **Skip**.
 - Nothing is blocked. If a required step isn't finished, the forward button reads **Continue** instead of **Next**, and the wizard shows: "This step isn't finished yet. You can finish it now or continue and come back later."
@@ -24,7 +29,7 @@ The wizard has seven steps:
 
 Every setting in the wizard can also be changed later in **Settings**, **Points** or **Tariffs**.
 
-> On a hub that can run **remote nodes** the wizard has eight steps instead of seven: an optional **ESP-NOW nodes** step comes after **Sensors** and before **Tariff**, and the steps after it shift by one. The numbered sections below describe the seven-step wizard. → [Remote nodes](web-nodes.md)
+> The numbered sections below follow the seven-step wizard. On a hub that runs nodes, the **ESP-NOW nodes** step sits between Sensors and Tariff, and the steps after it shift by one. → [ESP-NOW nodes](#esp-now-nodes-optional)
 
 ## 1. Connection
 
@@ -42,9 +47,9 @@ Here you can set the hub's **API token**. The token is a password for changing t
 
 | Field | Default | What to enter |
 |---|---|---|
-| **Set token** | empty | A token of your choice: any text. Press **Set**. |
+| **Set token** | empty | A token of your choice, 1–46 characters; use Latin letters and digits. Press **Set**. |
 
-Once the token is set, every change to the hub needs it. The app keeps the token in this browser. Write it down: you'll need it in any other browser or device.
+Once the token is set, every change to the hub needs it: the app confirms "Token set — writes now require it." The app keeps the token in this browser, so make your changes from this browser: in app version 1.3.9 another browser or phone shows everything but can't take an existing token. Keep the token with your passwords. If it is ever lost, the hub still shows everything, but no setting can be changed, factory reset included; write to [support](https://www.rbgrid.io/contact) then.
 
 Later: **Settings → Security** (see [Settings](web-settings.md#security)).
 
@@ -92,13 +97,13 @@ If a change needs a restart, the panel says "Some settings take effect after a r
 
 ![The setup wizard, step 4: Sensors](https://www.rbgrid.io/assets/img/webapp-docs/wa-wizard-4-sensors.webp)
 
-This step lists the current channels of the rbAmp modules the hub found, and turns them into **points**: named measurement points with a role. It counts as finished when there is at least one point. While the hub starts, the step shows "Hub is starting…".
+The screen is titled **Sensors and points**. It lists the current channels of the rbAmp modules the hub found, and turns them into **points**: named measurement points with a role. It counts as finished when there is at least one point. While the hub starts, the step shows "Hub is starting…".
 
 A new hub already has its grid input: module 0, channel I0. The input role can't be changed from the app, and this step doesn't change it. It only creates points on free channels.
 
 The summary line shows "Points created: … · free channels: …". Each channel shows its state (free, **online** or **no signal**), the point's name or "Free channel — no point yet", and where it's wired (bus, module and channel). If no channel shows up, the step says "No sensors detected."
 
-Press **Create point** on a free channel to open **Bind sensor as a point**:
+Press **Create point** on a free channel to open **Bind sensor as a point**. It is the same dialog as **Points → Free sensors → Bind**, so a point made here is the same as one made there:
 
 | Field | Default | What to enter |
 |---|---|---|
@@ -114,6 +119,10 @@ After you bind, the app reminds you: "Home Assistant entities for the new point 
 The hub keeps history for the number of points it reports. When every history place is taken, a new point shows live values only, and the dialog says so.
 
 Later: the **Points** page (see [Points](web-points.md)).
+
+## ESP-NOW nodes (optional)
+
+Shown only on a hub that can run remote nodes, between **Sensors** and **Tariff**. A node is a second board, with its own modules, that sends its readings to the hub over the radio — for a sub-panel the cable doesn't reach. Without one, press **Skip**; you can pair a node at any time later. → [Remote nodes](web-nodes.md)
 
 ## 5. Tariff (optional)
 
@@ -166,7 +175,7 @@ A summary of the setup, with a **Fix** button next to anything that isn't done y
 | **Metering points** | there is at least one point | yes |
 | **Security** | an API token is set | no |
 
-- If a required row isn't done, the title is **Almost done** with the list of what's left. You can come back to it now, or later from the **Setup wizard** menu.
+- If a required row isn't done, the title is **Almost done** with the list of what's left. You can come back to it now, or later from **Setup wizard** in the menu, or from the **Step-by-step wizard** button on the Overview's **Left to set up** card.
 - Otherwise the title is **All set**: "The hub is set up and counts by your data."
 
 **Go to overview** opens the Overview. It always works, even when some rows aren't done. Everything set in the wizard can be changed later in **Settings** and on the **Tariffs** page.
@@ -179,7 +188,7 @@ A summary of the setup, with a **Fix** button next to anything that isn't done y
 
 **The Sensors step shows "No sensors detected."**
 - Check the module wiring and power, then open the step again.
-- An ESP32-S3 board says the same thing: a red light repeating **one** flash means no module answers. → [Status lights](web-settings.md#status-lights)
+- A hub with status lights says the same thing: a red light repeating **one** flash means no module answers. On a Mini Hub, check that the module is in a **bus-0** socket and was plugged in with the hub unplugged. → [Status lights](web-settings.md#status-lights)
 
 **I already had a full tariff plan and pressed Replace in the quick tariff**
 - The quick tariff has replaced it. If you saved a restore point before, use **Settings → Device → Restore point → Restore and restart**. Otherwise enter the taxes, fees and other zones again on the **Tariffs** page.

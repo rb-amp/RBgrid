@@ -4,8 +4,7 @@ Your supplier's price changes every 15 minutes; this page is where you see what 
 from, and what it was for every period the hub has already booked.
 
 **Where it is:** **Set up → Tariffs & prices**, the **Dynamic prices** tab next to **Tariffs** (the old Prices
-address leads there). The tab is there only when the hub reports that it can do dynamic prices — hub firmware
-1.2.0 or later. On an older hub the tab is absent, and the old address opens the **Tariffs** tab.
+address leads there).
 
 **It needs a direct connection to the hub.** Reached another way, the page says: *"Dynamic prices are set over
 a direct connection to the hub."*
@@ -31,9 +30,9 @@ The chip is the state, and next to it is the source actually in use:
 | **Tomorrow's prices not in yet** | after 15:00 UTC and tomorrow still hasn't arrived |
 | **No price from Home Assistant** | Home Assistant is the source and nothing it sent covers now |
 | **No price: the plan applies** | nothing stored covers now, so the zone rate prices it |
-| **Dynamic price off** | the plan prices everything |
+| **Dynamic price off** | the plan prices every period that Home Assistant hasn't priced |
 
-Every state but the first two carries a line under it explaining what to do about it, and the page says plainly
+Every state except the first and *Dynamic price off* carries a line under it explaining what to do about it, and the page says plainly
 which source it is using — down to *"in use: the tariff plan"* when that is the answer.
 
 **The figures.** The buy price is for the period named beside it and is the **all-in** price: what a kilowatt-hour
@@ -72,15 +71,17 @@ with the second source rather than falling back to the plan.
 
 ## Today and tomorrow
 
-![The chart over two days: a step line of 15-minute buy prices with a «now» marker, a dashed sell line, a brown strip under the axis across 02:00–03:00 marked as coming from the backup or Home Assistant, and the attribution beneath](https://www.rbgrid.io/assets/img/webapp-docs/wa-prices-chart.webp)
+![The chart over two days: a step line of 15-minute buy prices with a «now» marker, a dashed sell line, an amber strip under the axis across 02:00–03:00 marked as coming from the backup or Home Assistant, and the attribution beneath](https://www.rbgrid.io/assets/img/webapp-docs/wa-prices-chart.webp)
 
-One step per 15-minute period, the all-in buy price, across today and tomorrow, with **now** marked. The dashed
-line is the sell price; the switch in the block header hides it, and it only appears at all when some period has
-one.
+The block **Today and tomorrow** shows one step per 15-minute period across today and tomorrow: the solid line
+**Buy price, all-in**, and the dashed line **Sell price**, which the **Sell price** switch in the block header
+shows or hides. A line marked **now** stands at the current period, and a dashed unlabelled line at midnight
+divides today from tomorrow. When a price goes below zero, a zero line appears. Point at a period to see
+**Buy**, **Sell**, **Market price** and **Source**. While the dynamic price is off, the block is hidden.
 
 **The strip under the axis is the part worth learning to read.** It marks the periods that were *not* priced by
-your primary source: brown for the backup or Home Assistant, and a separate mark for periods the plan priced
-because nothing covered them. A chart with no strip is a day entirely on market prices; a strip at one end
+your primary source: amber, **From the backup or Home Assistant**, and grey, **From the plan (no price for
+the period)**. The legend names each strip when such periods exist. A chart with no strip is a day entirely on market prices; a strip at one end
 usually means prices arrived late and the plan covered the gap.
 
 Before tomorrow is published, the chart says so instead of looking broken:
@@ -116,17 +117,21 @@ serve, each shown with its currency.
 backup. **This is the only place the all-in question is yours to answer.** Get it wrong and every cost figure in
 the app is wrong with it, because a spot price has your taxes and VAT added and an all-in price must not.
 
-**Your contract** states the formula being applied, in one line, for whichever kind is in force. On a spot
-source it is followed by **Factor**, **Markup**, and a switch to add the plan's zone rate on top — that last one
+**Your contract** states the formula being applied, in one line, for whichever kind is in force. When the
+primary or the backup is a spot source, it is followed by **Factor**, **Markup**, and the switch **Add the
+plan's zone rate** — that last one
 is for time-of-use *grid fees*, such as a cheaper network rate at night, sitting on top of a market price.
 
 ![The same form from «Your contract» down for an all-in provider: the line «This provider's price already includes fees and VAT; it is used as is», the switches «Bill at the hourly mean», «Lowest buy price» and «Lowest sell price» each reading «None: negative prices pass through», and the export mode «From the provider»](https://www.rbgrid.io/assets/img/webapp-docs/wa-prices-source-all-in.webp)
 
-On an all-in source the formula line is the whole story and there are no contract fields: nothing of the plan is
-added, which is exactly what stops the taxes being counted twice.
+With all-in sources only, the formula line is the whole story and there are no contract fields: nothing of the
+plan is added, which is exactly what stops the taxes being counted twice.
 
 **Bill at the hourly mean**, the two **floors** and the **export price** mode apply either way. What each does,
 and when you want it, is in [Where your price comes from](hub-dynamic-prices.md).
+
+The form has its own **Save** and **Cancel** under it; it doesn't use the bar at the top of the page. A save
+answers "Saved on the hub." On a hub with an admin token, a browser without it gets "Admin token required."
 
 ---
 
@@ -206,8 +211,6 @@ the all-in buy price, the sell price and the source.
 page tells you what the price *is*; this one tells you what you were actually charged, period by period, with
 its provenance — and 40 days is long enough to still have it when a statement arrives.
 
-Long days are paged: the hub sends up to 400 periods at a time, and the table says so when there are more.
-
 > ⚠️ **A day can hold fewer than 96 rows, and that is not a lost price.** The log records the periods the hub
 > was running through. A restart, an update or a power cut leaves a gap — single periods or a whole hour — and
 > the gap means the hub was not there, not that a price went missing. Energy measured across such a break is
@@ -218,9 +221,9 @@ Long days are paged: the hub sends up to 400 periods at a time, and the table sa
 
 ## Elsewhere in the app
 
-- **[Tariffs](web-tariffs.md)** — while a dynamic price is on, a note at the top says so and explains that
-  the zone rates below now apply only where the dynamic price has none. **Open prices** leads back here; it is
-  the only link between the two pages.
+- **[Tariffs](web-tariffs.md)** — the tab next to this one. While a provider's or Home Assistant's price
+  covers the current period, a note at the top says so and explains that the zone rates below apply only where
+  the dynamic price has none; its **Open prices** button leads back here.
 - **[Overview](web-dashboard.md)** — the Today card shows *Price now: dynamic* with the rate in force.
 - **[Events](web-events.md)** — the Hub log carries the price lines: configuration changes, each fetch
   that stored periods, state changes, windows opening and closing, and `FAIL price:` with its reason.
@@ -228,10 +231,6 @@ Long days are paged: the hub sends up to 400 periods at a time, and the table sa
 ---
 
 ## What to check when something looks wrong
-
-**There is no Dynamic prices tab.**
-The hub doesn't report dynamic prices, which means firmware older than 1.2.0. The
-[Tariffs](web-tariffs.md) tab is what prices energy on that hub.
 
 **The page says it needs a direct connection.**
 It is reached through something that isn't a direct connection to the hub. Open the hub by its own address.
@@ -242,8 +241,8 @@ provider, or the backup set to the same provider as the primary. The field says 
 
 **I pressed Save and the hub refused it.**
 The app checks ranges and shapes; the hub decides the rest and says which field it refused. The usual one is a
-zone priced in a different currency from your plan — the hub converts nothing. Setting an admin token is also
-required to save.
+zone priced in a different currency from your plan — the hub converts nothing. On a hub with an admin token,
+saving needs it in this browser ("Admin token required.").
 
 **The chart's second half is empty.**
 Before mid-afternoon that is normal — tomorrow isn't published. After it, the state chip will say *Tomorrow's
@@ -264,11 +263,13 @@ Home Assistant is the primary source and nothing it has pushed covers now. The i
 stopped sending; the hub keeps what it was given and nothing more.
 
 **A window shows «waiting for the price».**
-The rule needs prices for the span it looks at and they aren't known yet. It will resolve when they arrive.
+A **Price below a level** rule that is off and has no known period under its level ahead. It resolves when
+prices arrive. (Cheapest-kind rules use the plan's prices for periods not yet known, so they don't wait.)
 
 **A window shows «none left before 07:00».**
-A before-a-time rule that has already used its cheap periods for this cycle, or is being asked for more run time
-than the remaining hours hold.
+All the periods the rule picked are already behind; the next day's pick waits for its prices. The same state
+shows for a **Cheapest periods in a time span** rule, with the window's end time. A run time longer than the
+window is refused when you save the rule.
 
 **The window name was refused.**
 Names are stored on the hub and are limited to 23 bytes — a Cyrillic letter counts as two.

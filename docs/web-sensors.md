@@ -32,7 +32,7 @@ It gives the module index, its I2C address, its channel make-up (`1U` voltage + 
 - the **calibration** status: "calibration confirmed", "calibration status not reported by the module" or "calibration: no data" (not shown for BASIC modules);
 - "firmware *version*";
 - notes where they apply:
-  - BASIC module: it counts consumption only (the hub keeps its reading to forward flow), and its firmware isn't updated through the hub. 🔸 On a module behind a remote node, firmware 1.3.1 shows a backwards clamp as export instead of flagging it — the channel is unmetered either way;
+  - BASIC module: it counts consumption only (the hub keeps its reading to forward flow), and its firmware isn't updated through the hub. 🔸 On a module behind a remote node (hub 1.3.2 with Node 2.0), a backwards clamp shows as export instead of being flagged — the channel is unmetered either way;
   - current-only module: "Current-only module: for current monitoring, not energy metering — no kWh or cost shown for it."
   - uncalibrated module: the sensor model can't be chosen;
 - one line per current channel (below);
@@ -100,9 +100,27 @@ The current-output `SCT-013-000` (50 mA) is not supported.
 
 ## Adding modules
 
-A hub with firmware v1.1.2 or later reads up to **8** rbAmp modules on its I2C bus. Add each one from the app with **Points → Add a module**. The button appears on hubs with firmware 1.1.2 or later.
+A hub reads up to **8** rbAmp modules in all, on either of its two buses. Add each one from the app with **Add a module**, at the top of the **Points** page next to **Refresh** (hub firmware 1.1.2 or later).
 
-Every new rbAmp module arrives at address **0x50**, and two modules can't share an address. Connect new modules **one at a time, with the hub switched off**.
+Every new rbAmp module arrives at address **0x50**, and two modules on the same bus can't share an address. Connect new modules **one at a time, with the hub switched off**: unplug the hub, plug the module's whole cable in, plug the hub back in.
+
+### A second module on a Mini Hub (hub 1.3.2)
+
+Your Mini Hub's first module, an STD, sits at 0x50 in a bus-0 socket and is already your grid input. On hub 1.3.2 the next module goes into a socket on **bus 1**, where it keeps its factory address 0x50 and nothing has to move. Bus 1 is switched on once:
+
+1. **Switch bus 1 on.** In **Points**, on the **Hardware** tab, the **I2C buses** block shows "Bus 0 · running · SDA GPIO8, SCL GPIO9" and "Bus 1 · off". Press **Set up bus 1**, enter **SDA 17** and **SCL 18**, press **Save**, then **Restart now**.
+2. **Switch the hub off** and plug the new module's cable into a **bus-1 socket**. A Basic fits any of the four; an STD fits only the one marked for it.
+3. **Switch the hub on**, open **Add a module**, choose **Bus 1** under **Bus:** and press **Scan**.
+4. The scan shows "New module *model* at 0x50 · firmware *version*". Press **Add**.
+5. "Module *n* added at 0x50." Its channels are now under **Free sensors** on the Points tab: press **Bind** on each one you want as a point.
+
+Each further module goes the same way, one at a time, into a free bus-1 socket; the dialog moves the one at 0x50 to the next free address first (see [More modules](#more-modules)). A Mini Hub holds up to **49 points**.
+
+On the bus that carries your STD, keep the other sockets free on hub 1.3.2: there the hub refuses address changes ("The hub refused: … already taken on bus 0"), and nothing is lost — the STD keeps 0x50, its points and its history. On hub 1.3.2 an STD measures at address 0x50 only.
+
+### A hub you wired yourself
+
+The rest of this section is the general route: one bus, or two buses on pins you chose.
 
 ### The first module on a new hub (hub v1.1.4)
 
@@ -127,11 +145,12 @@ The dialog works out where you are from the hub's state, so you can close it to 
 1. **Free address 0x50 (if needed).** If one of your modules already sits at 0x50, the dialog offers to move it first: **Move it to 0x5…**. The module stores its new address itself; its points keep their names, history and settings. When it's done: "Module *n* now answers at 0x5…. Address 0x50 is free for the new module."
    - If that module isn't answering, check its connection and press **Check again**; its address can only change while it answers.
    - **Find one at another address** scans for a new module that is already at another address.
+   - The dialog picks the next free address in 0x51–0x5F. On a bus that also carries an STD, hub 1.3.2 refuses the move ("The hub refused: …"): put the new module on the other bus (see [A second module on a Mini Hub](#a-second-module-on-a-mini-hub)).
 2. **Switch the hub off.** To remove a module, unplug its whole cable, not only the power: a module left on the bus without power stops the readings of every module.
-3. **Connect ONE new module** to the hub's I2C connector next to the others (SDA, SCL, GND, VCC).
-4. **Switch the hub on**, open **Add a module** again and press **Scan**.
+3. **Connect ONE new module** to the hub's I2C connector next to the others (SDA, SCL, GND, VCC). Only one at a time: it arrives at 0x50.
+4. **Switch the hub on**, open **Add a module** again and press **Scan**. With two buses running, first choose the bus under **Bus:**.
 5. The scan shows "New module *model* at 0x50 · firmware *version*". Press **Add**.
-6. "Module *n* added at 0x50." Its channels now appear under **Free sensors** on the Points tab: bind them as points (see [Binding a point](web-points.md#binding-a-point)). To add another, press **Add another** and repeat from step 1.
+6. "Module *n* added at 0x50. Its channels are under «Free sensors» on this page — bind them as points." Press **Bind** on each channel you want as a point (see [Binding a point](web-points.md#binding-a-point)). To add another, press **Add another** and repeat from step 1.
 
 ### The two module buses
 
@@ -142,15 +161,18 @@ its default pins, and the second is off until you give it a pair of pins of its 
   or be split between them however you like.
 - **On a ready-made RBgrid Mini Hub the split is already decided.** Its modules go into sockets on the board
   instead of onto wires: four sockets on each bus, three of them for an rbAmp Basic and the fourth for either
-  an STD or a Basic. That gives one STD per bus, two on the hub. Its bus pins are wired to those sockets and
-  set for you, so choosing pins is something you do only on a hub you wired yourself.
+  an STD or a Basic. That gives one STD per bus, two on the hub. Bus 0 is on **SDA 8 / SCL 9** and runs from the
+  first start; on hub 1.3.2 you switch bus 1 on once with **SDA 17 / SCL 18** (see
+  [A second module on a Mini Hub](#a-second-module-on-a-mini-hub)).
 - **An address has to be unique on its bus, not on the hub.** Two modules at the same address are fine as long
   as they sit on different buses — which is why a second bus is worth having when you have run out of free
   addresses.
-- **You choose the pins for both buses.** They are in the app under **Set up → Points**, on the **Hardware**
-  tab, in **I2C buses** — which appears only on a hub that drives modules on two buses — and the button is
-  **Change bus 1 pins**. The hub knows which of its GPIOs can carry a bus and refuses the ones that cannot,
-  naming the reason; a change applies after a restart.
+- **You choose the pins for both buses.** They are in the app under **Points**, on the **Hardware** tab, in
+  **I2C buses** (hub 1.3.0 or later). Each bus has a line: "Bus *n* · running / not running / off", its pins
+  and its module count. With bus 1 off the button is **Set up bus 1**; once it is set, **Change bus 1 pins**
+  and **Switch bus 1 off** (available when no module is on bus 1). The hub checks the pins against its board
+  and lists the ones it won't allow ("Not available: …"); new pins apply after a restart, and the panel
+  offers **Restart now**.
 - **If one bus goes quiet, the other keeps measuring.** A warning appears at the top for the bus that stopped,
   and the hub re-reads what it lost every ten seconds.
 
@@ -167,11 +189,12 @@ See the rbAmp [wiring guide](https://www.rbamp.com/docs/modules/basic/hardware-c
 | Message | What to do |
 |---|---|
 | No new module answered. | Check that the module is connected and powered, and that it is the only new one. Scan again. |
-| A bus line is held low — a module may be without power, set to another mode or wired wrong. | Check the module connections, then scan again. |
+| A bus line is held low — a module may be without power, set to another mode (e.g. Modbus) or wired wrong. | Check the module connections, then scan again. |
 | Also on the bus, not rbAmp modules: … | Other I2C devices answered; they aren't added. |
-| No new module answers at another address. | A new module from the box is at 0x50: move the existing 0x50 module first (step 1). |
+| No new module answers at another address. A new module from the box is at 0x50 — move the module above first. | Move the existing 0x50 module first (step 1). |
 | No free address is left in 0x51–0x5F. | All addresses are taken. |
-| The hub already has *n* modules — its maximum. | The hub can't take more modules. |
+| All *n* module slots on the hub are in use. | The hub has its 8 modules. |
+| The hub refused: … already taken on bus *n* | Hub 1.3.2 with an STD on that bus: put the new module on the other bus (see [A second module on a Mini Hub](#a-second-module-on-a-mini-hub)). |
 | This hub's firmware can't add modules from the app. | Update the hub firmware (see [Settings](web-settings.md#hub-firmware)). |
 | Couldn't read the hub's module list / The request didn't go through / The hub refused | Check the connection to the hub and try again; the message gives the reason. |
 
@@ -179,21 +202,27 @@ If the **Points** page itself shows **The module bus is stuck**, check the conne
 
 ## Use as the three-phase input
 
-An **STD-U3I3** module measures three voltages and three currents. Its module card offers **Use as the three-phase input** when the module is present, you have an input, and the input isn't already three-phase. On hubs older than 1.1.2 the card says "Three-phase input from one *model*: update the hub to 1.1.2." instead.
+▶ Watch it done on a Mini Hub: [RBgrid setup, step 4: count all three phases](https://www.youtube.com/watch?v=ujRcEnE49dY) — about a minute.
+
+An **STD-U3I3** module measures three voltages and three currents, each phase on its own voltage input. It is the module that can carry a three-phase input; it has to sit on the hub's own bus. (Three Basic modules on three phases stay three separate points, and a node's STD arrives as one point per phase: neither becomes the hub's three-phase input.)
+
+**On a Mini Hub, and on any hub whose input already sits on the STD,** the input starts measured on **L1 only**. The setup wizard leaves it there. The STD's card shows the mode line "Input: measured on L1 only" with two buttons, **One point, phases netted** and **One point per phase**: press the one that matches your meter (see below), confirm, then restart. That is the whole step.
 
 ![An STD-U3I3 card already used as the three-phase input: all three channels in use, so the button is no longer offered](https://www.rbgrid.io/assets/img/webapp-docs/wa-sensors-three-phase-input.webp)
 
+**When your input is on another module,** the STD's card offers **Use as the three-phase input** instead (while the module is present and the input isn't three-phase yet):
+
 1. Press **Use as the three-phase input**.
-2. Confirm **Use as the input**. The input keeps its history.
-3. The app says the hub will measure the input on all three phases after a restart. Press **Restart now**, or restart later.
+2. The confirm asks "Measure the input on all three phases of *model*?": "The input will measure all three phases of this module after a restart. Its history stays." Press **Use as the input**.
+3. "The hub will measure the input on all three phases after a restart." Press **Restart now**, or restart later.
 
-After the restart the input is one point, **L1–L3**, with per-phase readings (see the **Per phase (U3I3)** table on the [point's page](web-points.md#live-values)). The Overview's **Phases** card then shows a phase-rotation check, for example "Phase rotation forward (L1 → L2 → L3)."
+If the hub refuses, the app shows "The hub refused: …" with the reason.
 
-If the hub refuses, the app shows the reason.
+After the restart the input is one point, **L1–L3**, with per-phase readings (see the **Per phase (U3I3)** table on the [point's page](web-points.md#live-values)). The **Now** tile on the Overview shows one summed figure, and under **Voltage** each phase: "L1 230 · L2 231 · L3 229". If the phases' signs disagree with the input total, it warns: "The phases' power sign disagrees with the input total — check the direction of the phase current sensors." A phase reading export where it should import has its clamp the wrong way round: turn it along its arrow. The **Phases** card, on the **Details** board for a home site, adds a phase-rotation check on real three-phase supply, for example "Phase rotation forward (L1 → L2 → L3)."
 
 ### One point, or one point per phase
 
-From app and hub **v1.1.5** the same module card also decides *how* the three phases are counted. The mode is in bold under the firmware line, with a one-line hint, and the button switches to the other mode. A hub on firmware older than v1.1.5 shows no mode line at all: its card offers only **Use as the three-phase input**, as above.
+The STD's card also decides *how* the three phases are counted. The mode is in bold under the firmware line, with a one-line hint, and the buttons switch to another mode.
 
 | The card says | Its hint | The button offers |
 |---|---|---|
@@ -207,13 +236,11 @@ Which mode is right for you is your meter's behaviour, not a preference: a meter
 
 **Back to one point.** The confirm asks "Meter the input as one point?". When there are phase points to remove, the button is red and the text names them: "The points *…* are deleted and their own history is erased; their totals move into the input, so the site's totals stay." Their totals survive; their own records don't. Download anything you need from [History](web-history.md#downloads) **before** you regroup. With no phase points to remove, the input simply keeps its history.
 
-**Either way the change needs a restart.** The card says "Saved. The hub meters the input this way after a restart." and offers **Restart now**, which asks "Reboot the device now?" ("The hub goes offline for about half a minute; metering resumes after start-up."). Until you restart, the card says "The change applies after a restart — until then the card shows the old layout." and hides the mode buttons. On app **v1.1.5** that message sat above the module list instead, where it could be off the top of the screen: if you pressed a mode button there and nothing seemed to happen, scroll up — the restart is still needed.
+**Either way the change needs a restart.** The card says "Saved. The hub meters the input this way after a restart." and offers **Restart now**, which asks "Reboot the device now?" ("The hub goes offline for about half a minute; metering resumes after start-up."). Until you restart, the card says, under the mode hint, "The change applies after a restart — until then the card shows the old layout." and hides the mode buttons.
 
-**What the app shows per period while the input is split.** From firmware **v1.1.6**, with the matching app package, those figures cover the **whole input**: the hub serves the three phase points as one summed series. On **v1.1.5** the per-period figures — the Economics balance, the Overview month and "vs yesterday", the energy chart — showed the **L1 point only**. Live values and the hub's system totals are the full sum on either version, each phase point keeps its own history on the hub, and the History page always shows the phases separately.
+**What the app shows while the input is split.** The per-period figures — the Economics balance, the Overview month and "vs yesterday", the energy chart — cover the **whole input**. Live values and the hub's system totals are the full sum, and the History page shows the phases separately.
 
 A split input is **three** measurement points, not one, so it takes three of the hub's history slots (see [Points](web-points.md#messages)).
-
-> ⚠️ **Before installing firmware older than v1.1.5 on a hub whose input is metered per phase, switch it back to one point.** Older firmware handles one supply point only.
 
 ## Module firmware update
 

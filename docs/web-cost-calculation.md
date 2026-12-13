@@ -8,11 +8,11 @@ Where the pieces live: you build the plan in [Tariffs](web-tariffs.md), you read
 
 ## The chain, one step at a time
 
-1. **The module measures.** An rbAmp module counts energy in its own counters, on its own board. The hub reads them; it does not integrate power into energy itself, so a missed reading does not invent or lose kWh.
-2. **The hub closes a 15-minute period.** Periods end on the quarter-hour by the hub's clock. When your tariff zone changes mid-period, the hub closes the period at that moment too, so no period ever straddles two prices.
-3. **The period gets a zone** - the zone in effect **for the period's own time**. This is the step most surprises come from, and it is the step with the most rules; they are all in *When the clock or the link was not there* below.
+1. **The module measures.** An STD module counts energy in its own counters, on its own board, and the hub reads them, so a missed reading does not invent or lose kWh. A Basic module supplies average power, and the hub multiplies it by the time it covers. If a module restarts inside a period, the hub books its own integral of its readings for that period.
+2. **The hub closes a 15-minute period.** Periods end on the quarter-hour by the hub's clock. A zone change inside a period goes to that period: a change at 07:10 counts from the 07:00 period, priced by the zone at its middle. A remote node is the exception: it closes a period at the zone change itself.
+3. **The period gets a zone** - the zone in effect **at the middle of the period's own time**. This is the step most surprises come from, and it is the step with the most rules; they are all in *When the clock or the link was not there* below.
 4. **The period gets a price.** On a fixed plan that is the zone's buy price, plus the plan's per-kWh charges, plus VAT. With [dynamic prices](hub-dynamic-prices.md) on, the price comes from your provider for that very period — and whether the plan's charges go on top of it depends on which kind of source you use. Both cases are in *The formula*.
-5. **Export is valued separately**, at the zone's sell price - never netted against the cost. See *Export is not a discount*.
+5. **Export is valued separately**, at the zone's grid export price, or with dynamic prices on at the **Export price** setting - never netted against the cost. See *Export is not a discount*.
 6. **Periods add up** into the hour, the hour into the day, the day into the calendar month and year. Each level is the sum of the one below; no level is recomputed from an average.
 7. **What is left over is "unmetered"**: the supply point minus the points you measure. See *Unmetered, and points inside points*.
 
@@ -42,7 +42,7 @@ Here the kind of source decides how much of the chain is already inside the numb
 
 ```
 buy price = ( spot × factor + markup
-              [ + the zone rate, if "zones stack" is on ]
+              [ + the zone rate, if "Add the plan's zone rate" is on ]
               + energy tax + grid fee + renewable levy ) × (1 + VAT% / 100)
 ```
 
@@ -82,12 +82,13 @@ The same 2 kWh cost less at night because the zone's buy price is lower; the fee
 
 A period is priced **by its own time, not by the time it was processed**. That holds when a period arrives late, when the hub was off, and when it comes from a remote node. What changes is which zone a period gets when its own time is not knowable.
 
-- **A period processed late** keeps its own time and its own zone. From **v1.1.7** this is true even when the hub books the period minutes or hours afterwards - a late period is not priced at the zone that happens to be in force when it is booked.
-- **A new tariff plan is applied in one step.** The costing never sees a half-loaded plan, so no period is priced at a mixture of the old and the new rates. A plan with more zones than the hub holds is refused outright rather than loaded in part.
+- **A period processed late** keeps its own time and its own zone. This is true even when the hub books the period minutes or hours afterwards - a late period is not priced at the zone that happens to be in force when it is booked.
+- **A new tariff plan is applied in one step.** The costing never sees a half-loaded plan, so no period is priced at a mixture of the old and the new rates.
 - **The clock is not set yet** (a hub powered up without internet): periods are priced at the plan's **default zone** instead of whatever zone an unset clock would have fallen into. Records made before the clock was set are marked "before sync" in History and are left off the charts.
 
   Without a set clock a period cannot be matched to a provider's period either, so a **dynamic price is not used at all** — the plan's default zone prices it. Those periods also get **no row in the price log**: the gap in the log is how you recognise them.
-- **The hub was off for more than a day.** The energy the modules counted meanwhile is not dropped: it is credited to the hour the hub came back, because its time inside the outage is not knowable. On firmware **v1.1.8** that energy is priced at the plan's **default zone**. The record carries a note of its own in History: *"includes energy from a break in measurement, counted in this hour"*.
+- **The hub was off for up to a day.** The energy the modules counted meanwhile goes into the first period after the restart, at that period's zone or price.
+- **The hub was off for more than a day.** The energy the modules counted meanwhile is not dropped: it is credited to the hour the hub came back, because its time inside the outage is not knowable, and it is priced at the plan's **default zone**. The record carries a note of its own in History: *"includes energy from a break in measurement, counted in this hour; its cost is approximate: which rate applied during the break isn't known"*.
 
   > ⚠️ **Such an hour holds energy that was not used in it.** The kWh are real and the money is approximate: the hub cannot know which rate applied during the break. If the break crossed a cheap window, the cost reads higher than it would have been.
 
@@ -95,21 +96,21 @@ A period is priced **by its own time, not by the time it was processed**. That h
 
   The price log shows that period's own price, and **not** the rate the outage part was costed at. So a period whose money looks high against the price in the log is not a contradiction: part of its energy was never priced at that number.
 
-- **A remote node** closes its own 15-minute periods by its own clock and keeps them until the hub confirms them, so a node period is priced by **the period the node closed**, not by the time it reached the hub. From node firmware 1.5 the node keeps about five days of periods in its own flash. → [Remote nodes](web-nodes.md)
-- **A node period longer than 15 minutes** - energy a node counted before it had the hub's clock - is kept rather than discarded (**v1.1.8**). It goes into that period's hour and carries the outage flag.
-- **A node input without a voltage module** books no energy at all (**v1.1.8**). The hub will not turn current into energy using a nominal voltage, because that would not be measured energy, so the hour stays without data for that point. Its **live** power is still shown, and that figure *is* an estimate from the nominal voltage - fine to watch, not something to bill against.
+- **A remote node** closes its own 15-minute periods by its own clock and keeps them until the hub confirms them, so a node period is priced by **the period the node closed**, not by the time it reached the hub. Node 2.0 keeps about 21 days of periods in its own flash. → [Remote nodes](web-nodes.md)
+- **A node period longer than 15 minutes** - energy a node counted before it had the hub's clock - is kept rather than discarded. It goes into that period's hour and carries the outage flag.
+- **A node input without a voltage module** books no energy at all. The hub will not turn current into energy using a nominal voltage, because that would not be measured energy, so the hour stays without data for that point. Its **live** power is still shown, and that figure *is* an estimate from the nominal voltage - fine to watch, not something to bill against.
 
 ## Export is not a discount
 
-Exported energy is valued at a sell price - the zone's own, or the plan's selling ratio × the buy price - and **no taxes, fees or VAT are applied to it**. Export value is kept beside the cost, not subtracted from it. Economics shows both — the second as **Grid export earnings** — plus **Net cost** (cost − those earnings) and **Net energy** (imported − exported).
+Exported energy is valued at the zone's own **Grid export price** - or, with dynamic prices on, at the **Export price** setting, with its optional floor - and **no taxes, fees or VAT are applied to it**. Export value is kept beside the cost, not subtracted from it. Economics shows both — the second as **Grid export earnings** — plus **Net cost** (cost − those earnings) and **Net energy** (imported − exported).
 
-If your contract pays nothing for exported energy, the sell prices must be **0**: the hub values exports whether net metering is on or off. Setting them up, and the kWh credit on top, are in [Tariffs](web-tariffs.md) and [Economics](web-economics.md).
+If your contract pays nothing for exported energy, set the zones' grid export prices to **0**: the hub values exports whether net metering is on or off. Setting them up, and the kWh credit on top, are in [Tariffs](web-tariffs.md) and [Economics](web-economics.md).
 
 ## Unmetered, and points inside points
 
 **Unmetered** is what the supply measured minus what your measured points account for: the circuits you have not clamped. It is a subtraction, so anything counted twice distorts it.
 
-That is what **points inside points** are for (**v1.1.8**): a charger inside a metered sub-panel can be marked as measured **inside** that sub-panel. The hub's own totals do not change - they are taken at the supply - but the unmetered figure stops subtracting the nested load twice. Without it, a sub-panel and a load inside it both count against the supply, and unmetered reads lower than it is, sometimes negative.
+That is what **points inside points** are for: a charger inside a metered sub-panel can be marked as measured **inside** that sub-panel. The hub's own totals do not change - they are taken at the supply - but the unmetered figure stops subtracting the nested load twice. Without it, a sub-panel and a load inside it both count against the supply, and unmetered reads lower than it is, sometimes negative.
 
 > ⚠️ **One point at the supply, and no load counted twice.** A sub-panel point *and* a point inside it are correct only when the inner one is marked as inside. → [Points](web-points.md)
 
@@ -118,7 +119,7 @@ That is what **points inside points** are for (**v1.1.8**): a charger inside a m
 **The wrong zone applied**
 - Check the hub's clock and time zone - until the clock is set, periods go to the default zone. → [Time](web-time.md)
 - Where zones overlap, the higher-priority zone type wins, and a Weekend zone wins only on Saturday and Sunday. Open **The week by zones** in Tariffs to see the zone for each hour, and which hours fall to the default zone.
-- Check that the zone is **On** and that its **Days** include the day in question.
+- Check that the zone's **Days** include the day in question. On hub 1.3.2 a zone switched off still applies: remove a zone you don't want.
 
 **An hour holds energy that was not used then**
 - Look at the record's quality in History: a flagged hour is one the hub is telling you about, not a silent error. An outage hour is priced at the default zone by design.
@@ -140,10 +141,10 @@ That is what **points inside points** are for (**v1.1.8**): a charger inside a m
 - Two cases, and both are by design. The period carries an outage flag: part of its energy was counted during a break and is costed at the plan's default zone, which the log does not show (see *When the clock or the link was not there*). Or the period has **no row at all** in the log: it was recorded before the clock was set, and the default zone priced it.
 
 **A period cost less than nothing**
-- The market price was negative and your contract passes that through, so the hub booked a negative cost. If yours does not, set a buy floor.
+- The market price was negative and your contract passes that through, so the hub booked a negative cost. If yours does not, set **Lowest buy price**.
 
 **My hourly totals differ from my supplier's by a small, steady amount**
-- If your contract settles per hour while the hub prices per 15-minute period, every hour will be slightly out in both directions. The **hourly mean** option bills each period at the hour's mean instead.
+- If your contract settles per hour while the hub prices per 15-minute period, every hour will be slightly out in both directions. **Bill at the hourly mean** bills each period at the hour's mean instead.
 
 **The month does not match my bill**
 - Fixed monthly charges are not included in any RBgrid figure (see *The formula*).
@@ -156,7 +157,7 @@ That is what **points inside points** are for (**v1.1.8**): a charger inside a m
 
 ## Where next
 
-- [Tariffs](web-tariffs.md) - build the plan: zones, charges, VAT, sell prices.
+- [Tariffs](web-tariffs.md) - build the plan: zones, charges, VAT, grid export prices.
 - [Where your price comes from](hub-dynamic-prices.md) - the provider, the backup, your plan as the fallback, and the record of which priced each period.
 - [Economics](web-economics.md) - cost, export value, net, and the input-versus-lines balance.
 - [History](web-history.md) - the records themselves, and the quality column that explains a flagged period.

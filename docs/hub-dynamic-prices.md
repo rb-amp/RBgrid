@@ -17,7 +17,8 @@ it used. What the screen shows, and what to do when a figure looks wrong, is on 
 
 ## The short version
 
-- Dynamic prices are **off by default**. With them off, your plan prices every period, exactly as before.
+- Dynamic prices are **off by default**. With them off, your plan prices every period — except periods Home
+  Assistant has pushed a price for, which it prices as a spot price.
 - With them on, each 15-minute period gets its price from **your primary source**; if that source has no price for
   the period, from **your backup source**; if neither has one, from **your plan**.
 - The hub records **which of the three** was used, for every period, and keeps that record for 40 days.
@@ -45,11 +46,12 @@ missing from a response, the primary simply has no price for those periods. With
 which is correct, but it is a *different* price, and your costs for that stretch will not match the market. A
 backup from a second provider covering the same zone keeps the market price in place.
 
-**Not every zone has a second source.** Twelve areas are covered twice or more by the list below: SE1-4 and
-NO1-5 (Nord Pool alongside the national source), DK1-2 and NL (Energy-Charts alongside a second), with SE4
-and NO2 covered three times. For AT, BE, CH, CZ, DE-LU, EE, FI, FR, HU, IT-North, LT, LV, PL, SI and the UK
-regions there is no second provider here - so either a push from Home Assistant serves as the backup, or
-those periods fall through to the plan's zone rate.
+**Not every zone has a second source.** The primary and the backup share one price zone, and both must be in
+your plan's currency. That leaves ten zones with a real second source in the list below: SE1-4 and NO1-5
+(Nord Pool alongside the national source, in SEK or NOK) and NL (Energy-Charts alongside EnergyZero, in EUR).
+DK1-2 are covered twice but in two currencies (EUR from Energy-Charts, DKK from Nord Pool), so they have no
+usable pair. For AT, BE, CH, CZ, DE-LU, DK1-2, EE, FI, FR, HU, IT-North, LT, LV, PL, SI and the UK regions,
+either a push from Home Assistant serves as the backup, or those periods fall through to the plan's zone rate.
 
 ---
 
@@ -65,7 +67,9 @@ those periods fall through to the plan's zone rate.
 | **Octopus Agile** (UK) | all-in | 30 minutes | the 14 GSP regions, A–P | GBP |
 | **Home Assistant** | you choose: spot or all-in | whatever is pushed | — | your plan's |
 
-No source needs a token or an account in this release.
+No source needs an API key or an account. **Octopus Agile** adds two fields, **Octopus import product** and
+**Octopus export product**, filled in with the Agile products; its sell price comes from the export product,
+and with that field empty there are no Octopus export prices.
 
 **Resolution is not the billing step.** A 30-minute or hourly price applies to each 15-minute period inside it, so
 your costs are still computed per 15-minute period — four of them simply share one price. The step at which you are
@@ -87,8 +91,9 @@ published under CC BY 4.0.
 
 **Nord Pool is reached through an unofficial data portal**, and the hub says so where it names the source. There is
 no service agreement behind it: it can change or stop without notice. Use it knowingly, and give it a backup
-where one exists: SE1-4, NO1-5 and DK1-2 are also covered by another source in this list, but for FI, EE, LV
-and LT Nord Pool is the only one - there a push from Home Assistant is the only backup available.
+where one exists: SE1-4 and NO1-5 are also covered by a national source in the same currency, but for DK1-2,
+FI, EE, LV and LT Nord Pool is the only one in that currency - there a push from Home Assistant is the only
+backup available.
 
 ---
 
@@ -130,14 +135,16 @@ Nothing from the plan is added — no tax, no grid fee, no levy, no VAT.
 > pushing. If your costs look inflated and the price itself looks right, this is the first thing to read.
 
 ### Home Assistant as the source
-Home Assistant — or any client — can push prices to the hub instead of the hub fetching them: up to 200 periods at
-a time, kept in the hub's own store. You mark whether what you push is a **spot** price or an **all-in** price, and
+Home Assistant — or any client — can push prices to the hub instead of the hub fetching them. The hub holds up
+to 200 pushed periods, dropping the oldest and those that ended over an hour ago. You mark whether what you push is a **spot** price or an **all-in** price, and
 from then on it is treated exactly like a provider of that kind. This is the path for a supplier the hub has no
 source for, or for a price you compute yourself.
 
-In the ESPHome build Home Assistant is listed among the sources from the start; on the standalone firmware it
-appears in the list once a push has arrived. Either way dynamic prices are off until you turn them on, and the
-source is yours to pick — Home Assistant is one option in the list, not the one already chosen.
+On a hub fresh from setup, Home Assistant is the source already selected and dynamic prices are off. To have the
+hub fetch prices itself, turn **Use a dynamic price** on, pick a network provider, and pick a zone in your plan's
+currency (Save stays greyed until a zone is chosen). Even with dynamic prices off, a price pushed by Home
+Assistant applies to its periods: as a spot price, with factor 1, no markup and no floors, and it can go below
+zero.
 
 Everything on this page is true of both builds: the ESPHome hub runs the same core and the same fetcher, with
 the same providers, schedule and fallback chain. What differs is only where you set it — in the ESPHome build
@@ -151,8 +158,8 @@ Export is priced separately, and never by the same number as import. Three modes
 
 | Mode | The sell price is |
 |---|---|
-| **From the provider** (default) | the source's own export price where it has one, otherwise your plan's zone sell rate |
-| **From the tariff plan** | your plan's zone sell rate |
+| **From the provider** (default) | the source's own export price where it has one — Octopus Agile and Home Assistant are the sources that carry one — otherwise your plan's zone grid export price |
+| **From the tariff plan** | your plan's zone grid export price |
 | **Market price × factor − fee** | `spot × export factor − export fee` |
 
 The export factor accepts 0 to 10, the export fee −100 to 100 (`k_sell` and the feed-in fee in the API). No tax or VAT is applied to the sell side.
@@ -172,7 +179,7 @@ on; an hourly source does not need it at all, because its four periods already s
 "because my provider is hourly" changes nothing; leaving it off when your contract is hourly makes every period
 differ from your supplier's arithmetic by a little.
 
-Periods billed this way are marked `hourly_mean` in the price log, so you can tell them apart afterwards.
+Periods billed this way are marked «· hourly mean» after their source in the price log, so you can tell them apart afterwards.
 
 ---
 
@@ -185,15 +192,15 @@ If your contract does not pass negative prices through, set a floor: **Lowest bu
 (−100 to 100, or none; `floor_buy` and `floor_sell` in the API). Left off, each reads «None: negative prices pass
 through». The floor is applied last, after everything else.
 
-With dynamic prices **off**, plan rates never go below zero, exactly as before. Floors exist because a market
+With dynamic prices **off**, plan rates never go below zero (a price pushed by Home Assistant still can). Floors exist because a market
 price can, and your contract may not.
 
 ---
 
 ## When prices arrive
 
-- **Today's** prices are fetched as soon as the day isn't fully covered.
-- **Tomorrow's** are fetched from **11:00 UTC**, when day-ahead publication begins; the app puts it the way a
+- **Today's** prices are fetched whenever the current moment isn't covered.
+- **Tomorrow's** are fetched from **11:00 UTC**, when day-ahead publication begins, until tomorrow is covered; the app puts it the way a
   reader experiences it — «they usually arrive after 13:00 CET».
 - If a fetch fails, or tomorrow isn't out yet, the hub retries **every 15 minutes until 15:00 UTC**, then hourly.
   After 15:00 UTC the page also says so outright: the state becomes «Tomorrow's prices not in yet».
@@ -203,28 +210,32 @@ So an empty second half of the chart before midday is normal, not a fault: tomor
 Both outcomes are written to the hub's log, and you can read them in [Events](web-events.md):
 
 ```
+price: <provider> <zone> stored N periods (valid until T)
 price: state A -> B (source …)
 FAIL price: <provider> <zone> fetch failed (<reason>), retry in N min
 ```
 
+The `FAIL price:` line is written when the error changes, not on every retry.
+
 The reason is one of `fetch_failed`, `http_status`, `parse`, `auth`, `no_data_for_zone` or `rate_limited` — and
 which one it is decides what to do about it (see below). The live state and how far prices are known are on the
-**Dynamic prices**, and in the API as `price_state` and `valid_until`.
+**Dynamic prices** tab, and in the API as `price_state` and `valid_until`.
 
 ---
 
 ## The record: which price was used, for every period
 
 Every 15-minute period's applied price is logged with its source, and kept for **40 days** — including when
-dynamic prices are off, where the entry simply reads `plan`. Download it as CSV from **Dynamic prices**.
+dynamic prices are off, where the entry simply reads «tariff plan». Download it as CSV from **Dynamic prices**.
 
-| `prov` | the price came from |
-|---|---|
-| `source` | your primary source |
-| `backup` | your backup source |
-| `ha_push` | pushed in by Home Assistant or another client |
-| `hourly_mean` | the mean of that hour, per your contract setting |
-| `plan` | your tariff plan's zone rate |
+| In the CSV | In the API (`GET /api/v1/price?log=1`, `prov`) | the price came from |
+|---|---|---|
+| primary provider | `source` | your primary source |
+| backup provider | `backup` | your backup source |
+| Home Assistant | `ha_push` | pushed in by Home Assistant or another client |
+| tariff plan | `plan` | your tariff plan's zone rate |
+
+A period billed at the hourly mean carries «· hourly mean» after its source (`+hourly_mean` in the API).
 
 🔑 **This is what makes a cost figure checkable rather than trustworthy.** A monitor that shows you a cost is asking
 you to believe it. A monitor that shows you the price it used, per period, with where that price came from, is
@@ -249,23 +260,6 @@ anything already reading the hub's history or CSV needs no change.
   and the current buy and sell rate; see [MQTT broker](hub-mqtt.md).
 
 ---
-
-## If you are on firmware v1.2.0, update
-
-The hub's own release notes carry one recommendation, and it is worth acting on rather than reading past:
-**update from v1.2.0 if you use dynamic prices.**
-
-On **v1.2.0** the fetched price periods were kept in the hub's small settings store — the same store that holds
-the hour in progress and the energy anchors. With dynamic prices on, the prices could fill it, and then a
-restart could lose part of the hour being measured. The hub says so when it happens: the Hub log carries
-`FAIL hour persist …: ESP_ERR_NVS_NOT_ENOUGH_SPACE`.
-
-**v1.2.1** moves the price periods into the hub's file system and frees that space on the first start, logging
-`price: stores moved from NVS to the file system`. Nothing a reader does changes, and nothing on this page
-reads differently on either version — but the failure above stops being possible.
-
-The cheap-window rules and the import-peak figures are small and stay in the settings store on both versions:
-"the price stores moved" does not mean everything price-related moved.
 
 ## What it does not do
 

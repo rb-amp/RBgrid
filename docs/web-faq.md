@@ -3,10 +3,10 @@
 ## Opening the app
 
 **Where do I open the app?**
-Two ways: at [webapp.rbgrid.io](https://webapp.rbgrid.io/) (Chrome or Edge, connect to the hub's address), or at the hub's own address once you've installed the app on it. → [Opening the app](web-opening-the-app.md)
+At the hub's own address, `http://rbgrid-xxxx.local/` or its number on your network: the app is on the hub, and any current browser on a phone or computer opens it. Or at [webapp.rbgrid.io](https://webapp.rbgrid.io/), in Chrome or Edge, connected to the hub's address. → [Opening the app](web-opening-the-app.md)
 
 **The hub's address opens, but there's no app (only a minimal page).**
-The web app isn't part of the firmware file. Install `rbgrid-ui_<version>.zip` from the release onto the hub once, or open the app at [webapp.rbgrid.io](https://webapp.rbgrid.io/) instead. → [Opening the app](web-opening-the-app.md)
+The app isn't on that hub: a board flashed with the firmware file alone has none. Put `rbgrid-ui_<version>.zip` from the release onto the hub, or open the app at [webapp.rbgrid.io](https://webapp.rbgrid.io/) instead. → [Opening the app](web-opening-the-app.md)
 
 **webapp.rbgrid.io says no hub answers.**
 - Your computer must be on the same network as the hub.
@@ -15,7 +15,7 @@ The web app isn't part of the firmware file. Install `rbgrid-ui_<version>.zip` f
 - Firefox and Safari haven't been tested yet: use Chrome or Edge.
 
 **Do I need internet for the app?**
-At webapp.rbgrid.io, only to load the page. The app installed on the hub works on your home network alone. The hub uses internet only to set its clock; without internet, set the clock from your browser (**Use this device's time**). → [Time](web-time.md)
+At webapp.rbgrid.io, only to load the page. The app on the hub works on your home network alone. The hub uses internet only to set its clock; without internet, set the clock from your browser (**Use this device's time**). → [Time](web-time.md)
 
 **Does my data go through RobotDyn's servers?**
 No. In both ways the app talks to the hub directly on your network. At webapp.rbgrid.io only the page itself loads from our site.
@@ -38,7 +38,7 @@ Three ways in, and they differ in what the board itself can do, not in the app o
 → [Quick start](web-quick-start.md) · [The statistics chip](web-points.md#the-statistics-chip)
 
 **Can I leave the wizard half-way?**
-Yes. Nothing is blocked: skip optional steps and come back later from **Set up → Setup wizard** (in the menu until the hub is set up; after that it starts from **Set up → Settings → Device**). **Done** lists what's left. → [Setup wizard](web-setup-wizard.md)
+Yes. Nothing is blocked: skip optional steps and come back later from **Setup wizard** in the menu, which stays until the hub is set up, or from the **Step-by-step wizard** button on the Overview's **Left to set up** card. **Done** lists what's left. → [Setup wizard](web-setup-wizard.md)
 
 **The wizard says "Almost done". What's missing?**
 The **Done** step lists it: a site name (not "Default"), a synchronized clock, your own tariff and at least one point. Each row has a **Fix** button.
@@ -50,7 +50,7 @@ The hub sets its clock over the internet (NTP). Check that the hub is on your ho
 The hub's time zone differs from where you are. Set it in **Settings → Network & time → Time**. The Overview shows a note when the hub's zone and your browser's differ by 30 minutes or more.
 
 **I changed a setting, but nothing happened.**
-Settings has a bar at the top: *Unsaved changes: n*. Choose **Apply**. Some settings apply only after a restart: then the button reads **Save and restart**. A few panels (Security, Browser access, Hub access point, MQTT broker) save with their own button. → [Settings](web-settings.md)
+Each Settings section has a bar: *Unsaved changes: n*, with **Cancel** and **Save**. Choose **Save**. A setting that applies only after a restart adds **Save and restart**. A few panels save with their own button instead: Hub access point, Security, the Wi-Fi network, Hub firmware, backup, the status lights and the interface language. → [Settings](web-settings.md)
 
 **I changed my home Wi-Fi. How do I move the hub?**
 In **Settings → Network & time**, the **Wi-Fi** card: press **Scan networks**, pick your network under **Join another network**, enter its password and press **Save and reboot**. The app asks to confirm, then the hub restarts and joins. If it gets a new address, open the app at the new one. → [Settings](web-settings.md#wi-fi)
@@ -119,13 +119,13 @@ A current sensor on the input most likely faces the wrong way. Switch off the su
 **A point says "sensor reversed — not metered".**
 A Basic module counts consumption in one direction only. Its sensor faces the wrong way, so the load isn't counted. Turn the sensor round (arrow towards the load).
 
-🔸 **On a module behind a remote node you get no such message** (measured on firmware 1.3.1, 06.12): there a backwards clamp simply reads as **export**. The load is still not counted — only the warning is missing. The fix is the same — turn the clamp round. → [First measurements](web-first-measurements.md)
+🔸 **On a module behind a remote node you get no such message** (hub 1.3.2 with Node 2.0): there a backwards clamp simply reads as **export**. The load is still not counted — only the warning is missing. The fix is the same — turn the clamp round. → [First measurements](web-first-measurements.md)
 
 **What do "clipping" and "sensor limit" mean?**
 The current is at, or near, the top of the sensor's range. Above it, readings are cut off and the point counts less than it uses. Fit a sensor with a higher rating.
 
 **Can I measure three phases?**
-Yes, with an rbAmp STD-U3I3 on the input: set **Settings → Site → Mains** to **Three phase**, then, on the **Hardware** tab, **Points → Use as the three-phase input**, and restart. → [Scenario: one main meter](web-scenario-main-meter.md)
+Yes, with an rbAmp STD-U3I3 on the input: set **Settings → Site → Mains** to **Three phase**, then open **Points**, the **Hardware** tab. On a Mini Hub the STD's card offers **One point, phases netted** and **One point per phase**: press the one your meter uses. If your input is on another module, the button is **Use as the three-phase input**. Then press **Restart now**. → [Scenario: one main meter](web-scenario-main-meter.md)
 
 ## Home Assistant and MQTT
 
@@ -147,13 +147,13 @@ Yes, with an `mqtts://` broker: from firmware **v1.1.7** against a certificate f
 It's optional, but recommended. Without it, anyone on your network who opens the app can change the hub's settings and tariff. → [Settings](web-settings.md)
 
 **I set a token, and another browser can't save anything.**
-The token is kept per browser. Enter it once in the other browser (**Settings → Security**).
+**Make changes from the browser you set the token in.** The app keeps the token in that browser, for that hub's address. In app version 1.3.9 another browser or phone can't take a token that already exists: it shows everything, and its changes are refused with "Admin token required." (some fields say only "Could not apply"). Clearing this browser's site data removes the token from it as well. A change from anywhere else goes through the hub's API, with the token in the request. → [The two tokens](hub-api-rest.md#the-two-tokens)
 
 **The app warns about the hub's access point or the API token.**
 The hub's own Wi-Fi still uses the setup password, or no API token is set, or both. The warning's buttons lead to **Access-point password** and **API token**. It goes away only when both are done: without a token, the hub doesn't tell the app whether its password was changed.
 
 **I forgot the token.**
-There's no way to reset it from the app: every change, factory reset included, needs the token. The only way back is a clean flash over USB: erase the flash and write the release's images again, in the order the `FLASH.txt` inside the release package gives (the "start clean" steps in the release notes). That erases Wi-Fi, settings, points, tariff and tokens; expect the history to be lost too. Keep your API token somewhere safe.
+The hub keeps working and keeps showing everything: the Overview, history, points and live values read as before. The token guards changes only, so what you can't do is change a setting, factory reset included. A new flash doesn't help: the token isn't kept where the firmware goes. Write to [support](https://www.rbgrid.io/contact), and keep the next token with your passwords.
 
 ## Updates
 

@@ -1,4 +1,4 @@
-# Hub API reference (firmware 1.3.0, API v1)
+# Hub API reference (firmware 1.3.2, API v1)
 
 Generated from the hub's own `GET /api/v1/schema`. Do not edit by hand.
 
@@ -12,7 +12,7 @@ Generated from the hub's own `GET /api/v1/schema`. Do not edit by hand.
 | `/api/system/backup` | GET,POST | yes | no |  |
 | `/api/system/factory-reset` | POST | yes | yes | history(erase\|keep) |
 | `/api/system/hardware-config` | GET,POST | yes | yes |  |
-| `/api/system/lang` | GET,POST | yes | no | code (query, ISO 639-1); body=language pack JSON ≤ 200 KB; one pack kept; served at /lang/<code>.json |
+| `/api/system/lang` | GET,POST | yes | no | code (query, ISO 639-1), sha256 (query, optional); body=the published pack gzip ≤ 200 KB; one pack kept; served compressed at /lang/<code>.json.gz |
 | `/api/system/mqtt-ca` | GET,POST,DELETE | yes | yes | POST body = PEM (<= 8192 B, one or more certificates); DELETE = public CA bundle |
 | `/api/system/mqtt-config` | GET,POST | yes | yes | broker_uri |
 | `/api/system/ota` | POST | yes | yes | (binary) |
@@ -37,14 +37,17 @@ Generated from the hub's own `GET /api/v1/schema`. Do not edit by hand.
 | `/api/v1/dynprice` | GET,POST | yes | no | dynamic price config, providers, live state |
 | `/api/v1/economics` | GET | no | no | unit |
 | `/api/v1/espnow` | GET,POST | yes | no | action(pair\|add\|remove\|disable\|enable\|latch),mac,seconds,channels |
+| `/api/v1/espnow/ota` | POST | yes | no | mac (query); body = node firmware image; progress in GET /api/v1/espnow node_ota |
 | `/api/v1/export.csv` | GET | no | no | unit,period,type,from,to |
 | `/api/v1/history` | GET | no | no | unit_id,period,type(electrical\|energy\|economics\|all),offset,limit,from,to,since |
 | `/api/v1/i2c` | GET | no | no | buses, board pin profile, modules |
+| `/api/v1/i2c/address` | POST | yes | no | bus,from,to (a module not added) |
 | `/api/v1/i2c/buses/{b}` | POST | yes | yes | sda,scl \| off (board pin profile checked; applied after a restart: reboot_pending) |
 | `/api/v1/i2c/modules` | POST | yes | no | bus,addr |
 | `/api/v1/i2c/modules/{m}/address` | POST | yes | no | addr |
 | `/api/v1/i2c/modules/{m}/bus` | POST | yes | no | bus |
 | `/api/v1/i2c/modules/{m}/drdy` | POST | yes | no | gpio |
+| `/api/v1/i2c/modules/{m}/remove` | POST | yes | no | (last-numbered module, not 0, no points) |
 | `/api/v1/i2c/scan` | POST | yes | no | bus |
 | `/api/v1/led` | GET,POST | yes | no | status LEDs: GET what they show; POST mode(full\|quiet\|off), identify(seconds\|true\|false), ack(true) |
 | `/api/v1/llm` | GET,POST | yes | no | AI / LLM page: enabled, read_only, pairing codes, tokens, call log, connect \| revoke, pair_cancel |
@@ -102,20 +105,11 @@ Generated from the hub's own `GET /api/v1/schema`. Do not edit by hand.
 | `adcUnboundDiscovery` | false |
 | `historyTimeRange` | true |
 | `auth` | true |
-| `https` | true |
+| `https` | false |
 | `provisioning` | true |
 | `configBackup` | true |
 | `inputAggregate` | true |
 | `wsTicket` | true |
-
-> ⚠️ **The `https` flag above is not accurate in 1.3.0.** The hub serves plain **HTTP**: the release
-> builds do not enable an HTTPS server, and this flag has been hard-coded `true` since v1.1.0. Do not
-> rely on it. From the next release the flag follows the build.
-
-<!-- PERIMETER: the `https` capability row is what the hub REPORTS, and it is wrong; the visible
-     warning above states what the hub actually serves. This note belongs in the GENERATOR
-     (tools/gen_api_reference.py) — a regeneration wipes a hand edit silently. Remove both once the
-     firmware fix (rbgrid-extflash d088ee8) makes the flag follow the build. -->
 
 ## Hub fields
 
